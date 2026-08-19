@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=1920" />
+<style>
+  html, body { margin:0; padding:0; background:#0a0d11; color:#e8e4da; font-family:"Segoe UI", system-ui, sans-serif; }
+  a { color:#d4af37; text-decoration:none; }
+  a:hover { color:#ffce54; }
+  * { box-sizing:border-box; }
+</style>
+</helmet>
+
+<div data-screen-label="Implementos del juego" style="width:1920px;padding:56px 72px 88px;background:radial-gradient(120% 70% at 50% 0%, #171e27 0%, #0f131a 55%, #080b0e 100%);font-family:'Segoe UI', system-ui, sans-serif;color:#e8e4da">
+
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;border-bottom:1px solid #2a3442;padding-bottom:20px;margin-bottom:48px">
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="width:14px;height:14px;background:#d4af37;transform:rotate(45deg)"></div>
+        <div style="font:800 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#d4af37">Monopoly Ultimate Team</div>
+      </div>
+      <div style="font:300 44px/1 'Segoe UI',system-ui,sans-serif;letter-spacing:-.5px;color:#f2efe7">Implementos · hoja de assets</div>
+    </div>
+    <div style="display:flex;gap:34px">
+      <div style="display:flex;flex-direction:column;gap:5px"><span style="font:700 10px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.8px;text-transform:uppercase;color:#6f7b88">Fichas</span><span style="font:700 18px 'Segoe UI',system-ui,sans-serif;color:#f2efe7">10</span></div>
+      <div style="display:flex;flex-direction:column;gap:5px"><span style="font:700 10px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.8px;text-transform:uppercase;color:#6f7b88">Tarjetas</span><span style="font:700 18px 'Segoe UI',system-ui,sans-serif;color:#f2efe7">10</span></div>
+      <div style="display:flex;flex-direction:column;gap:5px"><span style="font:700 10px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.8px;text-transform:uppercase;color:#6f7b88">Sobres</span><span style="font:700 18px 'Segoe UI',system-ui,sans-serif;color:#f2efe7">10</span></div>
+      <div style="display:flex;flex-direction:column;gap:5px"><span style="font:700 10px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.8px;text-transform:uppercase;color:#6f7b88">Prensa</span><span style="font:700 18px 'Segoe UI',system-ui,sans-serif;color:#f2efe7">16</span></div>
+      <div style="display:flex;flex-direction:column;gap:5px"><span style="font:700 10px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.8px;text-transform:uppercase;color:#6f7b88">Dados</span><span style="font:700 18px 'Segoe UI',system-ui,sans-serif;color:#f2efe7">2 × d6</span></div>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:26px">
+    <div style="font:800 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:2.6px;text-transform:uppercase;color:#d4af37">01 · Fichas — modelos vacíos</div>
+    <div style="flex:1;height:1px;background:linear-gradient(90deg,#2a3442,transparent)"></div>
+    <div style="font:400 12px 'Segoe UI',system-ui,sans-serif;color:#6f7b88">slot central 56 × 56 · escudo del club elegido</div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:22px;margin-bottom:64px">
+    <sc-for list="{{ fichas }}" as="f" hint-placeholder-count="10">
+      <div data-asset="ficha" data-id="{{ f.id }}" style="display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 16px 18px;background:linear-gradient(160deg,#141a22,#0c1015);border:1px solid #232b35;border-radius:4px">
+        <div style="position:relative;width:108px;height:108px;border-radius:50%;background:radial-gradient(70% 70% at 32% 26%, #3d4551, #20262e 62%, #12161b 100%);box-shadow:0 16px 28px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center">
+          <div style="position:absolute;inset:0;border-radius:50%;border:3px solid {{ f.color }}"></div>
+          <div style="position:absolute;inset:12px;border-radius:50%;border:1px solid rgba(232,228,218,.1)"></div>
+          <div style="width:56px;height:56px;border-radius:4px;border:1px dashed rgba(232,228,218,.28);display:flex;align-items:center;justify-content:center;font:700 9px 'Segoe UI',system-ui,sans-serif;letter-spacing:1px;text-transform:uppercase;color:#7d8895">Escudo</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+          <div style="font:700 13px 'Segoe UI',system-ui,sans-serif;color:#f2efe7">{{ f.id }}</div>
+          <div style="font:400 11px 'Segoe UI',system-ui,sans-serif;color:#7d8895">{{ f.color }}</div>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:26px">
+    <div style="font:800 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:2.6px;text-transform:uppercase;color:#d4af37">02 · Tarjeta de crédito — único medio de pago</div>
+    <div style="flex:1;height:1px;background:linear-gradient(90deg,#2a3442,transparent)"></div>
+    <div style="font:400 12px 'Segoe UI',system-ui,sans-serif;color:#6f7b88">85,6 × 54 mm · 1 por jugador</div>
+  </div>
+
+  <div style="display:flex;gap:28px;margin-bottom:64px">
+
+    <div data-asset="tarjeta-credito" data-cara="frente" style="position:relative;width:512px;height:323px;border-radius:18px;padding:32px 34px;background:linear-gradient(140deg,#1d2530 0%,#12171e 46%,#0a0d11 100%);border:1px solid #333d49;box-shadow:0 30px 60px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.06);overflow:hidden;display:flex;flex-direction:column;justify-content:space-between">
+      <div style="position:absolute;right:-90px;top:-90px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(212,175,55,.14),transparent 68%)"></div>
+      <div style="position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,#d4af37,#8a6c1c 60%,transparent)"></div>
+      <div style="display:flex;align-items:flex-start;justify-content:space-between">
+        <div style="display:flex;flex-direction:column;gap:7px">
+          <div style="font:800 11px 'Segoe UI',system-ui,sans-serif;letter-spacing:3.4px;text-transform:uppercase;color:#d4af37">Banco del Fútbol</div>
+          <div style="font:300 21px 'Segoe UI',system-ui,sans-serif;letter-spacing:.4px;color:#f2efe7">Crédito de Fichajes</div>
+        </div>
+        <div style="width:16px;height:16px;background:#d4af37;transform:rotate(45deg)"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:20px">
+        <div style="width:54px;height:40px;border-radius:6px;background:linear-gradient(140deg,#e8c65f,#a5811f);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:2px;padding:6px">
+          <div style="background:rgba(0,0,0,.22)"></div><div style="background:rgba(0,0,0,.22)"></div>
+          <div style="background:rgba(0,0,0,.22)"></div><div style="background:rgba(0,0,0,.22)"></div>
+          <div style="background:rgba(0,0,0,.22)"></div><div style="background:rgba(0,0,0,.22)"></div>
+        </div>
+        <div style="font:600 26px 'Segoe UI',system-ui,sans-serif;letter-spacing:2.6px;color:#e8e4da">4712 0904 1863 0007</div>
+      </div>
+      <div style="display:flex;align-items:flex-end;justify-content:space-between">
+        <div style="display:flex;flex-direction:column;gap:5px">
+          <div style="font:700 9px 'Segoe UI',system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#6f7b88">Titular · slot editable</div>
+          <div style="font:700 16px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#f2efe7">Jugador 1</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px;text-align:right">
+          <div style="font:700 9px 'Segoe UI',system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#6f7b88">Saldo · pendiente §3</div>
+          <div style="font:700 22px 'Segoe UI',system-ui,sans-serif;color:#d4af37">$—</div>
+        </div>
+      </div>
+    </div>
+
+    <div data-asset="tarjeta-credito" data-cara="reverso" style="position:relative;width:512px;height:323px;border-radius:18px;background:linear-gradient(140deg,#151b23,#0a0d11);border:1px solid #333d49;box-shadow:0 30px 60px rgba(0,0,0,.7);overflow:hidden;display:flex;flex-direction:column">
+      <div style="height:52px;margin-top:26px;background:#05070a"></div>
+      <div style="padding:24px 34px 0;display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div style="flex:1;height:34px;background:#e8e4da;display:flex;align-items:center;padding:0 12px;font:400 13px 'Segoe UI',system-ui,sans-serif;color:#6f7b88">Firma del presidente</div>
+          <div style="width:76px;height:34px;background:#e8e4da;display:flex;align-items:center;justify-content:center;font:700 14px 'Segoe UI',system-ui,sans-serif;letter-spacing:2px;color:#1b1626">CVV</div>
+        </div>
+        <div style="display:flex;gap:26px">
+          <div style="display:flex;flex-direction:column;gap:4px"><span style="font:700 9px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#6f7b88">Multa doping · celda 4</span><span style="font:700 15px 'Segoe UI',system-ui,sans-serif;color:#f0a99f">−$100M</span></div>
+          <div style="display:flex;flex-direction:column;gap:4px"><span style="font:700 9px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#6f7b88">Multa apuestas · celda 38</span><span style="font:700 15px 'Segoe UI',system-ui,sans-serif;color:#f0a99f">−$50M</span></div>
+          <div style="display:flex;flex-direction:column;gap:4px"><span style="font:700 9px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#6f7b88">Saldo mínimo</span><span style="font:700 15px 'Segoe UI',system-ui,sans-serif;color:#f2efe7">$0 → quiebra</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:flex-start">
+      <div data-asset="datafono" style="position:relative;width:352px;height:430px;border-radius:36px;padding:16px;background:linear-gradient(155deg,#fbfbfa,#e2e3e0 62%,#c9cbc7);border:1px solid #b9bcb8;box-shadow:0 30px 56px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.9)">
+        <div style="position:absolute;right:-4px;top:148px;width:6px;height:64px;border-radius:3px;background:#d3d5d1"></div>
+        <div style="position:relative;height:100%;border-radius:26px;background:#14171c;padding:14px;display:flex;flex-direction:column;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)">
+          <div style="display:flex;align-items:center;justify-content:center;gap:12px;height:20px">
+            <div style="width:7px;height:7px;border-radius:50%;background:#e2543f;box-shadow:0 0 8px rgba(226,84,63,.9)"></div>
+            <div style="width:7px;height:7px;border-radius:50%;background:#2a2f36"></div>
+          </div>
+          <div style="flex:1;margin-top:10px;border-radius:16px;background:linear-gradient(180deg,#fdfdff,#eef1f6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px">
+            <div style="position:relative;width:66px;height:66px;display:flex;align-items:center;justify-content:center">
+              <div style="position:absolute;width:24px;height:24px;border:3px solid #1c2a44;border-radius:50%;clip-path:polygon(50% 0,100% 0,100% 100%,50% 100%)"></div>
+              <div style="position:absolute;width:44px;height:44px;border:3px solid #1c2a44;border-radius:50%;clip-path:polygon(50% 0,100% 0,100% 100%,50% 100%)"></div>
+              <div style="position:absolute;width:64px;height:64px;border:3px solid #1c2a44;border-radius:50%;clip-path:polygon(50% 0,100% 0,100% 100%,50% 100%)"></div>
+            </div>
+            <div style="font:700 16px/1.3 'Segoe UI',system-ui,sans-serif;letter-spacing:2.4px;text-transform:uppercase;color:#1c2a44;text-align:center">Acercar<br />la tarjeta</div>
+            <div style="width:86px;height:1px;background:rgba(28,42,68,.25)"></div>
+            <div style="font:800 24px 'Segoe UI',system-ui,sans-serif;letter-spacing:1px;color:#1c2a44">$—</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:center;gap:8px;height:28px">
+            <div style="width:38px;height:5px;border-radius:3px;background:#2a2f36"></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px;text-align:center;max-width:352px">
+        <div style="font:700 10px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.8px;text-transform:uppercase;color:#d4af37">Datáfono · algo mayor que la tarjeta</div>
+        <div style="font:400 12px/1.45 'Segoe UI',system-ui,sans-serif;color:#6f7b88">Objeto donde se usa la tarjeta: todo cobro o pago se acerca aquí.</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:26px">
+    <div style="font:800 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:2.6px;text-transform:uppercase;color:#a06ae0">03 · Cartas de Prensa Deportiva</div>
+    <div style="flex:1;height:1px;background:linear-gradient(90deg,#3a2c4d,transparent)"></div>
+    <div style="font:400 12px 'Segoe UI',system-ui,sans-serif;color:#6f7b88">16 cartas + reverso · 63 × 88 mm</div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:22px">
+
+    <div data-asset="prensa" data-id="reverso" style="aspect-ratio:63/88;border-radius:6px;background:linear-gradient(160deg,#3b2957,#241733 55%,#160e20);border:1px solid #4a3568;box-shadow:0 20px 36px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:26px">
+      <div style="width:56px;height:2px;background:#a06ae0"></div>
+      <div style="font:800 14px/1.4 'Segoe UI',system-ui,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#e2d3f5;text-align:center">Prensa<br>Deportiva</div>
+      <div style="width:78px;height:50px;border:2px solid rgba(226,211,245,.4);background:rgba(160,106,224,.16)"></div>
+      <div style="width:56px;height:2px;background:#a06ae0"></div>
+      <div style="font:400 10px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#9b8cb5">Reverso</div>
+    </div>
+
+    <sc-for list="{{ cartas }}" as="c" hint-placeholder-count="16">
+      <div data-asset="prensa" data-id="{{ c.id }}" data-accion="{{ c.accion }}" data-valor="{{ c.valor }}" style="aspect-ratio:63/88;border-radius:6px;background:linear-gradient(170deg,#f6f3ec,#e6e1d6);border:1px solid #cfc8ba;box-shadow:0 20px 36px rgba(0,0,0,.55);padding:18px 18px 16px;display:flex;flex-direction:column;justify-content:space-between">
+        <div style="display:flex;flex-direction:column;gap:11px">
+          <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #241c31;padding-bottom:7px">
+            <div style="font:800 8px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.8px;text-transform:uppercase;color:#5b3f80">Prensa Deportiva</div>
+            <div style="font:700 8px 'Segoe UI',system-ui,sans-serif;color:#8a8375">{{ c.id }}</div>
+          </div>
+          <div style="font:800 18px/1.16 'Segoe UI',system-ui,sans-serif;color:#1b1626;text-wrap:pretty">{{ c.titulo }}</div>
+          <div style="font:400 12px/1.5 'Segoe UI',system-ui,sans-serif;color:#4a4438;text-wrap:pretty">{{ c.texto }}</div>
+        </div>
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;border-top:1px solid #cfc8ba;padding-top:10px;gap:8px">
+          <div style="flex:1;min-width:0;font:700 8px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#5b3f80;overflow-wrap:break-word">{{ c.accion }}</div>
+          <div style="flex:none;white-space:nowrap;font:800 16px 'Segoe UI',system-ui,sans-serif;color:{{ c.tono }};text-align:right">{{ c.etiqueta }}</div>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:16px;margin:64px 0 26px">
+    <div style="font:800 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:2.6px;text-transform:uppercase;color:#2fa39a">04 · Sobres de liga</div>
+    <div style="flex:1;height:1px;background:linear-gradient(90deg,#1e4a47,transparent)"></div>
+    <div style="font:400 12px 'Segoe UI',system-ui,sans-serif;color:#6f7b88">8 ligas de <code>LIGAS</code> + Resto del Mundo + Técnicos · 1 sobre = 1 carta · precio = precio de la celda (<code>tablero.ts</code>)</div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:22px;margin-bottom:34px">
+    <sc-for list="{{ sobres }}" as="s" hint-placeholder-count="5">
+      <div data-asset="sobre" data-liga="{{ s.liga }}" data-precio="{{ s.precio }}" style="position:relative;aspect-ratio:5/6;border-radius:5px;background:linear-gradient(160deg,{{ s.tono }},#0b0f14 84%);border:1px solid {{ s.borde }};box-shadow:0 22px 40px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.07);overflow:hidden;display:flex;flex-direction:column">
+        <div style="position:absolute;left:0;right:0;top:0;height:3px;background:{{ s.acento }};z-index:4"></div>
+        <div style="position:absolute;left:-20%;top:-30%;width:70%;height:180%;transform:rotate(18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);pointer-events:none"></div>
+
+        <div style="position:relative;flex:none;height:32px;margin-top:3px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border-bottom:1px dashed rgba(255,255,255,.38);z-index:3">
+          <div style="font:800 7px 'Segoe UI',system-ui,sans-serif;letter-spacing:2.8px;text-transform:uppercase;color:rgba(255,255,255,.6)">Tirar para abrir</div>
+          <div style="position:absolute;left:-6px;top:50%;transform:translateY(-50%);width:11px;height:11px;border-radius:50%;background:#0b0f14"></div>
+          <div style="position:absolute;right:-6px;top:50%;transform:translateY(-50%);width:11px;height:11px;border-radius:50%;background:#0b0f14"></div>
+        </div>
+
+        <div style="position:absolute;left:-1px;right:-1px;top:35px;height:46%;clip-path:polygon(0 0,100% 0,50% 100%);background:rgba(255,255,255,.2);pointer-events:none;z-index:1">
+          <div style="position:absolute;left:1px;right:1px;top:0;bottom:2px;clip-path:polygon(0 0,100% 0,50% 100%);background:linear-gradient(180deg,rgba(20,24,30,.55),rgba(20,24,30,.05))"></div>
+        </div>
+
+        <div style="position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;padding:26px 16px 8px;text-align:center">
+          <div style="width:78px;height:78px;border-radius:50%;padding:15px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 32% 26%,#ffffff,rgba(246,243,236,.78) 62%,rgba(246,243,236,.5));box-shadow:0 8px 18px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.4)">
+            {{ s.img }}
+          </div>
+          <div style="font:700 16px/1.15 'Segoe UI',system-ui,sans-serif;color:#f2efe7">{{ s.liga }}</div>
+          <div style="font:800 8px 'Segoe UI',system-ui,sans-serif;letter-spacing:2.4px;text-transform:uppercase;color:{{ s.acento }}">{{ s.contenido }}</div>
+        </div>
+
+        <div style="position:relative;z-index:2;flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:11px 15px 13px;background:rgba(0,0,0,.34);border-top:1px solid rgba(255,255,255,.12)">
+          <div style="font:400 9px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:#8b97a5">{{ s.pie }}</div>
+          <div style="font:800 17px 'Segoe UI',system-ui,sans-serif;color:{{ s.acento }}">{{ s.etiquetaPrecio }}</div>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:16px;margin:64px 0 26px">
+    <div style="font:800 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:2.6px;text-transform:uppercase;color:#d4af37">05 · Cartas de jugador y de técnico (contenido del sobre)</div>
+    <div style="flex:1;height:1px;background:linear-gradient(90deg,#2a3442,transparent)"></div>
+    <div style="font:400 12px 'Segoe UI',system-ui,sans-serif;color:#6f7b88">sin medias · posición principal y secundarias bajo el badge · una entrada de pool por posición elegible (§9)</div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:30px">
+    <sc-for list="{{ jugadores }}" as="j" hint-placeholder-count="5">
+      <div data-asset="carta-jugador" data-id="{{ j.id }}" data-rareza="{{ j.rareza }}" data-posicion="{{ j.pos }}" data-posiciones-posibles="{{ j.posiblesAttr }}" style="position:relative;aspect-ratio:256/358;filter:drop-shadow(0 22px 34px rgba(0,0,0,.6))">
+        {{ j.img }}
+        {{ j.imgFoto }}
+        <div style="position:absolute;left:17%;top:22%;display:flex;flex-direction:column;align-items:flex-start;gap:1px">
+          <div style="font:800 24px/1 'Segoe UI',system-ui,sans-serif;letter-spacing:.5px;color:{{ j.tinta }}">{{ j.pos }}</div>
+          <div style="font:700 9px 'Segoe UI',system-ui,sans-serif;letter-spacing:.8px;color:{{ j.tintaSuave }}">{{ j.etiquetaSecundarias }}</div>
+        </div>
+        <div style="position:absolute;left:0;right:0;top:66.5%;display:flex;justify-content:center;padding:0 12%">
+          <div style="font:800 19px/1.05 'Segoe UI',system-ui,sans-serif;letter-spacing:.3px;color:{{ j.tinta }};text-align:center">{{ j.apellido }}</div>
+        </div>
+        <div style="position:absolute;left:0;right:0;top:76%;display:flex;justify-content:center;padding:0 10%">
+          <div style="font:600 10px 'Segoe UI',system-ui,sans-serif;letter-spacing:.6px;color:{{ j.tintaSuave }};text-align:center">{{ j.pie }}</div>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:30px;margin-top:14px">
+    <sc-for list="{{ jugadores }}" as="j" hint-placeholder-count="5">
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <div style="font:700 11px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#d4af37">{{ j.rareza }} · {{ j.pos }}</div>
+        <div style="font:400 11px/1.5 'Segoe UI',system-ui,sans-serif;color:#8b97a5">{{ j.criterio }}</div>
+        <div style="font:400 10px 'Segoe UI',system-ui,sans-serif;color:#6f7b88">posicionesPosibles: {{ j.posiblesAttr }}</div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="font:400 12px/1.6 'Segoe UI',system-ui,sans-serif;color:#6f7b88;margin:34px 0 26px;max-width:960px">Nombres, posiciones, clubes y calidad salen de <code>datos/jugadores_monopoly.json</code> (4200 jugadores); las fotos de <code>datos/jugadores/{id}.png</code> y los técnicos de <code>datos/tecnicos_monopoly.json</code>. El marco Rare plata corresponde a rating menor a 75.</div>
+
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:30px">
+    <sc-for list="{{ cartasTecnico }}" as="t" hint-placeholder-count="3">
+      <div data-asset="carta-tecnico" data-id="{{ t.id }}" data-marco="cartas-fondo/rare-oro.png" style="position:relative;aspect-ratio:256/358;filter:drop-shadow(0 22px 34px rgba(0,0,0,.6))">
+        {{ t.img }}
+        {{ t.imgFoto }}
+        <div style="position:absolute;left:17%;top:22.5%;font:800 14px 'Segoe UI',system-ui,sans-serif;letter-spacing:.8px;color:#3a2c0c">DT</div>
+        <div style="position:absolute;left:0;right:0;top:66.5%;display:flex;justify-content:center;padding:0 12%">
+          <div style="font:800 17px/1.08 'Segoe UI',system-ui,sans-serif;letter-spacing:.3px;color:#3a2c0c;text-align:center">{{ t.nombreCompleto }}</div>
+        </div>
+        <div style="position:absolute;left:0;right:0;top:78%;display:flex;justify-content:center;padding:0 10%">
+          <div style="font:600 10px 'Segoe UI',system-ui,sans-serif;letter-spacing:.6px;color:rgba(58,44,12,.62);text-align:center">{{ t.club }}</div>
+        </div>
+      </div>
+    </sc-for>
+    <div style="display:flex;flex-direction:column;gap:5px;padding-top:4px">
+      <div style="font:700 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#d4af37">Carta de técnico</div>
+      <div style="font:400 12px/1.5 'Segoe UI',system-ui,sans-serif;color:#8b97a5">Siempre el marco Rare oro, badge «TÉCNICO» en lugar del de rating y sin pie de página. Foto desde <code>/datos/tecnicos/{id}.png</code>.</div>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:16px;margin:64px 0 26px">
+    <div style="font:800 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:2.6px;text-transform:uppercase;color:#d4af37">06 · Dados</div>
+    <div style="flex:1;height:1px;background:linear-gradient(90deg,#2a3442,transparent)"></div>
+    <div style="font:400 12px 'Segoe UI',system-ui,sans-serif;color:#6f7b88">2 × d6 · dobles repiten turno · triple doble → Descenso a la B</div>
+  </div>
+
+  <div style="display:flex;gap:20px">
+    <div data-asset="dado" data-id="D1" style="width:96px;height:96px;border-radius:12px;background:linear-gradient(150deg,#f6f3ec,#ddd7ca);box-shadow:0 14px 24px rgba(0,0,0,.6), inset 0 -3px 0 rgba(0,0,0,.08);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:17px">
+      <div style="grid-row:1;grid-column:1;width:14px;height:14px;border-radius:50%;background:#1b1626"></div>
+      <div style="grid-row:1;grid-column:3;width:14px;height:14px;border-radius:50%;background:#1b1626;justify-self:end"></div>
+      <div style="grid-row:2;grid-column:2;width:14px;height:14px;border-radius:50%;background:#1b1626;justify-self:center;align-self:center"></div>
+      <div style="grid-row:3;grid-column:1;width:14px;height:14px;border-radius:50%;background:#1b1626;align-self:end"></div>
+      <div style="grid-row:3;grid-column:3;width:14px;height:14px;border-radius:50%;background:#1b1626;justify-self:end;align-self:end"></div>
+    </div>
+    <div data-asset="dado" data-id="D2" style="width:96px;height:96px;border-radius:12px;background:linear-gradient(150deg,#2a3442,#12171e);box-shadow:0 14px 24px rgba(0,0,0,.6), inset 0 0 0 1px rgba(212,175,55,.18);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:17px">
+      <div style="grid-row:1;grid-column:1;width:14px;height:14px;border-radius:50%;background:#d4af37"></div>
+      <div style="grid-row:1;grid-column:3;width:14px;height:14px;border-radius:50%;background:#d4af37;justify-self:end"></div>
+      <div style="grid-row:2;grid-column:1;width:14px;height:14px;border-radius:50%;background:#d4af37;align-self:center"></div>
+      <div style="grid-row:2;grid-column:3;width:14px;height:14px;border-radius:50%;background:#d4af37;justify-self:end;align-self:center"></div>
+      <div style="grid-row:3;grid-column:1;width:14px;height:14px;border-radius:50%;background:#d4af37;align-self:end"></div>
+      <div style="grid-row:3;grid-column:3;width:14px;height:14px;border-radius:50%;background:#d4af37;justify-self:end;align-self:end"></div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{}">
+class Component extends DCLogic {
+  renderVals() {
+    const fichas = [
+      { id: "P1", color: "#d4af37" },
+      { id: "P2", color: "#7ec4e8" },
+      { id: "P3", color: "#2fa39a" },
+      { id: "P4", color: "#b8352a" },
+      { id: "P5", color: "#a06ae0" },
+      { id: "P6", color: "#e08a3a" },
+      { id: "P7", color: "#c9d13a" },
+      { id: "P8", color: "#8ea0b0" },
+      { id: "P9", color: "#e8e4da" },
+      { id: "P10", color: "#3a6fd8" }
+    ];
+    const raw = [
+      ["Portada: el fichaje del siglo", "Tu último refuerzo llena el estadio. Cobra taquilla y patrocinios.", "cobrar", 150],
+      ["Escándalo en el vestuario", "Filtran audios del entrenamiento. La federación te multa.", "pagar", -75],
+      ["Convocado por su selección", "Avanza a la casilla de Técnicos más cercana. Si está libre puedes ficharla a precio de lista.", "mover", "Técnicos"],
+      ["El VAR te absuelve", "Consérvala hasta usarla: salir del Descenso a la B sin pagar la multa.", "guardar", "Salida libre"],
+      ["Renovación de patrocinador", "Cobra $50M por cada club con nivel máximo de tu plantilla.", "cobrar", 50],
+      ["Lesión muscular", "Paga el tratamiento médico del titular.", "pagar", -25],
+      ["Derechos de televisión", "Cada rival te paga por emitir tu partido.", "cobrar_rivales", 30],
+      ["Análisis de plantilla", "Retrocede tres casillas.", "mover", "−3 casillas"],
+      ["Auditoría de la liga", "Paga $40M por cada club de tu plantilla.", "pagar", -40],
+      ["Fiesta en el palco", "Ve directo al Palco del Club y cobra el bono de paso.", "mover", "Palco"],
+      ["Cláusula de rescisión", "Un rival elige un club tuyo y lo compra a precio de lista.", "traspaso", "Forzado"],
+      ["Tarjeta roja al banquillo", "Vas al Descenso a la B sin pasar por el Palco.", "mover", "Descenso"],
+      ["Premio a la afición", "Cobra los abonos vendidos de la temporada.", "cobrar", 100],
+      ["Mercado de invierno", "Subasta entre todos el club libre que elijas.", "subasta", "Abierta"],
+      ["Gira de pretemporada", "Avanza hasta la siguiente casilla de Resto del Mundo.", "mover", "R. del Mundo"],
+      ["Rueda de prensa tensa", "Paga $15M a cada rival por los daños de imagen.", "pagar_rivales", -15]
+    ];
+    const cartas = raw.map((r, i) => {
+      const num = String(i + 1).padStart(2, "0") + "/16";
+      const num_val = typeof r[3] === "number" ? r[3] : null;
+      let etiqueta;
+      if (num_val === null) etiqueta = r[3];
+      else etiqueta = (num_val > 0 ? "+$" : "−$") + Math.abs(num_val) + "M";
+      const tono = num_val === null ? "#1b1626" : (num_val > 0 ? "#1b1626" : "#8f2a20");
+      return { id: num, titulo: r[0], texto: r[1], accion: r[2], valor: r[3], etiqueta, tono };
+    });
+    const sobres = [
+      { liga: "MLS", logo: "logos-liga/MLS.png", precios: [10, 20], tono: "#132030", borde: "#2b3f57", acento: "#7ec4e8" },
+      { liga: "Arabia Saudita", logo: "logos-liga/Arabia-Saudita.png", precios: [30, 45], tono: "#122420", borde: "#1e4a3c", acento: "#4fc08a" },
+      { liga: "Liga Portugal", logo: "logos-liga/Liga-Portugal.png", precios: [55, 65], tono: "#132824", borde: "#1e4a47", acento: "#2fa39a" },
+      { liga: "Ligue 1", logo: "logos-liga/Ligue-1.png", precios: [75, 90], tono: "#1a1c2e", borde: "#333a5c", acento: "#8ea6f0" },
+      { liga: "Bundesliga", logo: "logos-liga/Bundesliga.png", precios: [100, 110], tono: "#221518", borde: "#4a2529", acento: "#f0a99f" },
+      { liga: "Serie A", logo: "logos-liga/Serie-A.png", precios: [120, 135], tono: "#171d25", borde: "#333d49", acento: "#e8e4da" },
+      { liga: "La Liga", logo: "logos-liga/La-Liga.png", precios: [145, 155], tono: "#2b1a17", borde: "#5d2b23", acento: "#e0883a" },
+      { liga: "Premier League", logo: "logos-liga/Premier-League.png", precios: [170, 200], tono: "#231d3a", borde: "#443a66", acento: "#a06ae0" },
+      { liga: "Resto del Mundo", sigla: "RDM", precios: null, contenido: "Sobre · contiene 1 carta", pie: "Celdas comodín", tono: "#12212a", borde: "#2c4652", acento: "#6fd0c8" },
+      { liga: "Técnicos", sigla: "DT", precios: null, contenido: "Sobre · contiene 1 técnico", pie: "Celdas de banquillo", tono: "#241f14", borde: "#4d4227", acento: "#d4af37" }
+    ].map(s => ({
+      ...s,
+      precio: s.precios ? s.precios[0] : null,
+      etiquetaPrecio: s.precios ? s.precios[0] + "–" + s.precios[1] : "s/d",
+      contenido: s.contenido || "Sobre · contiene 1 carta",
+      pie: s.pie || "Celdas de la liga",
+      img: s.logo
+        ? React.createElement("img", {
+            src: s.logo, alt: s.liga,
+            style: { maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }
+          })
+        : React.createElement("span", {
+            style: { font: "800 17px 'Segoe UI',system-ui,sans-serif", letterSpacing: "1px", color: "#1a2027" }
+          }, s.sigla)
+    }));
+
+    const foto = (src) => React.createElement("img", {
+      src, alt: "",
+      style: { position: "absolute", left: "18%", top: "12%", width: "64%", height: "52%", objectFit: "contain", objectPosition: "bottom center" }
+    });
+    const marco = (src, alt) => React.createElement("img", {
+      src, alt,
+      style: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain" }
+    });
+
+    const jugadores = [
+      { id: 1397, pos: "CAM", posibles: ["CM", "CAM"], rareza: "Icon", nombre: "Zinedine", apellido: "Zidane", pie: "★ ICON ★", criterio: "Calidad Icon · rating 94 · liga Icons." },
+      { id: 239085, pos: "ST", posibles: ["ST"], rareza: "Rare oro", nombre: "Erling", apellido: "Haaland", pie: "Manchester City", criterio: "Rare · rating 90 · Premier League." },
+      { id: 209331, pos: "RM", posibles: ["RM", "RW"], rareza: "Rare oro", nombre: "Mohamed", apellido: "Salah", pie: "Liverpool", criterio: "Rare · rating 91 · Premier League." },
+      { id: 203376, pos: "CB", posibles: ["CB"], rareza: "Rare oro", nombre: "Virgil", apellido: "van Dijk", pie: "Liverpool", criterio: "Rare · rating 90 · Premier League." },
+      { id: 252371, pos: "CAM", posibles: ["CM", "CAM"], rareza: "Rare oro", nombre: "Jude", apellido: "Bellingham", pie: "Real Madrid", criterio: "Rare · rating 90 · LALIGA EA SPORTS." }
+    ].map(j => {
+      const marcoSrc = j.rareza === "Icon" ? "cartas-fondo/icon.png" : "cartas-fondo/rare-oro.png";
+      const fotoSrc = "fotos/jugadores/" + j.id + ".png";
+      const secundarias = j.posibles.filter(p => p !== j.pos);
+      return {
+        ...j, marcoSrc, fotoSrc,
+        tinta: "#3a2c0c",
+        tintaSuave: "rgba(58,44,12,.62)",
+        secundarias,
+        etiquetaSecundarias: secundarias.length > 0 ? secundarias.join(" · ") : "—",
+        posiblesAttr: j.posibles.join(","),
+        img: marco(marcoSrc, j.rareza),
+        imgFoto: foto(fotoSrc)
+      };
+    });
+
+    const cartasTecnico = [
+      { id: "169894", nombreCompleto: "Pep Guardiola", club: "Manchester City" },
+      { id: "237388", nombreCompleto: "Carlo Ancelotti", club: "Real Madrid" },
+      { id: "254782", nombreCompleto: "Mikel Arteta", club: "Arsenal" }
+    ].map(t => ({
+      ...t,
+      img: marco("cartas-fondo/rare-oro.png", "Marco de técnico"),
+      imgFoto: foto("fotos/tecnicos/" + t.id + ".png")
+    }));
+
+    return { fichas, cartas, sobres, jugadores, cartasTecnico };
+  }
+}
+</script>
+</body>
+</html>

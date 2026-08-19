@@ -1,0 +1,167 @@
+# REGLAS_MONOPOLY_ULTIMATE_TEAM.md
+
+Modo de juego estilo Monopoly (celdas, dados, presupuesto). Las celdas representan ligas de
+fútbol; en vez de comprar propiedades, los jugadores compran **sobres** con jugadores
+aleatorios para armar un equipo. Gana quien arme la mejor plantilla, decidido por votación
+social al final.
+
+## 1. Preparación inicial
+
+- Presupuesto inicial: **1000M** para todos.
+- Cada jugador abre **6 sobres iniciales gratuitos** (elige liga y posición, igual que un
+  sobre normal del tablero) — no descuentan del presupuesto.
+- Cada jugador elige gratis un **club como ficha** (`datos/clubes_monopoly.json`, 207 clubes)
+  — sin costo, sin efecto de juego más allá de lo visual. Conflictos por el mismo club se
+  resuelven por orden de turno.
+- **Primera ronda:** los sobres del tablero no están habilitados. Caer en una celda no tiene
+  efecto — el tablero se activa en la ronda 2.
+
+## 2. Tablero
+
+40 celdas en el orden clásico de Monopoly, reskineado:
+
+- **8 grupos de liga** (22 celdas), de más barata a más cara: MLS → Arabia Saudita → Liga
+  Portugal → Ligue 1 → Bundesliga → Serie A → La Liga → Premier League.
+- **Ferrocarriles (4 celdas) → "Resto del Mundo"** — jugador random de cualquier liga fuera
+  de las 8 principales, incluidos los jugadores "Icon". Precio: $100M cada una.
+- **Servicios (2 celdas) → "Técnicos"** — técnico random. Precio: $20M cada una.
+- **Esquinas:**
+  - Salida → **Nueva Temporada**: cobras $100M al pasar o caer.
+  - Cárcel → solo de visita, sin efecto.
+  - Parqueo Gratis → **Palco del Club**: acumula multas y pagos "muertos"; quien cae ahí se
+    lleva el pozo.
+  - Ir a la Cárcel → **Descenso a la B**: entras al estado Descendido (sección 6).
+- **2 casillas de impuesto** (alimentan el Palco del Club):
+  - Multa por Doping: $100M.
+  - Multa por Apuestas: $50M.
+- **3 celdas de Prensa Deportiva** (se roba una carta) y **3 de Pausa de Hidratación** (sin
+  efecto).
+
+### 2.1 Turno y dados
+
+- 2 dados de 6 caras. Dobles = turno extra.
+- 3 dobles seguidos → Descendido directo.
+
+## 3. Economía
+
+- **"Mi Club":** durante la fase de tablero, todo lo que consigues (jugadores, técnicos) se
+  guarda en un inventario único, sin distinción titular/banca — esa separación se define
+  recién en la fase de armado final (sección 8).
+- **Comprar o subastar:** al caer en celda libre, comprar sobre (posición elegida por el
+  comprador) o declinar → subasta libre y ascendente, arranca en $10M, incremento mínimo
+  $10M. Si nadie puja, el que declinó queda obligado a comprar al precio de lista.
+- **Filtro de elegibilidad:** un jugador solo puede salir en un sobre si su posición
+  principal o secundaria coincide con alguna de las 9 que usa la formación 4-3-3: GK, RB,
+  CB, LB, CM, CAM, RW, ST, LW. Un jugador con CDM, LM o RM como únicas posiciones (principal
+  y secundaria) nunca aparece en el pool.
+- **Un mismo futbolista real solo puede salir sorteado una vez por partida** — aunque tenga
+  varias entradas de pool por distintas posiciones elegibles, en cuanto sale una vez todas
+  sus otras entradas se retiran del pool para el resto de esa partida.
+- El sobre es fijo una vez abierto — sin mejoras. Su único cambio de valor es por reventa
+  forzada.
+- **Intercambio entre jugadores:** libre en cualquier momento, dinero y/o jugadores.
+- **Ventana de renegociación forzada:** aplica solo a compra directa (no a subasta). Al
+  comprar, la celda queda pausada; durante esa ventana, cualquiera que caiga ahí puede
+  forzar la compra pagando 200% del último precio pagado (compuesto). La ventana cuenta
+  turnos normales — sigue corriendo aunque el comprador esté en Descendido — y se cierra
+  cuando el turno vuelve al comprador original.
+- **Ninguna celda se posee de forma permanente** — solo se posee al jugador (carta). Al
+  cerrarse la ventana de renegociación, la celda se rehabilita y ofrece un sobre nuevo al
+  siguiente que caiga ahí. Aplica también a Resto del Mundo y Técnicos: ninguna celda se
+  agota nunca.
+
+### 3.1 Precios de sobre
+
+| Liga | Celdas | Precio |
+|---|---|---|
+| MLS | 2 | $10M / $20M |
+| Arabia Saudita | 3 | $30M / $30M / $45M |
+| Liga Portugal | 3 | $55M / $55M / $65M |
+| Ligue 1 | 3 | $75M / $75M / $90M |
+| Bundesliga | 3 | $100M / $100M / $110M |
+| Serie A | 3 | $120M / $120M / $135M |
+| La Liga | 3 | $145M / $145M / $155M |
+| Premier League | 2 | $170M / $200M |
+
+### 3.2 Tiers y probabilidades del sobre
+
+Tiers (Malo/Normal/Raro) por percentil de `rating`, **relativo al pool específico** de cada
+liga o de Resto del Mundo por separado — nunca un valor de rating fijo global.
+
+- **Celdas de liga:** 25% Malo / 50% Normal / 25% Raro (percentil 0-25 / 25-75 / 75-100).
+  - **Celda más cara de cada liga:** 5% Malo / 50% Normal / 45% Raro.
+- **Resto del Mundo:** 40% Malo / 20% Normal / 40% Raro (percentil 0-40 / 40-60 / 60-100),
+  sin variación por celda.
+
+### 3.3 Quiebra
+
+- Un jugador entra en quiebra si no puede cubrir un pago obligatorio y su presupuesto llega
+  a $0 o queda en negativo. Es inmediata, sin liquidación forzada de activos.
+- El jugador en quiebra deja de jugar el tablero por el resto de esa fase, pero conserva
+  todo lo que ya había conseguido. Vuelve a participar normalmente en la fase de armado y
+  votación final.
+
+## 4. Cartas de Prensa Deportiva
+
+Una sola baraja de 16 cartas (ocupa las 3 celdas de "Fortuna" del tablero clásico). Las 3
+celdas de "Arcas Comunales" pasan a llamarse **Pausa de Hidratación**: sin efecto.
+
+1. Fichaje bomba: tu próximo sobre cuesta mitad de precio
+2. Viral en redes: recibe $50M en patrocinio
+3. Escándalo de vestuario: pierdes 1 turno
+4. Lesión de último minuto: pierdes un jugador aleatorio de tu equipo
+5. Descendiste: vas directo a Descendido
+6. Entrevista exclusiva: recibe $25M
+7. Crisis de resultados: paga $40M
+8. Fichaje sorpresa: puedes robar un jugador de Mi Club de cualquier rival (si tiene alguno)
+9. Renovación de contrato: recibe $35M
+10. Rumor de salida: paga $30M en gastos de agente
+11. Portada de revista: avanza hasta Nueva Temporada y cobra el paso
+12. Suspensión mediática: retrocede 3 casillas
+13. Doble fichaje: compra dos sobres al precio de uno (misma liga)
+14. Fake news: paga $20M en gestión de crisis
+15. Racha ganadora: recibe $60M
+16. Cambio de agente: elige un jugador de Mi Club y cámbialo por un sobre nuevo de esa misma
+    liga (sin efecto si todavía no tienes ningún jugador)
+
+## 5. Descendido
+
+- Se entra por caer en "Ir a la Cárcel", por sacar 3 dobles seguidos, o por la carta
+  "Descendiste".
+- Al entrar, pierdes turnos. Para salir: pagar multa de $25M o sacar dobles, antes de
+  terminar tu 3er turno ahí.
+- Si no lograste ninguna de las dos antes del turno 3: pierdes un jugador aleatorio de tu
+  equipo.
+
+## 6. Fin de partida
+
+Termina cuando se cumplen las rondas fijas definidas por el host antes de empezar.
+
+## 7. Votación final
+
+- **Fase de armado (5 minutos):** cada jugador arma su equipo desde "Mi Club" hacia la
+  formación fija **4-3-3**: POR-LD-DFC-DFC-LI-MC-MCO-MC-ED-DC-EI + técnico (12 slots). Lo
+  que sobra queda en banca, sin efecto en la votación.
+- **Mapeo slot → posición:** POR→GK, LD→RB, DFC→CB (ambos slots), LI→LB, MC→CM (ambos
+  slots), MCO→CAM, ED→RW, DC→ST, EI→LW.
+- **Votación:** 12 categorías (una por slot), todos contra todos — cada categoría compara al
+  jugador de esa posición entre todos los equipos a la vez, voto libre, autovoto permitido.
+- Un slot vacío pierde automáticamente esa categoría (no compite; los demás votan igual).
+- **Ganador:** quien se lleve más categorías.
+- **Empate (categoría individual o resultado final):** se revota solo entre los empatados,
+  repitiendo hasta que quede un ganador claro. Sin límite de rondas de revotación.
+
+## 8. Limitaciones conocidas
+
+Elementos del reglamento que todavía no tienen implementación (de reglas o de código) y que
+cualquier sesión nueva debería tener presente antes de asumir que están resueltos:
+
+- **Selección de club (sección 1):** no existe como acción real de motor — hoy se deriva por
+  hash determinista en el cliente, sin que el jugador la elija de verdad.
+- **Fase de armado + votación final (sección 7):** es una lógica separada, sin conexión
+  formal al motor principal del tablero.
+- **"Turno turbo" o reloj de turno:** mencionado como concepto pendiente, sin definir qué es.
+- **Intercambio (sección 3):** las reglas lo permiten libremente, pero no hay interfaz para
+  negociarlo.
+- **Cantidad de rondas (sección 6):** el host debe poder configurarla, pero no hay control
+  expuesto para hacerlo todavía.

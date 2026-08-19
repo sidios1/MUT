@@ -1,0 +1,10 @@
+datos/
+client/src/design/
+**/dist/
+**/node_modules/
+pnpm-lock.yaml
+
+# Documentos preexistentes del proyecto — no se reformatean, no son parte
+# de esta fase de infraestructura.
+/CLAUDE.md
+/REGLAS_MONOPOLY_ULTIMATE_TEAM.md

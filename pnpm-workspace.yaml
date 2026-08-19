@@ -1,0 +1,20 @@
+packages:
+  - 'server'
+  - 'client'
+  - 'desktop'
+  - 'shared'
+allowBuilds:
+  electron: true
+  esbuild: true
+  msgpackr-extract: false
+# @colyseus/core lista @pm2/io como peerDependency, pero solo lo usa vía
+# `import("@pm2/io").catch(() => {})` (opcional en runtime) para reportar
+# métricas a un supervisor PM2 real. Auto-instalarlo rompe los tests: su
+# IPCTransport asume "estoy bajo PM2" con solo chequear que exista
+# `process.send`, que vitest también setea en sus workers de tinypool —
+# sin este flag, @pm2/io intenta hablar por ese canal y choca con el
+# protocolo interno de vitest.
+autoInstallPeers: false
+peerDependencyRules:
+  ignoreMissing:
+    - '@pm2/io'

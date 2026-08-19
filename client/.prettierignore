@@ -1,0 +1,4 @@
+# Export de Claude Design, reusado tal cual (CLAUDE.md: "el export tal
+# cual, sin tocar, como baseline de referencia") — mismo criterio que
+# client/eslint.config.js, que ignora src/design/** por la misma razón.
+src/design/

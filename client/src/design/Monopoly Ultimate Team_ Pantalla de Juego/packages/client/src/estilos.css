@@ -1,0 +1,2279 @@
+/* Estilos del HUD superpuesto. El canvas 3D vive detrás (#escena); el HUD
+   no captura el puntero salvo en sus controles. */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: #101418;
+  color: #e8e4da;
+}
+
+#escena {
+  position: fixed;
+  inset: 0;
+}
+
+#escena canvas {
+  display: block;
+}
+
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+#hud button,
+#hud input,
+#hud .velo,
+#hud .panel,
+#hud .mentiroso,
+#hud .uno-selector,
+#hud .rumble-selector,
+#hud .rumble-panel,
+#hud .rumble-hab,
+#hud .log-panel {
+  pointer-events: auto;
+}
+
+button {
+  font: inherit;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  border: 1px solid #4a5568;
+  background: #1f2937;
+  color: #e8e4da;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: #2d3b4e;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button.principal {
+  background: #246b43;
+  border-color: #2f8a57;
+}
+
+button.principal:hover:not(:disabled) {
+  background: #2c8152;
+}
+
+input {
+  font: inherit;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid #4a5568;
+  background: #11161c;
+  color: #e8e4da;
+}
+
+/* ── Pantalla de conexión / lobby ───────────────────────────────────────── */
+
+.velo {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 10, 14, 0.82);
+}
+
+.velo.oculto {
+  display: none;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  width: min(420px, 92vw);
+  padding: 2rem;
+  border-radius: 16px;
+  background: #161c24;
+  border: 1px solid #2a3442;
+  text-align: center;
+}
+
+.tarjeta h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.subtitulo,
+.nota {
+  margin: 0;
+  color: #9aa5b1;
+  font-size: 0.9rem;
+}
+
+button.modo {
+  position: relative;
+  padding: 1rem;
+  font-size: 1.15rem;
+  border-radius: 12px;
+}
+
+button.modo .etiqueta {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.6rem;
+  font-size: 0.7rem;
+  color: #d8b44a;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  text-align: left;
+  font-size: 0.85rem;
+  color: #9aa5b1;
+}
+
+.fila-botones {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.fila-botones input {
+  flex: 1;
+  min-width: 0;
+}
+
+.lista-jugadores {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.lista-jugadores li {
+  padding: 0.5rem;
+  border-radius: 8px;
+  background: #1d2530;
+}
+
+.error {
+  margin: 0;
+  color: #e07676;
+  font-size: 0.9rem;
+}
+
+button.secundario {
+  background: transparent;
+  border-color: transparent;
+  color: #9aa5b1;
+}
+
+button.secundario:hover:not(:disabled) {
+  background: #1d2530;
+}
+
+/* ── Menú del hub: launcher tipo biblioteca ─────────────────────────────── */
+
+/* La tarjeta del hub es más ancha que el resto de pantallas (que comparten
+   .velo/.tarjeta) para que la grilla de juegos respire. */
+.tarjeta-hub {
+  width: min(900px, 94vw);
+  text-align: left;
+}
+
+.wordmark {
+  letter-spacing: 0.04em;
+}
+
+.grilla-juegos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1rem;
+  margin-top: 0.4rem;
+}
+
+.carta-juego {
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #1d2530;
+  border: 1px solid #2a3442;
+}
+
+/* Portada vertical 3:4 (relación de las cartas). */
+.carta-portada {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  background: #0d1218;
+}
+
+.carta-portada .portada,
+.carta-portada .portada svg,
+.carta-portada img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.badge-desarrollo {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #0d1218;
+  background: #d8b44a;
+}
+
+.carta-juego.en-desarrollo .carta-portada {
+  filter: grayscale(0.55) brightness(0.8);
+}
+
+.carta-cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.7rem 0.8rem 0.8rem;
+  flex: 1;
+}
+
+.carta-nombre {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.carta-jugadores {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #9aa5b1;
+}
+
+.carta-descriptor {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #7f8b98;
+  flex: 1;
+}
+
+.carta-accion {
+  margin-top: 0.4rem;
+  padding: 0.55rem;
+  border-radius: 9px;
+  font-weight: 600;
+}
+
+.carta-accion:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Volver al hub desde la partida: botón discreto en una esquina. */
+button.salir-hub {
+  position: absolute;
+  top: 0.8rem;
+  left: 0.8rem;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.85rem;
+  background: rgba(13, 18, 24, 0.85);
+}
+
+/* ── HUD de partida ─────────────────────────────────────────────────────── */
+
+/* Barra superior en 3 lanes: izquierda libre (botón ← Hub), centro (contrato +
+   turno) y derecha (lista de jugadores). El grid impide que se solapen. */
+.hud-top {
+  position: absolute;
+  top: 0.8rem;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: 1rem;
+  padding: 0 0.8rem;
+  pointer-events: none;
+}
+
+.hud-superior {
+  grid-column: 2;
+  justify-self: center;
+  max-width: min(60vw, 560px);
+  display: flex;
+  gap: 1.2rem;
+  align-items: center;
+  padding: 0.5rem 1.2rem;
+  border-radius: 10px;
+  background: rgba(13, 18, 24, 0.85);
+  border: 1px solid #2a3442;
+}
+
+.hud-superior .contrato {
+  font-weight: 600;
+}
+
+.hud-superior .turno {
+  color: #9fd0ae;
+  font-size: 0.95rem;
+}
+
+/* Banner del jugador en turno: avatar grande + texto, con realce si es el mío. */
+.turno-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.2rem 0.7rem 0.2rem 0.25rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.turno-banner.propio {
+  border-color: #2f8a57;
+  background: rgba(36, 107, 67, 0.28);
+}
+
+.turno-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid #2f8a57;
+  box-shadow: 0 0 10px rgba(47, 138, 87, 0.6);
+  animation: latido-turno 1.8s ease-in-out infinite;
+}
+
+@keyframes latido-turno {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(47, 138, 87, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 16px rgba(47, 138, 87, 0.85);
+  }
+}
+
+/* Modo +Turbo: cuenta atrás del turno en curso (visible para todos). */
+.reloj-turbo {
+  min-width: 2.4rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: #d7f0df;
+  background: rgba(36, 107, 67, 0.35);
+  border: 1px solid #2f8a57;
+}
+
+.reloj-turbo.urgente {
+  color: #ffe1e1;
+  background: rgba(150, 38, 38, 0.4);
+  border-color: #c0392b;
+  animation: latido-turno 0.8s ease-in-out infinite;
+}
+
+/* Toggle +Turbo en el lobby del anfitrión. */
+.opcion-turbo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.4rem 0;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.hud-jugadores {
+  grid-column: 3;
+  justify-self: end;
+  max-width: 18rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+}
+
+.hud-jugadores .jugador {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 8px;
+  background: rgba(13, 18, 24, 0.85);
+  border: 1px solid #2a3442;
+}
+
+/* Nombre + detalles del jugador: se recorta para no empujar ni pisar. */
+.hud-jugadores .jugador-texto {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hud-jugadores .jugador.en-turno {
+  border-color: #2f8a57;
+  color: #9fd0ae;
+  box-shadow: 0 0 0 1px rgba(47, 138, 87, 0.5);
+}
+
+.avatar-mini {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Estado pasivo ("Esperando a X…"): centrado bajo la barra superior, nunca
+   sobre la mano. Sin texto no ocupa ni pinta caja. */
+.hud-estado {
+  position: absolute;
+  top: 4.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.45rem 0.9rem;
+  border-radius: 10px;
+  background: rgba(13, 18, 24, 0.85);
+  border: 1px solid #2a3442;
+  color: #9aa5b1;
+  font-size: 0.9rem;
+  text-align: center;
+  max-width: min(560px, 90vw);
+}
+
+.hud-estado:empty {
+  display: none;
+}
+
+.hud-acciones {
+  position: absolute;
+  bottom: 0.9rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  padding: 0.45rem 0.9rem;
+  border-radius: 10px;
+  background: rgba(13, 18, 24, 0.85);
+  border: 1px solid #2a3442;
+}
+
+.hud-acciones .pista {
+  color: #9aa5b1;
+  font-size: 0.9rem;
+}
+
+.hud-panel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.hud-panel.panel,
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  width: min(520px, 94vw);
+  padding: 1.2rem 1.4rem;
+  border-radius: 14px;
+  background: rgba(13, 18, 24, 0.94);
+  border: 1px solid #2a3442;
+}
+
+.panel h3 {
+  margin: 0;
+}
+
+.toggle-ocultar {
+  align-self: flex-start;
+  font-size: 0.85rem;
+  padding: 0.35rem 0.7rem;
+}
+
+.toggle-ocultar.activo {
+  background: #246b43;
+  border-color: #2f8a57;
+}
+
+.toggle-ocultar.activo:hover:not(:disabled) {
+  background: #2c8152;
+}
+
+.grupo-bajada {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 8px;
+  background: #1d2530;
+  font-size: 0.9rem;
+}
+
+.motivos {
+  margin: 0;
+  color: #d8b44a;
+  font-size: 0.85rem;
+}
+
+.panel table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.9rem;
+}
+
+.panel th,
+.panel td {
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid #2a3442;
+  text-align: left;
+}
+
+.ganadores {
+  font-size: 1.1rem;
+}
+
+.hud-aviso {
+  position: absolute;
+  top: 7rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  background: rgba(70, 36, 36, 0.95);
+  border: 1px solid #8a4040;
+  opacity: 0;
+  transition: opacity 0.25s;
+  max-width: min(560px, 90vw);
+  text-align: center;
+}
+
+.hud-aviso.visible {
+  opacity: 1;
+}
+
+/* Tooltip de detalle de carta/combinación al hacer hover (solo visual). */
+.tooltip-carta {
+  position: fixed;
+  pointer-events: none;
+  z-index: 20;
+  display: none;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  background: rgba(13, 18, 24, 0.92);
+  border: 1px solid #3a4452;
+  color: #e8e4da;
+  font-family: "Consolas", "Menlo", monospace;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.tooltip-carta.visible {
+  display: block;
+}
+
+/* ── Perfil: insignia, cabecera y picker de avatares ────────────────────── */
+
+.insignia-perfil {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 12px;
+  background: #1d2530;
+  border: 1px solid #2a3442;
+}
+
+.insignia-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.insignia-nombre {
+  font-weight: 600;
+  flex: 1;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.insignia-accion {
+  padding: 0.3rem 0.6rem;
+  font-size: 0.8rem;
+}
+
+.campo-etiqueta {
+  text-align: left;
+  font-size: 0.85rem;
+  color: #9aa5b1;
+}
+
+.perfil-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+
+button.perfil-avatar {
+  padding: 0.3rem;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+button.perfil-avatar canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  display: block;
+}
+
+button.perfil-avatar.seleccionado {
+  border-color: #2f8a57;
+  box-shadow: 0 0 0 2px rgba(47, 138, 87, 0.7);
+}
+
+/* Filas del lobby con avatar. */
+.lista-jugadores li.jugador-sala {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-align: left;
+}
+
+/* ── Insignias ancladas sobre la mesa 3D ────────────────────────────────── */
+
+.insignias-mesa {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.insignia-mesa {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.25rem 0.4rem;
+  border-radius: 10px;
+  background: rgba(13, 18, 24, 0.78);
+  border: 1px solid #2a3442;
+}
+
+.insignia-mesa-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.insignia-mesa-nombre {
+  font-size: 0.8rem;
+  max-width: 7rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.insignia-mesa.en-turno {
+  border-color: #2f8a57;
+  box-shadow: 0 0 12px rgba(47, 138, 87, 0.75);
+}
+
+.insignia-mesa.en-turno .insignia-mesa-avatar {
+  border: 2px solid #2f8a57;
+}
+
+.insignia-mesa.desconectado {
+  opacity: 0.5;
+}
+
+/* ── Mentiroso (UI mínima de DOM, sin Three.js) ─────────────────────────── */
+
+.mentiroso {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, 94vw);
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 3.2rem 1rem 1.2rem;
+  overflow-y: auto;
+}
+
+.mentiroso-cab {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  padding: 0.6rem 1rem;
+  border-radius: 12px;
+  background: rgba(13, 18, 24, 0.9);
+  border: 1px solid #2a3442;
+}
+
+.mentiroso-cab h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.mentiroso-palo {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.mentiroso-pila {
+  color: #9aa5b1;
+  font-size: 0.9rem;
+}
+
+.mentiroso-simbolo,
+.mentiroso-carta {
+  color: #e8e4da;
+}
+
+.mentiroso-simbolo.roja,
+.mentiroso-carta.roja {
+  color: #e07676;
+}
+
+.mentiroso-jugadores {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.mentiroso-jugador {
+  padding: 0.45rem 0.8rem;
+  border-radius: 8px;
+  background: rgba(13, 18, 24, 0.85);
+  border: 1px solid #2a3442;
+  font-size: 0.95rem;
+}
+
+.mentiroso-jugador.en-turno {
+  border-color: #2f8a57;
+  color: #9fd0ae;
+  box-shadow: 0 0 0 1px rgba(47, 138, 87, 0.5);
+}
+
+.mentiroso-jugador.desconectado {
+  opacity: 0.5;
+}
+
+.mentiroso-estado {
+  color: #9aa5b1;
+  font-size: 0.92rem;
+  min-height: 1.2em;
+  text-align: center;
+}
+
+.mentiroso-resolucion {
+  padding: 0.6rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid #2a3442;
+  background: rgba(13, 18, 24, 0.9);
+  font-size: 0.92rem;
+  text-align: center;
+}
+
+.mentiroso-resolucion.mentia {
+  border-color: #8a4040;
+  background: rgba(70, 36, 36, 0.85);
+}
+
+.mentiroso-resolucion.verdad {
+  border-color: #2f8a57;
+  background: rgba(28, 64, 44, 0.85);
+}
+
+.mentiroso-reveladas,
+.mentiroso-cartas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  justify-content: center;
+  margin-top: 0.4rem;
+}
+
+.mentiroso-carta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.9rem;
+  height: 2.4rem;
+  padding: 0 0.3rem;
+  border-radius: 6px;
+  background: #f2efe6;
+  color: #1a1a1a;
+  font-size: 1.3rem;
+  border: 1px solid #c9c3b4;
+}
+
+.mentiroso-carta.roja {
+  color: #c0392b;
+}
+
+.mentiroso-mano {
+  padding: 0.6rem 0.9rem;
+  border-radius: 12px;
+  background: rgba(13, 18, 24, 0.9);
+  border: 1px solid #2a3442;
+}
+
+.mentiroso-mano-titulo {
+  font-size: 0.9rem;
+  color: #9aa5b1;
+  margin-bottom: 0.2rem;
+}
+
+.mentiroso-controles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem;
+  border-radius: 12px;
+  background: rgba(13, 18, 24, 0.9);
+  border: 1px solid #2a3442;
+}
+
+.mentiroso-jugar {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.mentiroso-cant {
+  min-width: 2.4rem;
+}
+
+.mentiroso-cant.sel {
+  background: #246b43;
+  border-color: #2f8a57;
+}
+
+.mentiroso-accion.jugar {
+  background: #246b43;
+  border-color: #2f8a57;
+}
+
+.mentiroso-accion.acusar {
+  background: #6b2424;
+  border-color: #8a4040;
+}
+
+.mentiroso-espera {
+  color: #9aa5b1;
+  font-size: 0.92rem;
+}
+
+.mentiroso-fin {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 1rem;
+  border-radius: 12px;
+  background: rgba(28, 64, 44, 0.9);
+  border: 1px solid #2f8a57;
+}
+
+.mentiroso-fin-titulo {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.mentiroso-toast {
+  position: absolute;
+  top: 7rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  background: rgba(70, 36, 36, 0.95);
+  border: 1px solid #8a4040;
+  max-width: min(560px, 90vw);
+  text-align: center;
+}
+
+/* ── Visor de log técnico embebido ──────────────────────────────────────────
+   Botón discreto en la esquina superior izquierda (bajo el ← Hub) que abre un
+   panel acoplado al borde izquierdo. No invade la lista de jugadores (derecha)
+   ni la mano (centro-abajo). */
+.log-boton {
+  position: fixed;
+  top: 3.2rem;
+  left: 0.8rem;
+  z-index: 50;
+  padding: 0.3rem 0.5rem;
+  font-size: 1rem;
+  line-height: 1;
+  background: rgba(13, 18, 24, 0.85);
+}
+
+.log-indicador {
+  display: none;
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e07676;
+  border: 1px solid #101418;
+}
+
+.log-indicador.activo {
+  display: block;
+}
+
+.log-panel {
+  position: fixed;
+  left: 0;
+  top: 7rem;
+  bottom: 1rem;
+  z-index: 49;
+  display: flex;
+  flex-direction: column;
+  width: min(380px, 92vw);
+  background: rgba(16, 20, 24, 0.96);
+  border: 1px solid #4a5568;
+  border-left: none;
+  border-radius: 0 10px 10px 0;
+  overflow: hidden;
+}
+
+.log-panel.oculto {
+  display: none;
+}
+
+.log-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid #2d3b4e;
+  background: #1f2937;
+}
+
+.log-titulo {
+  flex: 1;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.log-cabecera button {
+  padding: 0.25rem 0.55rem;
+  font-size: 0.8rem;
+}
+
+.log-cabecera .log-cerrar {
+  padding: 0.25rem 0.5rem;
+}
+
+.log-lista {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.4rem 0.6rem;
+  font-family: ui-monospace, "Cascadia Code", "Consolas", monospace;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.log-fila {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.05rem 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.log-hora {
+  color: #6b7785;
+  flex-shrink: 0;
+}
+
+.log-nivel {
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+.log-mensaje {
+  flex: 1;
+}
+
+.log-fila.nivel-info .log-nivel {
+  color: #9aa5b1;
+}
+
+.log-fila.nivel-warn .log-nivel,
+.log-fila.nivel-warn .log-mensaje {
+  color: #e0b676;
+}
+
+.log-fila.nivel-error .log-nivel,
+.log-fila.nivel-error .log-mensaje {
+  color: #e07676;
+}
+
+/* ── UNO (overlay HTML sobre el canvas 3D) ──────────────────────────────────
+   Indicadores propios del juego (color activo, dirección, +N), insignias de los
+   rivales, botones de acción y selector de color. El reflejo del color activo en
+   la mesa lo hace la escena (tinte del fieltro), no el HUD. */
+.uno {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.uno-indicadores {
+  position: absolute;
+  top: 3.2rem;
+  left: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  align-items: flex-start;
+}
+
+.uno-color-activo {
+  padding: 0.35rem 0.7rem;
+  border-radius: 8px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 14px rgba(0, 0, 0, 0.4);
+}
+
+.uno-direccion {
+  padding: 0.25rem 0.6rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  background: rgba(13, 18, 24, 0.82);
+  border: 1px solid #2a3442;
+}
+
+.uno-acumulado {
+  padding: 0.3rem 0.7rem;
+  border-radius: 8px;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: #fff;
+  background: #c0392b;
+  border: 2px solid #ffd27f;
+  box-shadow: 0 0 14px rgba(192, 57, 43, 0.7);
+}
+
+.uno-insignias {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.uno-insignia {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.25rem 0.4rem;
+  border-radius: 10px;
+  background: rgba(13, 18, 24, 0.8);
+  border: 1px solid #2a3442;
+}
+
+.uno-insignia-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.uno-insignia-nombre {
+  font-size: 0.8rem;
+  max-width: 7rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.uno-insignia-cartas {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #cdd6e2;
+}
+
+.uno-insignia-cartas.uno-grito {
+  color: #ffce54;
+  text-shadow: 0 0 8px rgba(255, 206, 84, 0.8);
+}
+
+.uno-insignia.en-turno {
+  border-color: #ffce54;
+  box-shadow: 0 0 12px rgba(255, 206, 84, 0.75);
+}
+
+.uno-insignia.en-turno .uno-insignia-avatar {
+  border: 2px solid #ffce54;
+}
+
+.uno-acciones {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 94vw;
+}
+
+.uno-accion {
+  padding: 0.5rem 1.1rem;
+  border-radius: 10px;
+  font-weight: 700;
+  background: #1d6fd6;
+  border: 1px solid #2a3442;
+}
+
+.uno-accion.pasar {
+  background: #4a525e;
+}
+
+.uno-espera,
+.uno-subaviso {
+  padding: 0.4rem 0.9rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  background: rgba(13, 18, 24, 0.82);
+  border: 1px solid #2a3442;
+}
+
+.uno-fin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1rem 1.4rem;
+  border-radius: 12px;
+  background: rgba(13, 18, 24, 0.92);
+  border: 1px solid #2a3442;
+}
+
+.uno-fin-titulo {
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.uno-selector {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 12, 18, 0.55);
+}
+
+.uno-selector-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1.2rem 1.4rem;
+  border-radius: 14px;
+  background: rgba(13, 18, 24, 0.96);
+  border: 1px solid #2a3442;
+}
+
+.uno-selector-titulo {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.uno-selector-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.7rem;
+}
+
+.uno-color-boton {
+  width: 84px;
+  height: 84px;
+  border-radius: 12px;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+}
+
+.uno-color-boton:hover {
+  transform: scale(1.05);
+}
+
+.uno-selector-cancelar {
+  background: #4a525e;
+}
+
+.uno-toast {
+  position: absolute;
+  top: 7rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  background: rgba(36, 48, 70, 0.95);
+  border: 1px solid #3a567e;
+  max-width: min(560px, 90vw);
+  text-align: center;
+}
+
+/* ── Panel de config de Rumble en la sala de espera (Sesión 3) ───────────── */
+.config-rumble {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  text-align: left;
+  margin-top: 0.4rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid #2a3442;
+  max-height: 44vh;
+  overflow-y: auto;
+}
+
+.config-rumble-titulo {
+  margin: 0;
+  font-size: 1rem;
+  color: #e6ebf1;
+}
+
+.config-rumble-subtitulo {
+  margin: 0.3rem 0 0;
+  font-size: 0.85rem;
+  color: #9aa5b1;
+}
+
+.config-rumble-bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.config-rumble-fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+}
+
+.config-rumble-etiqueta {
+  color: #c3cbd6;
+}
+
+.config-rumble select,
+.config-rumble input[type="number"] {
+  min-width: 8.5rem;
+  padding: 0.3rem 0.4rem;
+  border-radius: 8px;
+  background: #0f141a;
+  color: #e6ebf1;
+  border: 1px solid #2a3442;
+}
+
+.config-rumble input[type="number"] {
+  width: 4.5rem;
+  min-width: 0;
+}
+
+.config-rumble-grupo {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+  margin-top: 0.3rem;
+  cursor: pointer;
+}
+
+.config-rumble-habilidades,
+.config-rumble-manos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 0.2rem 0.6rem;
+  padding-left: 1.2rem;
+}
+
+.config-rumble-habilidad,
+.config-rumble-mano {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: #9aa5b1;
+  cursor: pointer;
+}
+
+/* ── HUD de Rumble (overlay HTML sobre el render de Carioca) ────────────────── */
+/* Rumble RODEA a Carioca: este HUD se monta aparte y no pisa sus slots. Carioca
+   ocupa .hud-top (arriba), 4.6rem, 7rem, el centro y bottom 0.9rem; Rumble usa el
+   borde DERECHO a media altura y la esquina inferior izquierda. */
+
+.rumble-barra {
+  position: absolute;
+  top: 50%;
+  right: 0.9rem;
+  transform: translateY(-50%);
+  width: 15.5rem;
+  max-height: 70vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.rumble-barra-titulo {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9aa5b1;
+  padding-left: 0.2rem;
+}
+
+.rumble-hab {
+  background: rgba(13, 18, 24, 0.85);
+  border: 1px solid #2a3442;
+  border-radius: 10px;
+  padding: 0.6rem 0.7rem;
+  color: #e8e4da;
+}
+
+.rumble-hab.fuera-de-ventana {
+  opacity: 0.6;
+  border-color: #3a2f22;
+}
+
+.rumble-hab-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.rumble-hab-nombre {
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.rumble-hab-cargas {
+  font-size: 0.8rem;
+  color: #d8b44a;
+  white-space: nowrap;
+}
+
+.rumble-hab-cargas.agotada {
+  color: #9aa5b1;
+  text-decoration: line-through;
+}
+
+.rumble-hab-desc {
+  margin: 0.35rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: #9aa5b1;
+}
+
+.rumble-hab-estado,
+.rumble-hab-nota {
+  margin-top: 0.35rem;
+  font-size: 0.72rem;
+  color: #d8b44a;
+}
+
+.rumble-hab-nota {
+  color: #9aa5b1;
+  font-style: italic;
+}
+
+.rumble-hab-boton {
+  margin-top: 0.5rem;
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.82rem;
+}
+
+/* ── Revelaciones (paneles informativos, borde izquierdo) ───────────────────── */
+
+.rumble-revelaciones {
+  position: absolute;
+  top: 50%;
+  left: 0.9rem;
+  transform: translateY(-50%);
+  width: 16rem;
+  max-height: 70vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.rumble-panel {
+  background: rgba(13, 18, 24, 0.85);
+  border: 1px solid #2a3442;
+  border-radius: 10px;
+  padding: 0.55rem 0.7rem;
+  color: #e8e4da;
+  font-size: 0.8rem;
+}
+
+.rumble-panel p {
+  margin: 0.3rem 0 0;
+  color: #9aa5b1;
+  line-height: 1.35;
+}
+
+.rumble-panel ul {
+  margin: 0.3rem 0 0;
+  padding-left: 1rem;
+  color: #9aa5b1;
+}
+
+.rumble-panel-titulo {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #d8b44a;
+}
+
+.rumble-panel button {
+  margin-top: 0.5rem;
+  width: 100%;
+  font-size: 0.8rem;
+  padding: 0.35rem 0.6rem;
+}
+
+/* DOBLE se anuncia siempre (§6.8): destacado. */
+.rumble-doble {
+  border-color: #d8b44a;
+}
+
+/* PILLO pendiente exige acción: rojo de urgencia. */
+.rumble-pillo {
+  border-color: #c0392b;
+  background: rgba(70, 36, 36, 0.95);
+}
+
+.rumble-fila-cartas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.4rem;
+}
+
+.rumble-carta-chip {
+  background: #1f2937;
+  border: 1px solid #4a5568;
+  border-radius: 8px;
+  padding: 0.15rem 0.4rem;
+  font-size: 0.8rem;
+}
+
+/* ── Feed de eventos (esquina inferior izquierda) ───────────────────────────── */
+
+.rumble-eventos {
+  position: absolute;
+  bottom: 0.9rem;
+  left: 0.9rem;
+  width: 18rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.rumble-evento {
+  background: rgba(13, 18, 24, 0.85);
+  border-left: 3px solid #2a3442;
+  border-radius: 0 8px 8px 0;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.74rem;
+  color: #9aa5b1;
+}
+
+.rumble-evento.tipo-doble {
+  border-left-color: #d8b44a;
+}
+
+.rumble-evento.tipo-victoria {
+  border-left-color: #4ea36b;
+  color: #e8e4da;
+}
+
+.rumble-evento.tipo-pilloFallo,
+.rumble-evento.tipo-pilloAcierto,
+.rumble-evento.tipo-swap,
+.rumble-evento.tipo-reset,
+.rumble-evento.tipo-skip {
+  border-left-color: #c0392b;
+  color: #e8e4da;
+}
+
+.rumble-toast {
+  position: absolute;
+  top: 9.4rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(13, 18, 24, 0.94);
+  border: 1px solid #d8b44a;
+  border-radius: 10px;
+  padding: 0.5rem 1rem;
+  color: #e8e4da;
+  font-size: 0.85rem;
+  max-width: 32rem;
+  text-align: center;
+}
+
+/* ── Selectores modales de targeting ────────────────────────────────────────── */
+
+.rumble-selector {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+}
+
+.rumble-selector-panel {
+  background: rgba(13, 18, 24, 0.94);
+  border: 1px solid #2a3442;
+  border-radius: 14px;
+  padding: 1.1rem 1.3rem;
+  color: #e8e4da;
+  max-width: 30rem;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+}
+
+.rumble-selector-titulo {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.rumble-selector-ayuda {
+  margin: 0 0 0.7rem;
+  font-size: 0.8rem;
+  color: #9aa5b1;
+  line-height: 1.35;
+}
+
+.rumble-selector-paso {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #d8b44a;
+  margin-bottom: 0.5rem;
+}
+
+.rumble-selector-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.rumble-opcion {
+  width: 100%;
+  text-align: left;
+}
+
+.rumble-selector-pintas {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.rumble-pinta {
+  width: 3.4rem;
+  height: 3.4rem;
+  font-size: 1.8rem;
+  line-height: 1;
+  background: #fbf9f4;
+  border-color: #c9c4ba;
+}
+
+.rumble-pinta.roja {
+  color: #b3303a;
+}
+
+.rumble-pinta.negra {
+  color: #22272e;
+}
+
+.rumble-pinta:hover:not(:disabled) {
+  background: #fff;
+}
+
+.rumble-selector-valores {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.35rem;
+}
+
+.rumble-valor {
+  padding: 0.4rem 0;
+  text-align: center;
+}
+
+.rumble-volver {
+  grid-column: 1 / -1;
+  font-size: 0.78rem;
+}
+
+.rumble-selector-mano,
+.rumble-selector-dorsos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  max-width: 26rem;
+}
+
+.rumble-carta {
+  min-width: 3.2rem;
+  background: #fbf9f4;
+  color: #22272e;
+  border-color: #c9c4ba;
+}
+
+/* Dorsos del robo a ciegas de PILLO: indistinguibles a propósito. */
+.rumble-dorso {
+  width: 2.8rem;
+  height: 4rem;
+  background: #274b6d;
+  border-color: #3f6f99;
+  color: #cfe0ef;
+  font-size: 0.8rem;
+}
+
+.rumble-dorso:hover:not(:disabled) {
+  background: #315b82;
+}
+
+.rumble-selector-cancelar {
+  margin-top: 0.9rem;
+  width: 100%;
+  font-size: 0.82rem;
+}
+
+/* ── MeloQuiz: checklist de categorías (host, antes de crear la sala) ──────
+   Mismo lenguaje visual que .rumble-selector, pero standalone sobre
+   document.body: se usa en prepararHosteo, antes de que exista el HUD. */
+
+.meloquiz-selector-categorias {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+}
+
+.meloquiz-selector-categorias-panel {
+  background: rgba(13, 18, 24, 0.94);
+  border: 1px solid #2a3442;
+  border-radius: 14px;
+  padding: 1.1rem 1.3rem;
+  color: #e8e4da;
+  max-width: 24rem;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+}
+
+.meloquiz-selector-categorias-titulo {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.meloquiz-selector-categorias-ayuda {
+  margin: 0 0 0.7rem;
+  font-size: 0.8rem;
+  color: #9aa5b1;
+  line-height: 1.35;
+}
+
+.meloquiz-selector-categorias-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+.meloquiz-selector-categorias-fila {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.meloquiz-selector-categorias-botones {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+
+.meloquiz-selector-categorias-botones button {
+  flex: 1;
+}
+
+/* ── MeloQuiz (UI de DOM + <audio> HTML5) ───────────────────────────────── */
+
+.meloquiz {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, 94vw);
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 3.2rem 1rem 1.2rem;
+  overflow-y: auto;
+}
+
+.meloquiz-cab {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.6rem 1rem;
+  border-radius: 12px;
+  background: rgba(13, 18, 24, 0.9);
+  border: 1px solid #2a3442;
+}
+
+.meloquiz-cab h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.meloquiz-ronda {
+  color: #9aa5b1;
+  font-size: 0.9rem;
+}
+
+/* Contador de fase: tiempo RELATIVO de la vista, interpolado localmente. */
+.meloquiz-contador {
+  min-width: 2.6rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: #7a5cc4;
+}
+
+.meloquiz-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 1.1rem 1rem;
+  border-radius: 12px;
+  background: rgba(13, 18, 24, 0.85);
+  border: 1px solid #2a3442;
+  text-align: center;
+}
+
+.meloquiz-panel p {
+  margin: 0;
+}
+
+.meloquiz-nota {
+  color: #9aa5b1;
+  font-size: 0.85rem;
+}
+
+/* Durante el clip no se muestra nada de la canción: solo se escucha (§4). */
+.meloquiz-clip p {
+  font-size: 2.4rem;
+  letter-spacing: 0.5rem;
+  color: #7a5cc4;
+}
+
+.meloquiz-caratula {
+  width: 5.5rem;
+  height: 5.5rem;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #1e1830;
+  border: 1px solid #3d2e63;
+  font-size: 2rem;
+  color: #7a5cc4;
+  overflow: hidden;
+}
+
+.meloquiz-caratula img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.meloquiz-artista {
+  color: #9aa5b1;
+  font-size: 0.9rem;
+}
+
+.meloquiz-veredicto {
+  font-weight: 600;
+}
+
+.meloquiz-opciones {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+}
+
+/* Botón de voto por PARTICIPANTE (§5): avatar + nombre. */
+.meloquiz-opcion {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 1rem;
+  border-radius: 10px;
+  background: rgba(13, 18, 24, 0.9);
+  border: 1px solid #2a3442;
+  color: #e8e4da;
+  font-size: 0.95rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.meloquiz-opcion canvas {
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.meloquiz-opcion:hover:not(:disabled) {
+  border-color: #7a5cc4;
+}
+
+.meloquiz-opcion:disabled {
+  cursor: default;
+}
+
+.meloquiz-opcion.votada {
+  box-shadow: 0 0 0 1px rgba(122, 92, 196, 0.6);
+}
+
+.meloquiz-jugadores {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.meloquiz-jugador {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 8px;
+  background: rgba(13, 18, 24, 0.85);
+  border: 1px solid #2a3442;
+  font-size: 0.95rem;
+}
+
+/* El ganador de la ronda por mayoría (§5), resaltado en la tabla. */
+.meloquiz-jugador.ganador {
+  border-color: #2f8a57;
+}
+
+.meloquiz-jugador.desconectado {
+  opacity: 0.5;
+}
+
+.meloquiz-marca {
+  color: #9aa5b1;
+}
+
+.meloquiz-puntos {
+  font-weight: 700;
+  min-width: 1.5rem;
+  text-align: right;
+}
+
+.meloquiz-volver {
+  margin-top: 0.5rem;
+  padding: 0.5rem 1.2rem;
+}
+
+.meloquiz-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 1.5rem;
+  transform: translateX(-50%);
+  padding: 0.6rem 1.1rem;
+  border-radius: 10px;
+  background: rgba(13, 18, 24, 0.95);
+  border: 1px solid #2a3442;
+  font-size: 0.9rem;
+  z-index: 5;
+}
+
+/* ── Panel de lobby de MeloQuiz ─────────────────────────────────────────── */
+
+.config-meloquiz {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  text-align: left;
+  margin-top: 0.4rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid #2a3442;
+}
+
+.config-meloquiz-fila {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  color: #c3cbd6;
+}
+
+.config-meloquiz-nota {
+  width: 100%;
+  color: #9aa5b1;
+  font-size: 0.78rem;
+}
+
+.config-meloquiz-carpeta {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.35rem;
+}
+
+.config-meloquiz-carpeta input[type="file"] {
+  font-size: 0.78rem;
+  color: #9aa5b1;
+}
+
+/* ── Monopoly Ultimate Team (overlay HTML sobre el canvas 3D) ───────────────
+   A diferencia de Carioca/UNO, la info de cada jugador vive en un panel FIJO
+   (no insignias proyectadas sobre la ficha 3D): simplificación de esta
+   sesión, ver hudMonopoly.ts. */
+.monopoly {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.monopoly-barra {
+  position: absolute;
+  top: 3.2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.6rem;
+}
+
+.monopoly-chip {
+  padding: 0.3rem 0.7rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  background: rgba(13, 18, 24, 0.85);
+  border: 1px solid #2a3442;
+}
+
+.monopoly-chip-palco {
+  color: #d4af37;
+  border-color: #6b5620;
+}
+
+.monopoly-jugadores {
+  position: absolute;
+  top: 6rem;
+  left: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-width: 15rem;
+  pointer-events: auto;
+}
+
+.monopoly-jugador {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 10px;
+  background: rgba(13, 18, 24, 0.82);
+  border: 1px solid #2a3442;
+  flex-wrap: wrap;
+}
+
+.monopoly-jugador.en-turno {
+  border-color: #ffce54;
+  box-shadow: 0 0 12px rgba(255, 206, 84, 0.6);
+}
+
+.monopoly-jugador.desconectado {
+  opacity: 0.5;
+}
+
+.monopoly-jugador.en-quiebra {
+  opacity: 0.6;
+  filter: grayscale(0.6);
+}
+
+.monopoly-jugador-logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #2a3442;
+  object-fit: contain;
+}
+
+.monopoly-jugador-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.monopoly-jugador-nombre {
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.monopoly-jugador-presupuesto {
+  font-size: 0.78rem;
+  color: #9ad19a;
+}
+
+.monopoly-badge-descendido {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fff;
+  background: #c0392b;
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+}
+
+.monopoly-badge-quiebra {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fff;
+  background: #4a525e;
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+}
+
+.monopoly-libre {
+  position: absolute;
+  top: 6rem;
+  right: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-width: 16rem;
+  pointer-events: auto;
+}
+
+.monopoly-accion-libre {
+  padding: 0.4rem 0.8rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  background: #4a525e;
+}
+
+.monopoly-acciones {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: 94vw;
+  pointer-events: auto;
+}
+
+.monopoly-accion-principal {
+  padding: 0.6rem 1.3rem;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 1rem;
+  background: #1d6fd6;
+  border: 1px solid #2a3442;
+}
+
+.monopoly-accion-secundaria {
+  padding: 0.5rem 1.1rem;
+  border-radius: 10px;
+  font-weight: 700;
+  background: #4a525e;
+  border: 1px solid #2a3442;
+}
+
+.monopoly-espera,
+.monopoly-subaviso {
+  padding: 0.4rem 0.9rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  background: rgba(13, 18, 24, 0.82);
+  border: 1px solid #2a3442;
+  text-align: center;
+}
+
+.monopoly-selector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 12px;
+  background: rgba(13, 18, 24, 0.94);
+  border: 1px solid #2a3442;
+  max-width: 90vw;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.monopoly-selector-titulo {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.monopoly-selector-subtitulo {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #cdd6e2;
+}
+
+.monopoly-selector-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.monopoly-selector-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: center;
+}
+
+.monopoly-selector-boton {
+  padding: 0.35rem 0.7rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  background: #2c3e5a;
+  border: 1px solid #3a567e;
+}
+
+.monopoly-subasta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.1rem;
+  border-radius: 12px;
+  background: rgba(13, 18, 24, 0.94);
+  border: 1px solid #2a3442;
+}
+
+.monopoly-subasta-fila {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.monopoly-subasta-fila input {
+  width: 5.5rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid #3a567e;
+  background: #0d1218;
+  color: inherit;
+}
+
+.monopoly-fin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1rem 1.4rem;
+  border-radius: 12px;
+  background: rgba(13, 18, 24, 0.92);
+  border: 1px solid #2a3442;
+}
+
+.monopoly-fin-titulo {
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.monopoly-fin-lista {
+  font-size: 0.9rem;
+  color: #cdd6e2;
+  padding-left: 1.4rem;
+}
+
+.monopoly-toast {
+  position: absolute;
+  top: 7rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  background: rgba(36, 48, 70, 0.95);
+  border: 1px solid #3a567e;
+  max-width: min(560px, 90vw);
+  text-align: center;
+}

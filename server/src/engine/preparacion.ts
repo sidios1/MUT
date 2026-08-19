@@ -1,0 +1,126 @@
+import {
+  LIGAS_PRINCIPALES,
+  type ConfiguracionPartida,
+  type GameState,
+  type Jugador,
+  type JugadorEnPartida,
+  type PosicionFormacion,
+  type Tecnico,
+} from '@mut/shared';
+import { buscarJugador } from './bankruptcy.js';
+import { crearMazoInicial } from './cartasPrensa.js';
+import { marcarJugadorExtraido, poolLigaPosicion, sortearJugadorLiga } from './pools.js';
+import type { Rng } from './rng.js';
+
+export const SOBRES_INICIALES_POR_JUGADOR = 6;
+
+function crearJugadorEnPartida(id: string, nombre: string): JugadorEnPartida {
+  return {
+    id,
+    nombre,
+    presupuesto: 1000,
+    posicionTablero: 0,
+    miClub: [],
+    clubTokenId: null,
+    quebrado: false,
+    enDescendido: false,
+    intentosDescendidoUsados: 0,
+    saltarProximoTurno: false,
+    descuentoProximaCompra: false,
+  };
+}
+
+/**
+ * Sección 1: presupuesto inicial de $1000M para todos, fase de preparación
+ * con 6 sobres gratis por jugador antes de habilitar el tablero.
+ */
+export function crearEstadoInicial(
+  jugadores: readonly Jugador[],
+  tecnicos: readonly Tecnico[],
+  nombresJugadores: readonly string[],
+  configuracion: ConfiguracionPartida,
+  rng: Rng,
+): GameState {
+  const jugadoresEnPartida = nombresJugadores.map((nombre, i) =>
+    crearJugadorEnPartida(`j${i + 1}`, nombre),
+  );
+  const ordenAsientos = jugadoresEnPartida.map((j) => j.id);
+  const sobresAbiertosPorJugador: Record<string, number> = {};
+  for (const id of ordenAsientos) sobresAbiertosPorJugador[id] = 0;
+
+  return {
+    configuracion,
+    catalogo: { jugadores: [...jugadores], tecnicos: [...tecnicos] },
+    faseGlobal: 'preparacion',
+    preparacion: { sobresAbiertosPorJugador },
+    jugadores: jugadoresEnPartida,
+    ordenAsientos,
+    turnoActualIndex: 0,
+    rondaActual: 1,
+    dobleConsecutivos: 0,
+    pendienteAvanzarTurno: false,
+    faseTurno: { tipo: 'esperandoTirada' },
+    celdas: Array.from({ length: 40 }, () => ({ ventanaRenegociacion: null })),
+    faseSubasta: null,
+    pools: { jugadoresExtraidos: new Set(), tecnicosExtraidos: new Set() },
+    mazoPrensa: crearMazoInicial(rng),
+    palcoDelClub: 0,
+  };
+}
+
+/**
+ * 6 sobres gratuitos por jugador (sección 1): misma mecánica de elegibilidad
+ * y elección de liga/posición que un sobre normal del tablero, pero sin
+ * costo y restringido a las 8 ligas principales (paridad con las celdas de
+ * liga reales — no hay concepto de "celda más cara" en preparación, así que
+ * siempre sortea a las probabilidades regulares 25/50/25).
+ */
+export function abrirSobreInicial(
+  estado: GameState,
+  jugadorId: string,
+  ligaId: number,
+  posicion: PosicionFormacion,
+  rng: Rng,
+): string | null {
+  if (estado.faseGlobal !== 'preparacion' || !estado.preparacion) {
+    return 'No estamos en la fase de preparación';
+  }
+  if (!(LIGAS_PRINCIPALES as readonly number[]).includes(ligaId)) {
+    return 'Liga inválida para un sobre inicial';
+  }
+  const abiertos = estado.preparacion.sobresAbiertosPorJugador[jugadorId];
+  if (abiertos === undefined) {
+    return 'Jugador desconocido';
+  }
+  if (abiertos >= SOBRES_INICIALES_POR_JUGADOR) {
+    return 'Ya abriste tus 6 sobres iniciales';
+  }
+
+  const jugador = buscarJugador(estado, jugadorId);
+  const pool = poolLigaPosicion(
+    estado.catalogo.jugadores,
+    estado.pools.jugadoresExtraidos,
+    ligaId,
+    posicion,
+  );
+  const jugadorSorteado = sortearJugadorLiga(pool, false, rng);
+  if (jugadorSorteado) {
+    jugador.miClub.push({
+      tipo: 'jugador',
+      jugador: jugadorSorteado,
+      origen: { tipo: 'liga', ligaId },
+      posicionElegida: posicion,
+    });
+    marcarJugadorExtraido(estado.pools.jugadoresExtraidos, jugadorSorteado.id);
+  }
+  estado.preparacion.sobresAbiertosPorJugador[jugadorId] = abiertos + 1;
+
+  const todosCompletaron = Object.values(estado.preparacion.sobresAbiertosPorJugador).every(
+    (n) => n >= SOBRES_INICIALES_POR_JUGADOR,
+  );
+  if (todosCompletaron) {
+    estado.faseGlobal = 'tablero';
+    estado.preparacion = null;
+  }
+  return null;
+}

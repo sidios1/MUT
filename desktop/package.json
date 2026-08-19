@@ -1,0 +1,27 @@
+{
+  "name": "@mut/desktop",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/main/index.js",
+  "scripts": {
+    "lint": "eslint .",
+    "format": "prettier --check .",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build:main": "node esbuild.config.mjs",
+    "start": "electron .",
+    "dev": "pnpm run build:main && pnpm run start"
+  },
+  "dependencies": {
+    "@colyseus/core": "0.16.24",
+    "@colyseus/schema": "3.0.76",
+    "@colyseus/ws-transport": "0.16.5",
+    "@mut/server": "workspace:*",
+    "@mut/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "esbuild": "^0.24.0"
+  }
+}

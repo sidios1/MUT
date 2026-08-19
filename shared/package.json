@@ -1,0 +1,17 @@
+{
+  "name": "@mut/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "types": "./src/index.ts",
+  "scripts": {
+    "lint": "eslint .",
+    "format": "prettier --check .",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "validate": "tsx src/validate-data.ts"
+  }
+}

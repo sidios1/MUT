@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=1920" />
+<style>
+  html, body { margin:0; padding:0; background:#0a0d11; color:#e8e4da; font-family:"Segoe UI", system-ui, sans-serif; }
+  a { color:#d4af37; text-decoration:none; }
+  a:hover { color:#ffce54; }
+  * { box-sizing:border-box; }
+  @keyframes mut-sacudir { 0%,100%{transform:translate(0,0) rotate(0)} 15%{transform:translate(-7px,2px) rotate(-1.6deg)} 32%{transform:translate(6px,-3px) rotate(1.8deg)} 52%{transform:translate(-5px,-1px) rotate(-1.2deg)} 74%{transform:translate(4px,3px) rotate(1deg)} }
+  @keyframes mut-anillo { 0%{transform:scale(.72);opacity:0} 45%{opacity:.9} 100%{transform:scale(1.5);opacity:0} }
+  @keyframes mut-destello { 0%{transform:scale(.3);opacity:0} 25%{transform:scale(1);opacity:1} 100%{transform:scale(2.2);opacity:0} }
+  @keyframes mut-brillo { 0%{transform:translateX(-140%) rotate(16deg)} 100%{transform:translateX(240%) rotate(16deg)} }
+  @keyframes mut-latido { 0%,100%{opacity:.35} 50%{opacity:1} }
+</style>
+</helmet>
+
+<div data-screen-label="Animaciones de assets" style="width:1920px;padding:56px 72px 96px;background:radial-gradient(120% 60% at 50% 0%, #171e27 0%, #0f131a 55%, #080b0e 100%);font-family:'Segoe UI', system-ui, sans-serif;color:#e8e4da">
+
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;border-bottom:1px solid #2a3442;padding-bottom:20px;margin-bottom:52px">
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="width:14px;height:14px;background:#d4af37;transform:rotate(45deg)"></div>
+        <div style="font:800 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#d4af37">Monopoly Ultimate Team</div>
+      </div>
+      <div style="font:300 44px/1 'Segoe UI',system-ui,sans-serif;letter-spacing:-.5px;color:#f2efe7">Animaciones · hoja de movimiento</div>
+      <div style="font:400 14px 'Segoe UI',system-ui,sans-serif;color:#7d8895">Cinco secuencias jugables. Pulsa cada botón para reproducir; los tiempos indicados son los nominales a velocidad 1×.</div>
+    </div>
+    <div style="display:flex;align-items:flex-end;gap:22px">
+      <div style="display:flex;flex-direction:column;gap:5px"><span style="font:700 10px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.8px;text-transform:uppercase;color:#6f7b88">Secuencias</span><span style="font:700 18px 'Segoe UI',system-ui,sans-serif;color:#f2efe7">5</span></div>
+      <div style="display:flex;flex-direction:column;gap:5px"><span style="font:700 10px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.8px;text-transform:uppercase;color:#6f7b88">Velocidad</span><span style="font:700 18px 'Segoe UI',system-ui,sans-serif;color:#d4af37">{{ etiquetaVelocidad }}</span></div>
+      <button style="padding:11px 20px;font:700 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#101418;background:#d4af37;border:none;border-radius:8px;cursor:pointer" style-hover="background:#ffce54" onClick="{{ reproducirTodo }}">Reproducir todo</button>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px">
+    <div style="font:800 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:2.6px;text-transform:uppercase;color:#d4af37">01 · Movimiento de las fichas</div>
+    <div style="flex:1;height:1px;background:linear-gradient(90deg,#2a3442,transparent)"></div>
+    <div style="font:400 12px 'Segoe UI',system-ui,sans-serif;color:#6f7b88">salto casilla a casilla · 300 ms por casilla</div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 420px;gap:34px;align-items:start;margin-bottom:72px">
+    <div style="position:relative;height:560px;border-radius:6px;border:1px solid #232b35;background:linear-gradient(160deg,#141a22,#0c1015);display:flex;align-items:center;justify-content:center;overflow:hidden">
+      <div style="position:relative;width:456px;height:456px">
+        <sc-for list="{{ celdas }}" as="c" hint-placeholder-count="12">
+          <div style="{{ c.estilo }}">
+            <div style="{{ c.barra }}"></div>
+            <div style="font:700 8px/1.25 'Segoe UI',system-ui,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:#8b97a5;text-align:center;padding:0 6px">{{ c.nombre }}</div>
+          </div>
+        </sc-for>
+        <div style="{{ fichaRival }}">
+          <div style="width:22px;height:22px;border-radius:3px;border:1px dashed rgba(232,228,218,.35)"></div>
+        </div>
+        <div style="{{ fichaEstilo }}">
+          <div style="{{ fichaSalto }}">
+            <div style="position:relative;width:60px;height:60px;border-radius:50%;background:radial-gradient(70% 70% at 32% 26%, #3d4551, #20262e 62%, #12161b 100%);box-shadow:0 12px 20px rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center">
+              <div style="position:absolute;inset:0;border-radius:50%;border:3px solid #d4af37"></div>
+              {{ escudoFicha }}
+            </div>
+          </div>
+          <div style="{{ sombraFicha }}"></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button style="padding:12px 18px;font:700 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#101418;background:#d4af37;border:none;border-radius:8px;cursor:pointer" style-hover="background:#ffce54" onClick="{{ moverFicha }}">Avanzar {{ pasos }} casillas</button>
+        <button style="padding:12px 18px;font:700 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#e8e4da;background:transparent;border:1px solid #3a4553;border-radius:8px;cursor:pointer" style-hover="background:#1c242e" onClick="{{ reiniciarFicha }}">Volver al Palco</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:6px;background:#10151b;border:1px solid #232b35">
+        <div style="font:700 10px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.8px;text-transform:uppercase;color:#6f7b88">Casilla actual</div>
+        <div style="font:700 20px 'Segoe UI',system-ui,sans-serif;color:#f2efe7">{{ celdaActual }}</div>
+      </div>
+      <sc-if value="{{ especificaciones }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="font:700 10px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.8px;text-transform:uppercase;color:#d4af37">Especificación</div>
+          <div style="display:flex;flex-direction:column;gap:9px">
+            <div style="display:flex;gap:12px"><span style="flex:none;width:96px;font:700 11px 'Segoe UI',system-ui,sans-serif;color:#8b97a5">Salto</span><span style="font:400 12px/1.5 'Segoe UI',system-ui,sans-serif;color:#e8e4da">300 ms por casilla; 150 ms de subida y 150 ms de bajada, la ficha se eleva 34 px.</span></div>
+            <div style="display:flex;gap:12px"><span style="flex:none;width:96px;font:700 11px 'Segoe UI',system-ui,sans-serif;color:#8b97a5">Easing</span><span style="font:400 12px/1.5 'Segoe UI',system-ui,sans-serif;color:#e8e4da">Desplazamiento <code>cubic-bezier(.34,1.2,.64,1)</code>; subida <code>ease-out</code>, caída <code>ease-in</code>.</span></div>
+            <div style="display:flex;gap:12px"><span style="flex:none;width:96px;font:700 11px 'Segoe UI',system-ui,sans-serif;color:#8b97a5">Sombra</span><span style="font:400 12px/1.5 'Segoe UI',system-ui,sans-serif;color:#e8e4da">Se contrae al 55 % y se aclara durante el vuelo; recupera tamaño al aterrizar.</span></div>
+            <div style="display:flex;gap:12px"><span style="flex:none;width:96px;font:700 11px 'Segoe UI',system-ui,sans-serif;color:#8b97a5">Aterrizaje</span><span style="font:400 12px/1.5 'Segoe UI',system-ui,sans-serif;color:#e8e4da">Compresión a <code>scale(1.08, .9)</code> durante 110 ms en la última casilla.</span></div>
+            <div style="display:flex;gap:12px"><span style="flex:none;width:96px;font:700 11px 'Segoe UI',system-ui,sans-serif;color:#8b97a5">Ocupada</span><span style="font:400 12px/1.5 'Segoe UI',system-ui,sans-serif;color:#e8e4da">Si hay otra ficha, ambas se desplazan 14 px en diagonal opuesta.</span></div>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px">
+    <div style="font:800 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:2.6px;text-transform:uppercase;color:#d4af37">02 · Uso de la tarjeta en el datáfono</div>
+    <div style="flex:1;height:1px;background:linear-gradient(90deg,#2a3442,transparent)"></div>
+    <div style="font:400 12px 'Segoe UI',system-ui,sans-serif;color:#6f7b88">acercar · leer chip · aprobar</div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 420px;gap:34px;align-items:start;margin-bottom:72px">
+    <div style="position:relative;height:560px;border-radius:6px;border:1px solid #232b35;background:linear-gradient(160deg,#141a22,#0c1015);display:flex;align-items:center;justify-content:center;overflow:hidden">
+      <div style="position:relative;width:640px;height:480px;display:flex;align-items:center;justify-content:center">
+
+        <div style="position:relative;width:322px;height:400px;border-radius:34px;padding:14px;background:linear-gradient(155deg,#fbfbfa,#e2e3e0 62%,#c9cbc7);border:1px solid #b9bcb8;box-shadow:0 26px 48px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.9);z-index:2">
+          <div style="position:relative;height:100%;border-radius:24px;background:#14171c;padding:13px;display:flex;flex-direction:column;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)">
+            <div style="display:flex;align-items:center;justify-content:center;gap:11px;height:18px">
+              <div style="{{ ledPos }}"></div>
+              <div style="width:7px;height:7px;border-radius:50%;background:#2a2f36"></div>
+            </div>
+            <div style="{{ pantallaPos }}">
+              <div style="{{ anilloPos }}">
+                <div style="{{ anilloA }}"></div>
+                <div style="{{ anilloB }}"></div>
+                <div style="{{ anilloC }}"></div>
+                <div style="{{ tildePos }}"></div>
+              </div>
+              <div style="{{ textoPosEstilo }}">{{ textoPos }}</div>
+              <div style="width:86px;height:1px;background:rgba(28,42,68,.22)"></div>
+              <div style="{{ montoPosEstilo }}">{{ montoPos }}</div>
+              <div style="font:600 10px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:rgba(28,42,68,.5)">{{ conceptoPos }}</div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:center;gap:8px;height:26px">
+              <div style="width:38px;height:5px;border-radius:3px;background:#2a2f36"></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="{{ tarjetaEstilo }}">
+          <div style="position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(212,175,55,.16),transparent 68%)"></div>
+          <div style="position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#d4af37,#8a6c1c 60%,transparent)"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="font:800 9px 'Segoe UI',system-ui,sans-serif;letter-spacing:2.6px;text-transform:uppercase;color:#d4af37">Banco del Fútbol</div>
+            <div style="width:11px;height:11px;background:#d4af37;transform:rotate(45deg)"></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px">
+            <div style="width:38px;height:28px;border-radius:5px;background:linear-gradient(140deg,#e8c65f,#a5811f);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:2px;padding:4px">
+              <div style="background:rgba(0,0,0,.22)"></div><div style="background:rgba(0,0,0,.22)"></div>
+              <div style="background:rgba(0,0,0,.22)"></div><div style="background:rgba(0,0,0,.22)"></div>
+              <div style="background:rgba(0,0,0,.22)"></div><div style="background:rgba(0,0,0,.22)"></div>
+            </div>
+            <div style="font:600 15px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.6px;color:#e8e4da">4712 0904 1863</div>
+          </div>
+          <div style="display:flex;align-items:flex-end;justify-content:space-between">
+            <div style="font:700 11px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#f2efe7">Nicolás</div>
+            <div style="font:700 11px 'Segoe UI',system-ui,sans-serif;color:#d4af37">Crédito de Fichajes</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button style="padding:12px 18px;font:700 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#101418;background:#d4af37;border:none;border-radius:8px;cursor:pointer" style-hover="background:#ffce54" onClick="{{ pagar }}">Pagar $155M</button>
+        <button style="padding:12px 18px;font:700 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#e8e4da;background:transparent;border:1px solid #3a4553;border-radius:8px;cursor:pointer" style-hover="background:#1c242e" onClick="{{ cobrar }}">Cobrar $50M</button>
+        <button style="padding:12px 18px;font:700 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#f0a99f;background:transparent;border:1px solid #5d2b23;border-radius:8px;cursor:pointer" style-hover="background:#2a1613" onClick="{{ rechazar }}">Saldo insuficiente</button>
+      </div>
+      <sc-if value="{{ especificaciones }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="font:700 10px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.8px;text-transform:uppercase;color:#d4af37">Especificación</div>
+          <div style="display:flex;flex-direction:column;gap:9px">
+            <div style="display:flex;gap:12px"><span style="flex:none;width:96px;font:700 11px 'Segoe UI',system-ui,sans-serif;color:#8b97a5">Acercar</span><span style="font:400 12px/1.5 'Segoe UI',system-ui,sans-serif;color:#e8e4da">650 ms, <code>cubic-bezier(.22,.9,.24,1)</code>: la tarjeta entra desde abajo-izquierda girando de −14° a −4°.</span></div>
+            <div style="display:flex;gap:12px"><span style="flex:none;width:96px;font:700 11px 'Segoe UI',system-ui,sans-serif;color:#8b97a5">Lectura</span><span style="font:400 12px/1.5 'Segoe UI',system-ui,sans-serif;color:#e8e4da">850 ms: tres anillos concéntricos en bucle de 1,1 s con desfase de 180 ms, LED ámbar parpadeante.</span></div>
+            <div style="display:flex;gap:12px"><span style="flex:none;width:96px;font:700 11px 'Segoe UI',system-ui,sans-serif;color:#8b97a5">Resolución</span><span style="font:400 12px/1.5 'Segoe UI',system-ui,sans-serif;color:#e8e4da">400 ms: pantalla verde y tilde para aprobado, roja y vibración de 260 ms para rechazado.</span></div>
+            <div style="display:flex;gap:12px"><span style="flex:none;width:96px;font:700 11px 'Segoe UI',system-ui,sans-serif;color:#8b97a5">Salida</span><span style="font:400 12px/1.5 'Segoe UI',system-ui,sans-serif;color:#e8e4da">La tarjeta se retira en 500 ms; la pantalla vuelve a reposo 1,6 s después.</span></div>
+            <div style="display:flex;gap:12px"><span style="flex:none;width:96px;font:700 11px 'Segoe UI',system-ui,sans-serif;color:#8b97a5">Saldo</span><span style="font:400 12px/1.5 'Segoe UI',system-ui,sans-serif;color:#e8e4da">El HUD debe contar el importe con la misma duración que la fase de resolución.</span></div>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px">
+    <div style="font:800 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:2.6px;text-transform:uppercase;color:#a06ae0">03 · Aparición de las cartas de Prensa Deportiva</div>
+    <div style="flex:1;height:1px;background:linear-gradient(90deg,#3a2c4d,transparent)"></div>
+    <div style="font:400 12px 'Segoe UI',system-ui,sans-serif;color:#6f7b88">robar del mazo · girar · leer</div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 420px;gap:34px;align-items:start;margin-bottom:72px">
+    <div style="position:relative;height:600px;border-radius:6px;border:1px solid #2a2140;background:linear-gradient(160deg,#171227,#0c0a14);display:flex;align-items:center;justify-content:center;overflow:hidden">
+      <div style="position:relative;width:720px;height:520px">
+        <div style="position:absolute;left:56px;top:150px;width:210px;height:294px;border-radius:6px;background:linear-gradient(160deg,#2c1f43,#1a1128);border:1px solid #3a2b55;transform:translate(10px,10px) rotate(2.5deg)"></div>
+        <div style="position:absolute;left:56px;top:150px;width:210px;height:294px;border-radius:6px;background:linear-gradient(160deg,#33254d,#1d1430);border:1px solid #402f5e;transform:translate(5px,5px) rotate(1deg)"></div>
+        <div style="position:absolute;left:56px;top:150px;width:210px;height:294px;border-radius:6px;background:linear-gradient(160deg,#3b2957,#241733 55%,#160e20);border:1px solid #4a3568;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:22px">
+          <div style="width:46px;height:2px;background:#a06ae0"></div>
+          <div style="font:800 12px/1.4 'Segoe UI',system-ui,sans-serif;letter-spacing:2.6px;text-transform:uppercase;color:#e2d3f5;text-align:center">Prensa<br />Deportiva</div>
+          <div style="width:64px;height:42px;border:2px solid rgba(226,211,245,.4);background:rgba(160,106,224,.16)"></div>
+          <div style="width:46px;height:2px;background:#a06ae0"></div>
+        </div>
+        <div style="position:absolute;left:56px;top:470px;font:700 10px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.8px;text-transform:uppercase;color:#7a6b92">Mazo · 16 cartas</div>
+
+        <div style="{{ prensaEnvoltorio }}">
+          <div style="{{ prensaGiro }}">
+            <div style="{{ prensaReverso }}">
+              <div style="width:46px;height:2px;background:#a06ae0"></div>
+              <div style="font:800 12px/1.4 'Segoe UI',system-ui,sans-serif;letter-spacing:2.6px;text-transform:uppercase;color:#e2d3f5;text-align:center">Prensa<br />Deportiva</div>
+              <div style="width:64px;height:42px;border:2px solid rgba(226,211,245,.4);background:rgba(160,106,224,.16)"></div>
+              <div style="width:46px;height:2px;background:#a06ae0"></div>
+            </div>
+            <div style="{{ prensaFrente }}">
+              <div style="display:flex;flex-direction:column;gap:12px">
+                <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #241c31;padding-bottom:8px">
+                  <div style="font:800 9px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.8px;text-transform:uppercase;color:#5b3f80">Prensa Deportiva</div>
+                  <div style="font:700 9px 'Segoe UI',system-ui,sans-serif;color:#8a8375">{{ cartaPrensa.id }}</div>
+                </div>
+                <div style="font:800 22px/1.16 'Segoe UI',system-ui,sans-serif;color:#1b1626;text-wrap:pretty">{{ cartaPrensa.titulo }}</div>
+                <div style="font:400 14px/1.5 'Segoe UI',system-ui,sans-serif;color:#4a4438;text-wrap:pretty">{{ cartaPrensa.texto }}</div>
+              </div>
+              <div style="display:flex;align-items:flex-end;justify-content:space-between;border-top:1px solid #cfc8ba;padding-top:12px;gap:8px">
+                <div style="flex:1;min-width:0;font:700 9px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#5b3f80">{{ cartaPrensa.accion }}</div>
+                <div style="{{ etiquetaPrensa }}">{{ cartaPrensa.etiqueta }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button style="padding:12px 18px;font:700 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#0f0a17;background:#a06ae0;border:none;border-radius:8px;cursor:pointer" style-hover="background:#b98cf0" onClick="{{ robarPrensa }}">Robar carta</button>
+        <button style="padding:12px 18px;font:700 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#e8e4da;background:transparent;border:1px solid #3a4553;border-radius:8px;cursor:pointer" style-hover="background:#1c242e" onClick="{{ descartarPrensa }}">Descartar</button>
+      </div>
+      <sc-if value="{{ especificaciones }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="font:700 10px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.8px;text-transform:uppercase;color:#a06ae0">Especificación</div>
+          <div style="display:flex;flex-direction:column;gap:9px">
+            <div style="display:flex;gap:12px"><span style="flex:none;width:96px;font:700 11px 'Segoe UI',system-ui,sans-serif;color:#8b97a5">Levantar</span><span style="font:400 12px/1.5 'Segoe UI',system-ui,sans-serif;color:#e8e4da">220 ms: la carta superior sube 40 px y gira −6°, la sombra crece.</span></div>
+            <div style="display:flex;gap:12px"><span style="flex:none;width:96px;font:700 11px 'Segoe UI',system-ui,sans-serif;color:#8b97a5">Trayecto</span><span style="font:400 12px/1.5 'Segoe UI',system-ui,sans-serif;color:#e8e4da">520 ms hasta el centro, escala 1 → 1,35, <code>cubic-bezier(.2,.85,.25,1)</code>.</span></div>
+            <div style="display:flex;gap:12px"><span style="flex:none;width:96px;font:700 11px 'Segoe UI',system-ui,sans-serif;color:#8b97a5">Giro</span><span style="font:400 12px/1.5 'Segoe UI',system-ui,sans-serif;color:#e8e4da">560 ms de <code>rotateY(180°)</code> con <code>perspective: 1400px</code>; el cambio de cara ocurre a los 280 ms.</span></div>
+            <div style="display:flex;gap:12px"><span style="flex:none;width:96px;font:700 11px 'Segoe UI',system-ui,sans-serif;color:#8b97a5">Lectura</span><span style="font:400 12px/1.5 'Segoe UI',system-ui,sans-serif;color:#e8e4da">La carta queda fija hasta que el jugador descarta; sin auto-cierre.</span></div>
+            <div style="display:flex;gap:12px"><span style="flex:none;width:96px;font:700 11px 'Segoe UI',system-ui,sans-serif;color:#8b97a5">Descarte</span><span style="font:400 12px/1.5 'Segoe UI',system-ui,sans-serif;color:#e8e4da">380 ms hacia la derecha con opacidad 1 → 0 y giro de 12°.</span></div>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px">
+    <div style="font:800 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:2.6px;text-transform:uppercase;color:#2fa39a">04 · Apertura de sobres y aparición de la carta</div>
+    <div style="flex:1;height:1px;background:linear-gradient(90deg,#1e4a47,transparent)"></div>
+    <div style="font:400 12px 'Segoe UI',system-ui,sans-serif;color:#6f7b88">tirar la tira · destello · carta emerge y gira</div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 420px;gap:34px;align-items:start;margin-bottom:72px">
+    <div style="position:relative;height:640px;border-radius:6px;border:1px solid #163430;background:linear-gradient(160deg,#0f2320,#0a1114);display:flex;align-items:center;justify-content:center;overflow:hidden">
+      <div style="{{ resplandorSobre }}"></div>
+      <div style="position:relative;width:760px;height:560px;display:flex;align-items:center;justify-content:center">
+
+        <div style="{{ sobreEstilo }}">
+          <div style="position:absolute;left:0;right:0;top:0;height:3px;background:#2fa39a;z-index:4"></div>
+          <div style="{{ tiraSobre }}">
+            <div style="font:800 7px 'Segoe UI',system-ui,sans-serif;letter-spacing:2.8px;text-transform:uppercase;color:rgba(255,255,255,.6)">Tirar para abrir</div>
+          </div>
+          <div style="position:absolute;left:-1px;right:-1px;top:34px;height:46%;clip-path:polygon(0 0,100% 0,50% 100%);background:rgba(255,255,255,.16);pointer-events:none;z-index:1"></div>
+          <div style="position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:34px 18px 8px;text-align:center">
+            <div style="width:84px;height:84px;border-radius:50%;padding:15px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 32% 26%,#ffffff,rgba(246,243,236,.78) 62%,rgba(246,243,236,.5));box-shadow:0 8px 18px rgba(0,0,0,.5)">
+              {{ logoSobre }}
+            </div>
+            <div style="font:700 17px/1.15 'Segoe UI',system-ui,sans-serif;color:#f2efe7">{{ sobreActual.liga }}</div>
+            <div style="font:800 8px 'Segoe UI',system-ui,sans-serif;letter-spacing:2.4px;text-transform:uppercase;color:#6fd0c8">{{ sobreActual.contenido }}</div>
+          </div>
+          <div style="position:relative;z-index:2;flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:12px 16px 14px;background:rgba(0,0,0,.34);border-top:1px solid rgba(255,255,255,.12)">
+            <div style="font:400 9px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:#8b97a5">Sobre</div>
+            <div style="font:800 17px 'Segoe UI',system-ui,sans-serif;color:#6fd0c8">{{ sobreActual.precio }}</div>
+          </div>
+        </div>
+
+        <div style="{{ cartaSobreEnvoltorio }}">
+          <div style="{{ cartaSobreGiro }}">
+            <div style="{{ cartaSobreReverso }}"></div>
+            <div style="{{ cartaSobreFrente }}">
+              {{ cartaSobreMarco }}
+              {{ cartaSobreFoto }}
+              <div style="position:absolute;left:17%;top:22%;display:flex;flex-direction:column;align-items:flex-start;gap:1px">
+                <div style="font:800 24px/1 'Segoe UI',system-ui,sans-serif;color:#3a2c0c">{{ cartaSobreActual.pos }}</div>
+                <div style="font:700 9px 'Segoe UI',system-ui,sans-serif;letter-spacing:.8px;color:rgba(58,44,12,.62)">{{ cartaSobreActual.secundarias }}</div>
+              </div>
+              <div style="position:absolute;left:0;right:0;top:66.5%;display:flex;justify-content:center;padding:0 12%">
+                <div style="font:800 19px/1.05 'Segoe UI',system-ui,sans-serif;color:#3a2c0c;text-align:center">{{ cartaSobreActual.nombre }}</div>
+              </div>
+              <div style="position:absolute;left:0;right:0;top:76%;display:flex;justify-content:center;padding:0 10%">
+                <div style="font:600 10px 'Segoe UI',system-ui,sans-serif;letter-spacing:.6px;color:rgba(58,44,12,.62);text-align:center">{{ cartaSobreActual.pie }}</div>
+              </div>
+              <div style="{{ brilloCarta }}"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button style="padding:12px 18px;font:700 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#06201d;background:#2fa39a;border:none;border-radius:8px;cursor:pointer" style-hover="background:#48c4ba" onClick="{{ abrirSobre }}">Abrir sobre</button>
+        <button style="padding:12px 18px;font:700 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#e8e4da;background:transparent;border:1px solid #3a4553;border-radius:8px;cursor:pointer" style-hover="background:#1c242e" onClick="{{ siguienteSobre }}">Otro sobre</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:6px;background:#0e1a19;border:1px solid #1c3a37">
+        <div style="font:700 10px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.8px;text-transform:uppercase;color:#6f7b88">Contenido revelado</div>
+        <div style="font:700 18px 'Segoe UI',system-ui,sans-serif;color:#f2efe7">{{ resumenSobre }}</div>
+      </div>
+      <sc-if value="{{ especificaciones }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="font:700 10px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.8px;text-transform:uppercase;color:#2fa39a">Especificación</div>
+          <div style="display:flex;flex-direction:column;gap:9px">
+            <div style="display:flex;gap:12px"><span style="flex:none;width:96px;font:700 11px 'Segoe UI',system-ui,sans-serif;color:#8b97a5">Tensión</span><span style="font:400 12px/1.5 'Segoe UI',system-ui,sans-serif;color:#e8e4da">420 ms de sacudida (±7 px, ±1,8°) antes de abrir.</span></div>
+            <div style="display:flex;gap:12px"><span style="flex:none;width:96px;font:700 11px 'Segoe UI',system-ui,sans-serif;color:#8b97a5">Tira</span><span style="font:400 12px/1.5 'Segoe UI',system-ui,sans-serif;color:#e8e4da">320 ms: sale hacia la derecha girando 10° con opacidad 1 → 0.</span></div>
+            <div style="display:flex;gap:12px"><span style="flex:none;width:96px;font:700 11px 'Segoe UI',system-ui,sans-serif;color:#8b97a5">Destello</span><span style="font:400 12px/1.5 'Segoe UI',system-ui,sans-serif;color:#e8e4da">520 ms de resplandor radial <code>scale(.3 → 2.2)</code> detrás del sobre.</span></div>
+            <div style="display:flex;gap:12px"><span style="flex:none;width:96px;font:700 11px 'Segoe UI',system-ui,sans-serif;color:#8b97a5">Salida</span><span style="font:400 12px/1.5 'Segoe UI',system-ui,sans-serif;color:#e8e4da">680 ms: la carta sube 250 px y se separa 320 px del sobre, escala 0,8 → 1.</span></div>
+            <div style="display:flex;gap:12px"><span style="flex:none;width:96px;font:700 11px 'Segoe UI',system-ui,sans-serif;color:#8b97a5">Giro</span><span style="font:400 12px/1.5 'Segoe UI',system-ui,sans-serif;color:#e8e4da">620 ms de <code>rotateY</code>; sin barrido de brillo al terminar.</span></div>
+            <div style="display:flex;gap:12px"><span style="flex:none;width:96px;font:700 11px 'Segoe UI',system-ui,sans-serif;color:#8b97a5">Rareza</span><span style="font:400 12px/1.5 'Segoe UI',system-ui,sans-serif;color:#e8e4da">El color del destello sigue el marco: plata, oro o Icon.</span></div>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px">
+    <div style="font:800 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:2.6px;text-transform:uppercase;color:#d4af37">05 · Lanzamiento y visualización de los dados</div>
+    <div style="flex:1;height:1px;background:linear-gradient(90deg,#2a3442,transparent)"></div>
+    <div style="font:400 12px 'Segoe UI',system-ui,sans-serif;color:#6f7b88">2 × d6 · dobles repiten turno · triple doble → Descenso a la B</div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 420px;gap:34px;align-items:start">
+    <div style="position:relative;height:480px;border-radius:6px;border:1px solid #232b35;background:linear-gradient(160deg,#141a22,#0c1015);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;overflow:hidden">
+      <div style="display:flex;gap:44px;align-items:center">
+        <div style="{{ dadoUno }}">
+          <sc-for list="{{ puntosUno }}" as="p" hint-placeholder-count="5">
+            <div style="{{ p.estilo }}"></div>
+          </sc-for>
+        </div>
+        <div style="{{ dadoDos }}">
+          <sc-for list="{{ puntosDos }}" as="p" hint-placeholder-count="5">
+            <div style="{{ p.estilo }}"></div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="{{ resultadoEstilo }}">
+        <div style="font:800 11px 'Segoe UI',system-ui,sans-serif;letter-spacing:2.6px;text-transform:uppercase;color:#6f7b88">{{ etiquetaResultado }}</div>
+        <div style="font:800 46px/1 'Segoe UI',system-ui,sans-serif;color:#f2efe7">{{ totalDados }}</div>
+        <div style="{{ doblesEstilo }}">{{ textoDobles }}</div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button style="padding:12px 18px;font:700 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#101418;background:#d4af37;border:none;border-radius:8px;cursor:pointer" style-hover="background:#ffce54" onClick="{{ tirarDados }}">Tirar los dados</button>
+        <button style="padding:12px 18px;font:700 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#e8e4da;background:transparent;border:1px solid #3a4553;border-radius:8px;cursor:pointer" style-hover="background:#1c242e" onClick="{{ forzarDobles }}">Forzar dobles</button>
+      </div>
+      <sc-if value="{{ especificaciones }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="font:700 10px 'Segoe UI',system-ui,sans-serif;letter-spacing:1.8px;text-transform:uppercase;color:#d4af37">Especificación</div>
+          <div style="display:flex;flex-direction:column;gap:9px">
+            <div style="display:flex;gap:12px"><span style="flex:none;width:96px;font:700 11px 'Segoe UI',system-ui,sans-serif;color:#8b97a5">Lanzamiento</span><span style="font:400 12px/1.5 'Segoe UI',system-ui,sans-serif;color:#e8e4da">540 ms: cara aleatoria cada 45 ms, sin interpolación (giros a saltos de 45°, salto de hasta 34 px).</span></div>
+            <div style="display:flex;gap:12px"><span style="flex:none;width:96px;font:700 11px 'Segoe UI',system-ui,sans-serif;color:#8b97a5">Asentado</span><span style="font:400 12px/1.5 'Segoe UI',system-ui,sans-serif;color:#e8e4da">El dado 2 se detiene 80 ms después del dado 1; rebote seco de 100 ms a <code>scale(1.1)</code> con <code>steps(2)</code>.</span></div>
+            <div style="display:flex;gap:12px"><span style="flex:none;width:96px;font:700 11px 'Segoe UI',system-ui,sans-serif;color:#8b97a5">Resultado</span><span style="font:400 12px/1.5 'Segoe UI',system-ui,sans-serif;color:#e8e4da">El total aparece 180 ms después del último dado, subiendo 12 px con opacidad 0 → 1.</span></div>
+            <div style="display:flex;gap:12px"><span style="flex:none;width:96px;font:700 11px 'Segoe UI',system-ui,sans-serif;color:#8b97a5">Dobles</span><span style="font:400 12px/1.5 'Segoe UI',system-ui,sans-serif;color:#e8e4da">Aviso dorado con contorno luminoso; al tercer doble el aviso pasa a rojo y encadena el movimiento al Descenso.</span></div>
+            <div style="display:flex;gap:12px"><span style="flex:none;width:96px;font:700 11px 'Segoe UI',system-ui,sans-serif;color:#8b97a5">Encadenado</span><span style="font:400 12px/1.5 'Segoe UI',system-ui,sans-serif;color:#e8e4da">El movimiento de la ficha arranca 400 ms después del total.</span></div>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;velocidad&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:1,&quot;min&quot;:0.4,&quot;max&quot;:2,&quot;step&quot;:0.1,&quot;unit&quot;:&quot;×&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Animación&quot;},&quot;pasosFicha&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:6,&quot;min&quot;:1,&quot;max&quot;:12,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Animación&quot;},&quot;mostrarEspecificaciones&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Hoja&quot;}}">
+const CELDAS = [
+  { nombre: "Palco del Club", color: "#d4af37" },
+  { nombre: "Inter Miami", color: "#7ec4e8" },
+  { nombre: "Prensa", color: "#a06ae0" },
+  { nombre: "Al Hilal", color: "#4fc08a" },
+  { nombre: "Sobres DT", color: "#d4af37" },
+  { nombre: "Porto", color: "#2fa39a" },
+  { nombre: "Multa doping", color: "#b8352a" },
+  { nombre: "PSG", color: "#8ea6f0" },
+  { nombre: "Prensa", color: "#a06ae0" },
+  { nombre: "Bayern", color: "#f0a99f" },
+  { nombre: "R. del Mundo", color: "#6fd0c8" },
+  { nombre: "Real Madrid", color: "#e0883a" }
+];
+const ANILLO = [[0,0],[1,0],[2,0],[3,0],[3,1],[3,2],[3,3],[2,3],[1,3],[0,3],[0,2],[0,1]];
+const PASO = 116, LADO = 108;
+
+const PRENSA = [
+  { id: "01/16", titulo: "Portada: el fichaje del siglo", texto: "Tu último refuerzo llena el estadio. Cobra taquilla y patrocinios.", accion: "cobrar", etiqueta: "+$150M", tono: "#1b1626" },
+  { id: "06/16", titulo: "Lesión muscular", texto: "Paga el tratamiento médico del titular.", accion: "pagar", etiqueta: "−$25M", tono: "#8f2a20" },
+  { id: "12/16", titulo: "Tarjeta roja al banquillo", texto: "Vas al Descenso a la B sin pasar por el Palco.", accion: "mover", etiqueta: "Descenso", tono: "#8f2a20" },
+  { id: "04/16", titulo: "El VAR te absuelve", texto: "Consérvala hasta usarla: salir del Descenso a la B sin pagar la multa.", accion: "guardar", etiqueta: "Salida libre", tono: "#1b1626" }
+];
+
+const SOBRES = [
+  { liga: "Premier League", logo: "logos-liga/Premier-League.png", precio: "$170M", contenido: "Sobre · contiene 1 carta", acento: "#a06ae0" },
+  { liga: "Técnicos", sigla: "DT", precio: "$20M", contenido: "Sobre · contiene 1 técnico", acento: "#d4af37" },
+  { liga: "La Liga", logo: "logos-liga/La-Liga.png", precio: "$145M", contenido: "Sobre · contiene 1 carta", acento: "#e0883a" }
+];
+
+const CONTENIDO = [
+  { tipo: "jugador", id: 239085, pos: "ST", secundarias: "—", nombre: "Haaland", pie: "Manchester City", marco: "cartas-fondo/rare-oro.png", foto: "fotos/jugadores/239085.png", resumen: "Rare oro · ST · Haaland" },
+  { tipo: "tecnico", id: "169894", pos: "DT", secundarias: "Banquillo", nombre: "Pep Guardiola", pie: "Manchester City", marco: "cartas-fondo/rare-oro.png", foto: "fotos/tecnicos/169894.png", resumen: "Técnico · Pep Guardiola" },
+  { tipo: "jugador", id: 1397, pos: "CAM", secundarias: "CM", nombre: "Zidane", pie: "★ ICON ★", marco: "cartas-fondo/icon.png", foto: "fotos/jugadores/1397.png", resumen: "Icon · CAM · Zidane" }
+];
+
+const PUNTOS = {
+  1: [[2,2]],
+  2: [[1,1],[3,3]],
+  3: [[1,1],[2,2],[3,3]],
+  4: [[1,1],[1,3],[3,1],[3,3]],
+  5: [[1,1],[1,3],[2,2],[3,1],[3,3]],
+  6: [[1,1],[1,3],[2,1],[2,3],[3,1],[3,3]]
+};
+
+class Component extends DCLogic {
+  state = {
+    ficha: 0, salto: false, moviendo: false,
+    pos: "reposo", concepto: "Fichaje · Atlético de Madrid", monto: "$155M",
+    prensa: 0, prensaIdx: 0,
+    sobre: 0, sobreIdx: 0, contenidoIdx: 0,
+    d1: 5, d2: 2, rodando: false, jitterA: 0, jitterB: 0, asentado: false, mostrarTotal: true, dobles: 0
+  };
+
+  temporizadores = [];
+  intervalos = [];
+
+  componentWillUnmount() {
+    this.temporizadores.forEach(clearTimeout);
+    this.intervalos.forEach(clearInterval);
+  }
+
+  vel() { return this.props.velocidad ?? 1; }
+
+  luego(ms, fn) {
+    const t = setTimeout(fn, ms / this.vel());
+    this.temporizadores.push(t);
+    return t;
+  }
+
+  moverFicha = () => {
+    if (this.state.moviendo) return;
+    const pasos = this.props.pasosFicha ?? 6;
+    let n = 0;
+    this.setState({ moviendo: true });
+    const paso = () => {
+      if (n >= pasos) { this.setState({ moviendo: false }); return; }
+      n++;
+      this.setState(s => ({ ficha: (s.ficha + 1) % CELDAS.length, salto: true }));
+      this.luego(150, () => this.setState({ salto: false }));
+      this.luego(300, paso);
+    };
+    paso();
+  };
+
+  reiniciarFicha = () => {
+    if (this.state.moviendo) return;
+    this.setState({ ficha: 0, salto: false });
+  };
+
+  secuenciaPos(resultado, concepto, monto) {
+    if (this.state.pos !== "reposo" && this.state.pos !== "aprobado" && this.state.pos !== "rechazado") return;
+    this.setState({ pos: "acercando", concepto, monto });
+    this.luego(650, () => this.setState({ pos: "leyendo" }));
+    this.luego(1500, () => this.setState({ pos: resultado }));
+    this.luego(3600, () => this.setState({ pos: "reposo" }));
+  }
+
+  pagar = () => this.secuenciaPos("aprobado", "Fichaje · Atlético de Madrid", "−$155M");
+  cobrar = () => this.secuenciaPos("aprobado", "Derechos de TV · Prensa", "+$50M");
+  rechazar = () => this.secuenciaPos("rechazado", "Fichaje · Real Madrid", "$145M");
+
+  robarPrensa = () => {
+    if (this.state.prensa !== 0) return;
+    this.setState(s => ({ prensa: 1, prensaIdx: (s.prensaIdx + 1) % PRENSA.length }));
+    this.luego(220, () => this.setState({ prensa: 2 }));
+    this.luego(760, () => this.setState({ prensa: 3 }));
+    this.luego(1340, () => this.setState({ prensa: 4 }));
+  };
+
+  descartarPrensa = () => {
+    if (this.state.prensa !== 4) return;
+    this.setState({ prensa: 5 });
+    this.luego(400, () => this.setState({ prensa: 0 }));
+  };
+
+  abrirSobre = () => {
+    if (this.state.sobre !== 0) return;
+    this.setState({ sobre: 1 });
+    this.luego(420, () => this.setState({ sobre: 2 }));
+    this.luego(740, () => this.setState({ sobre: 3 }));
+    this.luego(1260, () => this.setState({ sobre: 4 }));
+    this.luego(1940, () => this.setState({ sobre: 5 }));
+  };
+
+  siguienteSobre = () => {
+    this.setState(s => ({
+      sobre: 0,
+      sobreIdx: (s.sobreIdx + 1) % SOBRES.length,
+      contenidoIdx: (s.contenidoIdx + 1) % CONTENIDO.length
+    }));
+  };
+
+  lanzar(forzarDobles) {
+    if (this.state.rodando) return;
+    const a = 1 + Math.floor(Math.random() * 6);
+    const b = forzarDobles ? a : 1 + Math.floor(Math.random() * 6);
+    this.setState({ rodando: true, mostrarTotal: false, asentado: false });
+    const iv = setInterval(() => this.setState({
+      d1: 1 + Math.floor(Math.random() * 6),
+      d2: 1 + Math.floor(Math.random() * 6),
+      jitterA: Math.random(), jitterB: Math.random()
+    }), 45 / this.vel());
+    this.intervalos.push(iv);
+    this.luego(540, () => {
+      clearInterval(iv);
+      this.setState({ d1: a, jitterA: 0, asentado: true });
+    });
+    this.luego(620, () => this.setState({ d2: b, jitterB: 0, rodando: false }));
+    this.luego(700, () => this.setState(s => ({
+      mostrarTotal: true,
+      dobles: a === b ? Math.min(3, s.dobles + 1) : 0
+    })));
+    this.luego(1700, () => this.setState({ asentado: false }));
+  }
+
+  tirarDados = () => this.lanzar(false);
+  forzarDobles = () => this.lanzar(true);
+
+  reproducirTodo = () => {
+    this.moverFicha();
+    this.luego(400, () => this.pagar());
+    this.luego(900, () => this.robarPrensa());
+    this.luego(1600, () => this.abrirSobre());
+    this.luego(2200, () => this.tirarDados());
+  };
+
+  celdaEstilos() {
+    return CELDAS.map((c, i) => {
+      const [col, fila] = ANILLO[i];
+      const activa = i === this.state.ficha;
+      return {
+        ...c,
+        estilo: {
+          position: "absolute",
+          left: col * PASO + "px",
+          top: fila * PASO + "px",
+          width: LADO + "px",
+          height: LADO + "px",
+          borderRadius: "4px",
+          background: activa ? "linear-gradient(160deg,#1e2733,#131922)" : "linear-gradient(160deg,#161d26,#101620)",
+          border: "1px solid " + (activa ? c.color : "#232b35"),
+          boxShadow: activa ? "0 0 18px " + c.color + "55" : "none",
+          transition: "border-color .25s ease, box-shadow .25s ease",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: "10px",
+          paddingTop: "6px"
+        },
+        barra: {
+          width: "62px", height: "6px", borderRadius: "3px",
+          background: c.color, opacity: activa ? 1 : .55,
+          transition: "opacity .25s ease"
+        }
+      };
+    });
+  }
+
+  posicionFicha(indice, desfase) {
+    const [col, fila] = ANILLO[indice];
+    return {
+      left: col * PASO + (LADO - 60) / 2 + desfase + "px",
+      top: fila * PASO + (LADO - 60) / 2 + desfase + "px"
+    };
+  }
+
+  renderVals() {
+    const s = this.state;
+    const celdas = this.celdaEstilos();
+    const especificaciones = this.props.mostrarEspecificaciones ?? true;
+
+    const pf = this.posicionFicha(s.ficha, -8);
+    const fichaEstilo = {
+      position: "absolute", width: "60px", height: "60px", zIndex: 3,
+      left: pf.left, top: pf.top,
+      transition: "left .3s cubic-bezier(.34,1.2,.64,1), top .3s cubic-bezier(.34,1.2,.64,1)"
+    };
+    const fichaSalto = {
+      transform: s.salto ? "translateY(-34px) scale(1.04)" : "translateY(0) scale(1)",
+      transition: s.salto ? "transform .15s ease-out" : "transform .15s ease-in"
+    };
+    const sombraFicha = {
+      position: "absolute", left: "50%", bottom: "-12px",
+      width: "46px", height: "12px", borderRadius: "50%",
+      transform: "translateX(-50%) scale(" + (s.salto ? .55 : 1) + ")",
+      background: "rgba(0,0,0,.55)", filter: "blur(4px)",
+      opacity: s.salto ? .3 : .8, transition: "transform .15s ease, opacity .15s ease"
+    };
+    const pr = this.posicionFicha(6, 12);
+    const fichaRival = {
+      position: "absolute", width: "60px", height: "60px", zIndex: 2,
+      left: pr.left, top: pr.top, borderRadius: "50%",
+      background: "radial-gradient(70% 70% at 32% 26%, #333b46, #1b2028 62%, #0f1319 100%)",
+      border: "3px solid #7ec4e8", boxShadow: "0 8px 14px rgba(0,0,0,.55)",
+      display: "flex", alignItems: "center", justifyContent: "center"
+    };
+    const escudoFicha = React.createElement("img", {
+      src: "logos/243-clara.png", alt: "Real Madrid",
+      style: { width: "34px", height: "34px", objectFit: "contain" }
+    });
+
+    const fase = s.pos;
+    const acercada = fase === "leyendo";
+    const tarjetaEstilo = {
+      position: "absolute", left: "50%", top: "50%", width: "262px", height: "166px",
+      marginLeft: "-131px", marginTop: "-83px",
+      zIndex: 3, borderRadius: "12px", padding: "18px 20px",
+      background: "linear-gradient(140deg,#1d2530 0%,#12171e 46%,#0a0d11 100%)",
+      border: "1px solid #333d49",
+      boxShadow: "0 22px 40px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.06)",
+      overflow: "hidden", display: "flex", flexDirection: "column", justifyContent: "space-between",
+      transition: "transform .65s cubic-bezier(.22,.9,.24,1), opacity .4s ease",
+      transform: fase === "reposo"
+        ? "translate(-210px,150px) rotate(-14deg) scale(.94)"
+        : fase === "acercando"
+          ? "translate(-30px,10px) rotate(-4deg) scale(1)"
+          : acercada
+            ? "translate(-18px,-16px) rotate(-2deg) scale(.99)"
+            : "translate(-210px,150px) rotate(-14deg) scale(.94)",
+      opacity: fase === "reposo" ? .9 : 1
+    };
+
+    const colorPantalla = fase === "aprobado" ? "#1d7a4f" : fase === "rechazado" ? "#8f2a20" : null;
+    const pantallaPos = {
+      flex: 1, marginTop: "9px", borderRadius: "15px",
+      background: colorPantalla
+        ? "linear-gradient(180deg," + colorPantalla + ",rgba(0,0,0,.35))"
+        : "linear-gradient(180deg,#fdfdff,#eef1f6)",
+      display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+      gap: "14px", padding: "18px", textAlign: "center",
+      transition: "background .3s ease",
+      animation: fase === "rechazado" ? "mut-sacudir .26s ease 1" : "none"
+    };
+    const tinta = colorPantalla ? "#f4f7f5" : "#1c2a44";
+    const textoPosEstilo = { font: "700 15px/1.3 'Segoe UI',system-ui,sans-serif", letterSpacing: "2.2px", textTransform: "uppercase", color: tinta };
+    const montoPosEstilo = { font: "800 26px 'Segoe UI',system-ui,sans-serif", letterSpacing: "1px", color: tinta };
+    const textoPos = fase === "reposo" ? "Acercar la tarjeta"
+      : fase === "acercando" ? "Detectando"
+      : fase === "leyendo" ? "Leyendo chip"
+      : fase === "aprobado" ? "Aprobado" : "Rechazado";
+    const montoPos = fase === "reposo" ? "$—" : s.monto;
+    const conceptoPos = fase === "rechazado" ? "Saldo insuficiente" : s.concepto;
+
+    const ledPos = {
+      width: "7px", height: "7px", borderRadius: "50%",
+      background: fase === "aprobado" ? "#4fc08a" : fase === "rechazado" ? "#e2543f" : fase === "leyendo" ? "#e8c65f" : "#2a2f36",
+      boxShadow: fase === "reposo" ? "none" : "0 0 8px currentColor",
+      animation: fase === "leyendo" ? "mut-latido .7s linear infinite" : "none"
+    };
+    const anilloPos = { position: "relative", width: "72px", height: "72px", display: "flex", alignItems: "center", justifyContent: "center" };
+    const anillo = (tam, retardo) => ({
+      position: "absolute", width: tam + "px", height: tam + "px",
+      borderRadius: "50%", border: "3px solid " + (colorPantalla ? "rgba(244,247,245,.85)" : "#1c2a44"),
+      opacity: colorPantalla ? 0 : (fase === "leyendo" ? 0 : .5),
+      animation: fase === "leyendo" ? "mut-anillo 1.1s ease-out " + retardo + "ms infinite" : "none"
+    });
+    const tildePos = {
+      position: "absolute", width: "34px", height: "18px",
+      borderLeft: "5px solid #f4f7f5", borderBottom: "5px solid #f4f7f5",
+      transform: "rotate(-45deg) scale(" + (fase === "aprobado" ? 1 : 0) + ")",
+      opacity: fase === "aprobado" ? 1 : 0,
+      transition: "transform .3s cubic-bezier(.3,1.5,.6,1), opacity .2s ease"
+    };
+
+    const cartaPrensa = PRENSA[s.prensaIdx];
+    const fp = s.prensa;
+    const transformPrensa = fp === 0 ? "translate(0,0) rotate(0) scale(1)"
+      : fp === 1 ? "translate(0,-40px) rotate(-6deg) scale(1)"
+      : fp === 5 ? "translate(560px,-10px) rotate(12deg) scale(1.2)"
+      : "translate(300px,-40px) rotate(0) scale(1.35)";
+    const prensaEnvoltorio = {
+      position: "absolute", left: "56px", top: "150px", width: "210px", height: "294px",
+      zIndex: 4, perspective: "1400px",
+      transform: transformPrensa,
+      opacity: fp === 5 ? 0 : 1,
+      transition: fp === 1 ? "transform .22s ease-out" : fp === 5 ? "transform .38s ease-in, opacity .38s ease-in" : "transform .52s cubic-bezier(.2,.85,.25,1)"
+    };
+    const girada = fp >= 3;
+    const prensaGiro = {
+      position: "relative", width: "100%", height: "100%",
+      transformStyle: "preserve-3d",
+      transform: girada ? "rotateY(180deg)" : "rotateY(0deg)",
+      transition: "transform .56s cubic-bezier(.4,.05,.2,1)"
+    };
+    const prensaReverso = {
+      position: "absolute", inset: 0, backfaceVisibility: "hidden", borderRadius: "6px",
+      background: "linear-gradient(160deg,#3b2957,#241733 55%,#160e20)", border: "1px solid #4a3568",
+      boxShadow: "0 22px 40px rgba(0,0,0,.6)",
+      display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+      gap: "14px", padding: "22px"
+    };
+    const prensaFrente = {
+      position: "absolute", inset: 0, backfaceVisibility: "hidden", borderRadius: "6px",
+      transform: "rotateY(180deg)",
+      background: "linear-gradient(170deg,#f6f3ec,#e6e1d6)", border: "1px solid #cfc8ba",
+      boxShadow: "0 22px 40px rgba(0,0,0,.55)",
+      padding: "20px 20px 18px", display: "flex", flexDirection: "column", justifyContent: "space-between"
+    };
+    const etiquetaPrensa = { flex: "none", whiteSpace: "nowrap", font: "800 18px 'Segoe UI',system-ui,sans-serif", color: cartaPrensa.tono, textAlign: "right" };
+
+    const sobreActual = SOBRES[s.sobreIdx];
+    const cartaSobreActual = CONTENIDO[s.contenidoIdx];
+    const fs = s.sobre;
+    const sobreEstilo = {
+      position: "relative", zIndex: 3, width: "300px", height: "360px", borderRadius: "5px",
+      background: "linear-gradient(160deg,#132824,#0b0f14 84%)", border: "1px solid #1e4a47",
+      boxShadow: "0 22px 40px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.07)",
+      overflow: "hidden", display: "flex", flexDirection: "column",
+      animation: fs === 1 ? "mut-sacudir .42s ease 1" : "none",
+      transform: fs >= 3 ? "translateX(-170px) rotate(-5deg)" : "translateX(0) rotate(0)",
+      transition: "transform .68s cubic-bezier(.22,.9,.24,1)"
+    };
+    const tiraSobre = {
+      position: "relative", flex: "none", height: "31px", marginTop: "3px",
+      display: "flex", alignItems: "center", justifyContent: "center",
+      background: "rgba(255,255,255,.06)", borderBottom: "1px dashed rgba(255,255,255,.38)", zIndex: 3,
+      transform: fs >= 2 ? "translate(320px,-26px) rotate(10deg)" : "translate(0,0) rotate(0)",
+      opacity: fs >= 2 ? 0 : 1,
+      transition: "transform .32s ease-in, opacity .32s ease-in"
+    };
+    const logoSobre = sobreActual.logo
+      ? React.createElement("img", { src: sobreActual.logo, alt: sobreActual.liga, style: { maxWidth: "100%", maxHeight: "100%", objectFit: "contain" } })
+      : React.createElement("span", { style: { font: "800 18px 'Segoe UI',system-ui,sans-serif", letterSpacing: "1px", color: "#1a2027" } }, sobreActual.sigla);
+    const resplandorSobre = {
+      position: "absolute", left: "50%", top: "50%", width: "620px", height: "620px",
+      marginLeft: "-310px", marginTop: "-310px", borderRadius: "50%", pointerEvents: "none",
+      background: "radial-gradient(circle, " + sobreActual.acento + "55, transparent 62%)",
+      opacity: 0, animation: fs === 3 ? "mut-destello .52s ease-out 1" : "none"
+    };
+    const cartaSobreEnvoltorio = {
+      position: "absolute", left: "50%", top: "50%", width: "256px", height: "358px",
+      marginLeft: "-128px", marginTop: "-179px", zIndex: fs >= 3 ? 4 : 1, perspective: "1400px",
+      transform: fs >= 4
+        ? "translate(170px,0) scale(1)"
+        : fs === 3 ? "translate(60px,-40px) scale(.86)" : "translate(0,60px) scale(.7)",
+      opacity: fs >= 3 ? 1 : 0,
+      transition: "transform .68s cubic-bezier(.22,.9,.24,1), opacity .3s ease"
+    };
+    const cartaSobreGiro = {
+      position: "relative", width: "100%", height: "100%", transformStyle: "preserve-3d",
+      transform: fs >= 5 ? "rotateY(0deg)" : "rotateY(180deg)",
+      transition: "transform .62s cubic-bezier(.4,.05,.2,1)"
+    };
+    const cartaSobreReverso = {
+      position: "absolute", inset: 0, backfaceVisibility: "hidden", borderRadius: "10px",
+      transform: "rotateY(180deg)",
+      background: "linear-gradient(160deg,#1b3a36,#0d1a19)", border: "1px solid " + sobreActual.acento + "66",
+      boxShadow: "0 22px 34px rgba(0,0,0,.6)"
+    };
+    const cartaSobreFrente = {
+      position: "absolute", inset: 0, backfaceVisibility: "hidden", overflow: "hidden",
+      filter: "drop-shadow(0 22px 34px rgba(0,0,0,.6))"
+    };
+    const marcoImg = React.createElement("img", { src: cartaSobreActual.marco, alt: "", style: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain" } });
+    const fotoImg = React.createElement("img", { src: cartaSobreActual.foto, alt: "", style: { position: "absolute", left: "18%", top: "12%", width: "64%", height: "52%", objectFit: "contain", objectPosition: "bottom center" } });
+    const brilloCarta = { display: "none" };
+    const resumenSobre = fs >= 5 ? cartaSobreActual.resumen : fs === 0 ? "Sin abrir" : "Abriendo…";
+
+    const punto = (v, color) => (PUNTOS[v] || PUNTOS[1]).map(([r, c]) => ({
+      estilo: {
+        gridRow: r, gridColumn: c, width: "18px", height: "18px", borderRadius: "50%", background: color,
+        justifySelf: c === 1 ? "start" : c === 2 ? "center" : "end",
+        alignSelf: r === 1 ? "start" : r === 2 ? "center" : "end"
+      }
+    }));
+    const dado = (claro, jitter, rodando) => ({
+      width: "124px", height: "124px", borderRadius: "16px",
+      background: claro ? "linear-gradient(150deg,#f6f3ec,#ddd7ca)" : "linear-gradient(150deg,#2a3442,#12171e)",
+      boxShadow: claro
+        ? "0 16px 26px rgba(0,0,0,.6), inset 0 -3px 0 rgba(0,0,0,.08)"
+        : "0 16px 26px rgba(0,0,0,.6), inset 0 0 0 1px rgba(212,175,55,.18)",
+      display: "grid", gridTemplateColumns: "repeat(3,1fr)", gridTemplateRows: "repeat(3,1fr)", padding: "20px",
+      transform: rodando
+        ? "translateY(" + Math.round(-34 * jitter) + "px) rotate(" + (Math.round(jitter * 8) * 45 - 180) + "deg)"
+        : "translateY(0) rotate(0) scale(" + (s.asentado ? 1.1 : 1) + ")",
+      transition: rodando ? "none" : "transform .1s steps(2, end)"
+    });
+    const total = s.d1 + s.d2;
+    const sonDobles = s.d1 === s.d2;
+    const resultadoEstilo = {
+      display: "flex", flexDirection: "column", alignItems: "center", gap: "8px",
+      opacity: s.mostrarTotal ? 1 : 0,
+      transform: s.mostrarTotal ? "translateY(0)" : "translateY(12px)",
+      transition: "opacity .3s ease, transform .3s ease"
+    };
+    const triple = sonDobles && s.dobles >= 3;
+    const doblesEstilo = {
+      font: "800 12px 'Segoe UI',system-ui,sans-serif", letterSpacing: "2.4px", textTransform: "uppercase",
+      color: triple ? "#f0a99f" : "#d4af37",
+      padding: "7px 14px", borderRadius: "6px",
+      border: "1px solid " + (triple ? "#5d2b23" : "#5a4718"),
+      background: triple ? "rgba(143,42,32,.18)" : "rgba(212,175,55,.12)",
+      boxShadow: "0 0 16px " + (triple ? "rgba(240,169,159,.25)" : "rgba(212,175,55,.22)"),
+      opacity: sonDobles && s.mostrarTotal ? 1 : 0,
+      transition: "opacity .25s ease"
+    };
+
+    return {
+      etiquetaVelocidad: this.vel().toFixed(1).replace(".0", "") + "×",
+      especificaciones,
+      pasos: this.props.pasosFicha ?? 6,
+      celdas, fichaEstilo, fichaSalto, sombraFicha, fichaRival, escudoFicha,
+      celdaActual: CELDAS[s.ficha].nombre,
+      moverFicha: this.moverFicha, reiniciarFicha: this.reiniciarFicha,
+      pagar: this.pagar, cobrar: this.cobrar, rechazar: this.rechazar,
+      tarjetaEstilo, pantallaPos, textoPos, textoPosEstilo, montoPos, montoPosEstilo, conceptoPos,
+      ledPos, anilloPos, tildePos,
+      anilloA: anillo(26, 0), anilloB: anillo(46, 180), anilloC: anillo(68, 360),
+      cartaPrensa, prensaEnvoltorio, prensaGiro, prensaReverso, prensaFrente, etiquetaPrensa,
+      robarPrensa: this.robarPrensa, descartarPrensa: this.descartarPrensa,
+      sobreActual, cartaSobreActual, sobreEstilo, tiraSobre, logoSobre, resplandorSobre,
+      cartaSobreEnvoltorio, cartaSobreGiro, cartaSobreReverso, cartaSobreFrente,
+      cartaSobreMarco: marcoImg, cartaSobreFoto: fotoImg, brilloCarta, resumenSobre,
+      abrirSobre: this.abrirSobre, siguienteSobre: this.siguienteSobre,
+      dadoUno: dado(true, s.jitterA, s.rodando),
+      dadoDos: dado(false, s.jitterB, s.rodando),
+      puntosUno: punto(s.d1, "#1b1626"),
+      puntosDos: punto(s.d2, "#d4af37"),
+      totalDados: total,
+      etiquetaResultado: s.rodando ? "Lanzando" : "Total",
+      textoDobles: triple ? "Triple doble · Descenso a la B" : "Dobles · repite turno",
+      doblesEstilo, resultadoEstilo,
+      tirarDados: this.tirarDados, forzarDobles: this.forzarDobles,
+      reproducirTodo: this.reproducirTodo
+    };
+  }
+}
+</script>
+</body>
+</html>
