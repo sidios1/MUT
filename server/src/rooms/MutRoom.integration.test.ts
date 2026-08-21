@@ -320,10 +320,15 @@ describe('MutRoom — integración end-to-end', () => {
     // margen chico evita la carrera.
     await new Promise((resolve) => setTimeout(resolve, 200));
     room2 = await cliente2.reconnect<MutRoomState>(reconnectionToken, MutRoomState);
+    const sondaIdentidad = crearSondaMensajes<{ jugadorId: string }>(room2, 'identidad');
+    const esperaIdentidad = sondaIdentidad.esperarQue((v) => v.jugadorId === 'j2');
 
     expect(room2.sessionId).toBe(sessionIdOriginal);
     expect(sonda1.actual()?.faseGlobal).toBe('preparacion');
     expect(sonda1.actual()?.jugadores).toHaveLength(2);
+
+    const identidadTrasReconexion = await esperaIdentidad;
+    expect(identidadTrasReconexion.jugadorId).toBe('j2');
 
     const sonda2 = crearSondaEstado(room2);
     const resultado = await enviarAccion(room2, sonda2, {

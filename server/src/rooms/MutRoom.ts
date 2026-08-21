@@ -127,6 +127,26 @@ export class MutRoom extends Room<MutRoomState> {
     try {
       await this.allowReconnection(client, 60);
       this.logger.info('jugador reconectado', { roomId: this.roomId, sessionId: client.sessionId });
+      // Reenvía `identidad` (ver comentario en `onJoin`) porque el cliente
+      // puede haber perdido su copia en memoria de `jugadorId` si cerró la
+      // app del todo antes de reabrirla. Lectura de solo consulta sobre
+      // `jugadorIdPorSession` — no se toca la Map ni la asignación inicial.
+      // `undefined` cuando `onLeave` dispara para una sesión pendiente
+      // (partida sin arrancar todavía): no hay nada que reenviar, no-op,
+      // igual que `quitarJugadorPendienteYBroadcast` antes del arranque.
+      //
+      // `afterNextPatch: true` no es cosmético: en este punto `client.state`
+      // ya es `RECONNECTED` (lo setea `allowReconnection` antes de
+      // resolver), así que el framework NO encola el envío como sí hace
+      // para el primer `onJoin` (donde `state` todavía es `JOINING`). Sin
+      // esto, el mensaje sale por el socket antes de que Colyseus le mande
+      // a este cliente la confirmación `JOIN_ROOM` de la reconexión, y como
+      // colyseus.js recién expone el nuevo `Room` después de ese
+      // `JOIN_ROOM`, el mensaje llega sin nadie escuchando y se pierde.
+      const jugadorId = this.jugadorIdPorSession.get(client.sessionId);
+      if (jugadorId) {
+        client.send('identidad', { jugadorId }, { afterNextPatch: true });
+      }
     } catch {
       this.logger.info('jugador no reconectó a tiempo, queda offline', {
         roomId: this.roomId,
