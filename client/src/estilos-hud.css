@@ -120,10 +120,6 @@
 }
 
 .hud-estado {
-  position: absolute;
-  top: 4.6rem;
-  left: 50%;
-  transform: translateX(-50%);
   color: #9aa5b1;
   font-family: system-ui, sans-serif;
 }
@@ -154,8 +150,11 @@
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
+  z-index: 20;
+  box-sizing: border-box;
   width: min(520px, 94vw);
   max-height: 80vh;
+  overflow-x: hidden;
   overflow-y: auto;
   background: rgba(13, 18, 24, 0.96);
   border: 1px solid #2a3442;
@@ -167,23 +166,16 @@
 }
 
 .hud-aviso {
-  position: absolute;
-  top: 7rem;
-  left: 50%;
-  transform: translateX(-50%);
   background: rgba(70, 36, 36, 0.95);
   border: 1px solid #7a3a3a;
   border-radius: 8px;
   padding: 0.5rem 1rem;
   color: #f3c9c9;
-  opacity: 0;
-  transition: opacity 0.25s ease;
-  pointer-events: none;
   font-family: system-ui, sans-serif;
 }
 
-.hud-aviso.visible {
-  opacity: 1;
+.hud-aviso:empty {
+  display: none;
 }
 
 .hud-boton {
@@ -211,17 +203,13 @@
 }
 
 .hud-boton-mi-club {
-  position: absolute;
-  bottom: 0.9rem;
-  right: 0.9rem;
+  margin-top: auto;
+  align-self: flex-end;
   pointer-events: auto;
 }
 
 .hud-log-panel {
-  position: absolute;
-  bottom: 0.9rem;
-  left: 0.9rem;
-  max-width: 22rem;
+  max-width: 100%;
   background: rgba(13, 18, 24, 0.75);
   border: 1px solid #2a3442;
   border-radius: 8px;
@@ -238,4 +226,22 @@
   gap: 0.2rem;
   font-size: 0.85rem;
   color: #c3cbd4;
+}
+
+.pantalla-tablero-cuerpo {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.2rem;
+  width: fit-content;
+  margin: 0 auto;
+}
+
+.hud-sidebar {
+  position: relative;
+  width: 300px;
+  min-height: 1000px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  pointer-events: auto;
 }

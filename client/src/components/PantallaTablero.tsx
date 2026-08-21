@@ -11,7 +11,7 @@ import {
 } from '../tablero/diffEstado.js';
 import { TEXTO_CARTA_PRENSA } from '../tablero/textoCartaPrensa.js';
 import { TableroGrid } from './tablero/TableroGrid.js';
-import { Hud } from './hud/Hud.js';
+import { HudSuperior, HudLateral } from './hud/Hud.js';
 import { ModalDecisionCompra } from './modales/ModalDecisionCompra.js';
 import { ModalSubasta } from './modales/ModalSubasta.js';
 import { ModalEleccionPosicion } from './modales/ModalEleccionPosicion.js';
@@ -114,88 +114,96 @@ export function PantallaTablero({ room, miJugadorId }: Props) {
   };
 
   return (
-    <div style={{ position: 'relative', width: 1000, height: 1000, margin: '0 auto' }}>
-      <TableroGrid
-        celdas={estado.celdas}
-        jugadores={estado.jugadores}
-        pasosPendientesPorJugador={estado.faseGlobal === 'preparacion' ? {} : pasosPendientes}
-      />
-
-      {/* Depende de que App.tsx nunca desmonte <Tablero> al pasar de
-          'preparacion' a 'tablero' (solo monta una vez que estadoJuego no es
-          null) — por eso colasPorJugador y este carril sobreviven intactos
-          la transición de fase, incondicional a faseGlobal. */}
-      <RevelacionesActivas
-        colasPorJugador={colasPorJugador}
-        nombrePorJugador={nombrePorJugador}
-        miJugadorId={miJugadorId}
-        ligasPrincipales={LIGAS_PRINCIPALES}
-        onTerminada={onTerminadaRevelacion}
-      />
-
-      {estado.faseGlobal === 'preparacion' && miJugadorId && (
-        <PreparacionSobres
-          estado={estado}
-          miJugadorId={miJugadorId}
-          enviarAccion={enviarAccion}
-          bloqueado={bloqueadoPorRevelacion}
+    <div className="pantalla-tablero-cuerpo">
+      <div style={{ position: 'relative', width: 1000, height: 1000 }}>
+        <TableroGrid
+          celdas={estado.celdas}
+          jugadores={estado.jugadores}
+          pasosPendientesPorJugador={estado.faseGlobal === 'preparacion' ? {} : pasosPendientes}
         />
-      )}
 
-      {estado.faseGlobal === 'tablero' && miJugadorId && (
-        <>
-          <Hud
+        {/* Depende de que App.tsx nunca desmonte <Tablero> al pasar de
+            'preparacion' a 'tablero' (solo monta una vez que estadoJuego no es
+            null) — por eso colasPorJugador y este carril sobreviven intactos
+            la transición de fase, incondicional a faseGlobal. */}
+        <RevelacionesActivas
+          colasPorJugador={colasPorJugador}
+          nombrePorJugador={nombrePorJugador}
+          miJugadorId={miJugadorId}
+          ligasPrincipales={LIGAS_PRINCIPALES}
+          onTerminada={onTerminadaRevelacion}
+        />
+
+        {estado.faseGlobal === 'preparacion' && miJugadorId && (
+          <PreparacionSobres
             estado={estado}
             miJugadorId={miJugadorId}
-            onTirarDados={() => enviarAccion({ tipo: 'tirarDados', jugadorId: miJugadorId })}
-            onAbrirMiClub={() => setMostrarMiClub(true)}
-            mensajeEstado={null}
-            error={error}
+            enviarAccion={enviarAccion}
+            bloqueado={bloqueadoPorRevelacion}
           />
+        )}
 
-          {mostrarMiClub && miJugador && (
-            <MiClub jugador={miJugador} onCerrar={() => setMostrarMiClub(false)} />
-          )}
-
-          {estado.faseTurno.tipo === 'esperandoDecisionCompra' && (
-            <ModalDecisionCompra
-              celdaIndex={estado.faseTurno.celdaIndex}
-              esMiTurno={esMiTurno}
-              jugadorId={miJugadorId}
-              nombreJugadorEnTurno={nombreJugadorEnTurno}
-              enviarAccion={enviarAccion}
-            />
-          )}
-
-          {estado.faseTurno.tipo === 'subastaEnCurso' && estado.faseSubasta && (
-            <ModalSubasta
-              subasta={estado.faseSubasta}
-              nombrePorJugador={nombrePorJugador}
+        {estado.faseGlobal === 'tablero' && miJugadorId && (
+          <>
+            <HudSuperior
+              estado={estado}
               miJugadorId={miJugadorId}
-              enviarAccion={enviarAccion}
+              onTirarDados={() => enviarAccion({ tipo: 'tirarDados', jugadorId: miJugadorId })}
             />
-          )}
 
-          {estado.faseTurno.tipo === 'esperandoEleccionPosicion' && (
-            <ModalEleccionPosicion
-              esMiTurno={esMiTurno}
-              jugadorId={miJugadorId}
-              sobresPendientes={estado.faseTurno.sobresPendientes}
-              enviarAccion={enviarAccion}
-              bloqueado={bloqueadoPorRevelacion}
-            />
-          )}
+            {mostrarMiClub && miJugador && (
+              <MiClub jugador={miJugador} onCerrar={() => setMostrarMiClub(false)} />
+            )}
 
-          {estado.faseTurno.tipo === 'esperandoEleccionCarta' && (
-            <ModalEleccionCarta
-              carta={estado.faseTurno.carta}
-              esMiTurno={esMiTurno}
-              jugadorId={miJugadorId}
-              jugadores={estado.jugadores}
-              enviarAccion={enviarAccion}
-            />
-          )}
-        </>
+            {estado.faseTurno.tipo === 'esperandoDecisionCompra' && (
+              <ModalDecisionCompra
+                celdaIndex={estado.faseTurno.celdaIndex}
+                esMiTurno={esMiTurno}
+                jugadorId={miJugadorId}
+                nombreJugadorEnTurno={nombreJugadorEnTurno}
+                enviarAccion={enviarAccion}
+              />
+            )}
+
+            {estado.faseTurno.tipo === 'subastaEnCurso' && estado.faseSubasta && (
+              <ModalSubasta
+                subasta={estado.faseSubasta}
+                nombrePorJugador={nombrePorJugador}
+                miJugadorId={miJugadorId}
+                enviarAccion={enviarAccion}
+              />
+            )}
+
+            {estado.faseTurno.tipo === 'esperandoEleccionPosicion' && (
+              <ModalEleccionPosicion
+                esMiTurno={esMiTurno}
+                jugadorId={miJugadorId}
+                sobresPendientes={estado.faseTurno.sobresPendientes}
+                enviarAccion={enviarAccion}
+                bloqueado={bloqueadoPorRevelacion}
+              />
+            )}
+
+            {estado.faseTurno.tipo === 'esperandoEleccionCarta' && (
+              <ModalEleccionCarta
+                carta={estado.faseTurno.carta}
+                esMiTurno={esMiTurno}
+                jugadorId={miJugadorId}
+                jugadores={estado.jugadores}
+                enviarAccion={enviarAccion}
+              />
+            )}
+          </>
+        )}
+      </div>
+
+      {estado.faseGlobal === 'tablero' && miJugadorId && (
+        <HudLateral
+          estado={estado}
+          mensajeEstado={null}
+          error={error}
+          onAbrirMiClub={() => setMostrarMiClub(true)}
+        />
       )}
     </div>
   );

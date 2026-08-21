@@ -4,42 +4,45 @@ import { ListaJugadores } from './ListaJugadores.js';
 import { LogEventos } from './LogEventos.js';
 import { PanelEstado } from './PanelEstado.js';
 
-interface Props {
+interface PropsSuperior {
   estado: EstadoRed;
   miJugadorId: string | null;
   onTirarDados: () => void;
-  onAbrirMiClub: () => void;
-  mensajeEstado: string | null;
-  error: string | null;
 }
 
-export function Hud({
-  estado,
-  miJugadorId,
-  onTirarDados,
-  onAbrirMiClub,
-  mensajeEstado,
-  error,
-}: Props) {
+export function HudSuperior({ estado, miJugadorId, onTirarDados }: PropsSuperior) {
   const jugadorEnTurnoId = estado.ordenAsientos[estado.turnoActualIndex];
   const jugadorEnTurno = estado.jugadores.find((j) => j.id === jugadorEnTurnoId);
   const esMiTurno = jugadorEnTurnoId !== undefined && jugadorEnTurnoId === miJugadorId;
   const puedeTirar = esMiTurno && estado.faseTurno.tipo === 'esperandoTirada';
+
+  return (
+    <div className="hud-top">
+      <div className="hud-superior">
+        <TurnoBanner
+          nombreJugadorEnTurno={jugadorEnTurno?.nombre ?? '—'}
+          esMiTurno={esMiTurno}
+          puedeTirar={puedeTirar}
+          onTirarDados={onTirarDados}
+        />
+      </div>
+      <ListaJugadores jugadores={estado.jugadores} jugadorEnTurnoId={jugadorEnTurnoId} />
+    </div>
+  );
+}
+
+interface PropsLateral {
+  estado: EstadoRed;
+  mensajeEstado: string | null;
+  error: string | null;
+  onAbrirMiClub: () => void;
+}
+
+export function HudLateral({ estado, mensajeEstado, error, onAbrirMiClub }: PropsLateral) {
   const nombrePorJugador = Object.fromEntries(estado.jugadores.map((j) => [j.id, j.nombre]));
 
   return (
-    <>
-      <div className="hud-top">
-        <div className="hud-superior">
-          <TurnoBanner
-            nombreJugadorEnTurno={jugadorEnTurno?.nombre ?? '—'}
-            esMiTurno={esMiTurno}
-            puedeTirar={puedeTirar}
-            onTirarDados={onTirarDados}
-          />
-        </div>
-        <ListaJugadores jugadores={estado.jugadores} jugadorEnTurnoId={jugadorEnTurnoId} />
-      </div>
+    <div className="hud-sidebar">
       <PanelEstado mensaje={mensajeEstado} error={error} />
       <LogEventos eventos={estado.eventos} nombrePorJugador={nombrePorJugador} />
       <button
@@ -49,6 +52,6 @@ export function Hud({
       >
         Mi Club
       </button>
-    </>
+    </div>
   );
 }

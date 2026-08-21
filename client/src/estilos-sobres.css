@@ -182,14 +182,15 @@
 /* ── Franja de carriles ("todos ven todo") ── */
 
 .sobre-carriles {
-  position: absolute;
+  position: fixed;
   left: 0;
   right: 0;
-  bottom: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  align-items: flex-end;
+  align-items: center;
   gap: 0.6rem;
   pointer-events: none;
   z-index: 5;
