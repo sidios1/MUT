@@ -34,18 +34,25 @@ export function resolverEfectoDeCelda(
     case 'pausaDeHidratacion':
       estado.faseTurno = { tipo: 'esperandoTirada' };
       return;
-    case 'palcoDelClub':
-      jugador.presupuesto += estado.palcoDelClub;
+    case 'palcoDelClub': {
+      const monto = estado.palcoDelClub;
+      jugador.presupuesto += monto;
       estado.palcoDelClub = 0;
+      if (monto > 0) {
+        estado.eventos.push({ tipo: 'pago', jugadorId, monto, concepto: 'palco' });
+      }
       estado.faseTurno = { tipo: 'esperandoTirada' };
       return;
+    }
     case 'irADescendido':
       entrarADescendido(jugador);
+      estado.eventos.push({ tipo: 'entroADescendido', jugadorId, motivo: 'celda' });
       estado.faseTurno = { tipo: 'esperandoTirada' };
       return;
     case 'impuesto': {
       const monto = celda.precio ?? 0;
-      aplicarPagoObligatorio(jugador, monto);
+      aplicarPagoObligatorio(estado, jugador, monto);
+      estado.eventos.push({ tipo: 'pago', jugadorId, monto: -monto, concepto: 'impuesto' });
       estado.palcoDelClub += monto;
       estado.faseTurno = { tipo: 'esperandoTirada' };
       return;
@@ -90,6 +97,12 @@ function moverYResolver(
   if (nuevaPosicion < posicionAnterior) {
     // Dio la vuelta completa al tablero (pasó o cayó en GO).
     jugador.presupuesto += PRECIO_GO;
+    estado.eventos.push({
+      tipo: 'pago',
+      jugadorId: jugador.id,
+      monto: PRECIO_GO,
+      concepto: 'pasoPorGo',
+    });
   }
 
   resolverEfectoDeCelda(estado, jugador.id, nuevaPosicion, rng);
@@ -145,6 +158,7 @@ export function tirarDados(estado: GameState, jugadorId: string, rng: Rng): stri
   const d1 = tirarDado(rng);
   const d2 = tirarDado(rng);
   const esDoble = d1 === d2;
+  estado.eventos.push({ tipo: 'tirada', jugadorId });
 
   if (jugador.enDescendido) {
     procesarIntentoDescendido(estado, jugador, d1 + d2, esDoble, rng);
@@ -156,6 +170,7 @@ export function tirarDados(estado: GameState, jugadorId: string, rng: Rng): stri
     if (estado.dobleConsecutivos >= 3) {
       estado.dobleConsecutivos = 0;
       entrarADescendido(jugador);
+      estado.eventos.push({ tipo: 'entroADescendido', jugadorId, motivo: 'dobles' });
       estado.pendienteAvanzarTurno = true;
       estado.faseTurno = { tipo: 'esperandoTirada' };
       return null;
@@ -184,7 +199,13 @@ export function pagarFianzaDescendido(estado: GameState, jugadorId: string): str
     return 'No estás en Descendido';
   }
 
-  const quebro = aplicarPagoObligatorio(jugador, MULTA_DESCENSO);
+  const quebro = aplicarPagoObligatorio(estado, jugador, MULTA_DESCENSO);
+  estado.eventos.push({
+    tipo: 'pago',
+    jugadorId,
+    monto: -MULTA_DESCENSO,
+    concepto: 'multaDescendido',
+  });
   jugador.enDescendido = false;
   jugador.intentosDescendidoUsados = 0;
   if (quebro) {

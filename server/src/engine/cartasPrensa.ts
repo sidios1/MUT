@@ -51,7 +51,17 @@ function algunRivalTieneJugadores(estado: GameState, jugadorId: string): boolean
 /** Sección 2: caer en una celda de Prensa Deportiva roba una carta y aplica su efecto. */
 export function robarYAplicarCarta(estado: GameState, jugadorId: string, rng: Rng): void {
   const carta = robarCarta(estado.mazoPrensa, rng);
+  estado.eventos.push({ tipo: 'cartaPrensa', jugadorId, carta });
   aplicarCarta(estado, jugadorId, carta, rng);
+}
+
+/** Carta 12, "Bono de contrato": próxima celda de tipo 'prensaDeportiva' hacia adelante (mod 40). */
+function proximaCeldaPrensaDeportiva(posicionActual: number): number {
+  for (let pasos = 1; pasos <= 39; pasos++) {
+    const indice = (posicionActual + pasos) % 40;
+    if (celdaEn(indice).tipo === 'prensaDeportiva') return indice;
+  }
+  throw new Error('No se encontró ninguna celda de Prensa Deportiva');
 }
 
 function aplicarCarta(estado: GameState, jugadorId: string, carta: number, rng: Rng): void {
@@ -63,6 +73,7 @@ function aplicarCarta(estado: GameState, jugadorId: string, carta: number, rng: 
       break;
     case 2: // Viral en redes
       jugador.presupuesto += 50;
+      estado.eventos.push({ tipo: 'pago', jugadorId, monto: 50, concepto: 'cartaPrensa' });
       break;
     case 3: // Escándalo de vestuario
       jugador.saltarProximoTurno = true;
@@ -72,12 +83,15 @@ function aplicarCarta(estado: GameState, jugadorId: string, carta: number, rng: 
       break;
     case 5: // Descendiste
       entrarADescendido(jugador);
+      estado.eventos.push({ tipo: 'entroADescendido', jugadorId, motivo: 'carta' });
       break;
     case 6: // Entrevista exclusiva
       jugador.presupuesto += 25;
+      estado.eventos.push({ tipo: 'pago', jugadorId, monto: 25, concepto: 'cartaPrensa' });
       break;
     case 7: // Crisis de resultados
-      aplicarPagoObligatorio(jugador, 40);
+      aplicarPagoObligatorio(estado, jugador, 40);
+      estado.eventos.push({ tipo: 'pago', jugadorId, monto: -40, concepto: 'cartaPrensa' });
       break;
     case 8: // Fichaje sorpresa
       if (algunRivalTieneJugadores(estado, jugadorId)) {
@@ -87,17 +101,24 @@ function aplicarCarta(estado: GameState, jugadorId: string, carta: number, rng: 
       break;
     case 9: // Renovación de contrato
       jugador.presupuesto += 35;
+      estado.eventos.push({ tipo: 'pago', jugadorId, monto: 35, concepto: 'cartaPrensa' });
       break;
     case 10: // Rumor de salida
-      aplicarPagoObligatorio(jugador, 30);
+      aplicarPagoObligatorio(estado, jugador, 30);
+      estado.eventos.push({ tipo: 'pago', jugadorId, monto: -30, concepto: 'cartaPrensa' });
       break;
     case 11: // Portada de revista — ambos efectos: mover Y cobrar el paso.
       jugador.posicionTablero = 0;
       jugador.presupuesto += PRECIO_GO;
+      estado.eventos.push({ tipo: 'pago', jugadorId, monto: PRECIO_GO, concepto: 'pasoPorGo' });
       break;
     case 12: {
-      // Suspensión mediática
-      const nuevaPosicion = (jugador.posicionTablero - 3 + 40) % 40;
+      // Bono de contrato: avanza hasta la próxima celda de Prensa Deportiva,
+      // sin cobrar el paso — nunca retrocede (a diferencia de la vieja
+      // "Suspensión mediática"), así la animación de ficha del cliente
+      // (diff de posicionTablero, siempre hacia adelante) no necesita un
+      // caso especial de dirección.
+      const nuevaPosicion = proximaCeldaPrensaDeportiva(jugador.posicionTablero);
       jugador.posicionTablero = nuevaPosicion;
       resolverEfectoDeCelda(estado, jugadorId, nuevaPosicion, rng);
       return;
@@ -112,10 +133,12 @@ function aplicarCarta(estado: GameState, jugadorId: string, carta: number, rng: 
       break;
     }
     case 14: // Fake news
-      aplicarPagoObligatorio(jugador, 20);
+      aplicarPagoObligatorio(estado, jugador, 20);
+      estado.eventos.push({ tipo: 'pago', jugadorId, monto: -20, concepto: 'cartaPrensa' });
       break;
     case 15: // Racha ganadora
       jugador.presupuesto += 60;
+      estado.eventos.push({ tipo: 'pago', jugadorId, monto: 60, concepto: 'cartaPrensa' });
       break;
     case 16: // Cambio de agente
       if (jugador.miClub.some((e) => e.tipo === 'jugador')) {

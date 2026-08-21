@@ -15,11 +15,20 @@ export type EstadoRed = Omit<GameState, 'catalogo' | 'pools'> & {
   };
 };
 
+/**
+ * El HUD de la fase 4 solo necesita los últimos 3 eventos — el motor
+ * acumula el historial completo internamente (útil para tests), pero el
+ * wire se recorta acá para no hacer crecer `estadoRedJson` sin techo con la
+ * duración de la partida (ver "Pendiente de vigilar" en CLAUDE.md, Fase 2).
+ */
+const N_EVENTOS_RED = 3;
+
 export function proyectarEstadoRed(estado: GameState): EstadoRed {
-  const { catalogo, pools, ...resto } = estado;
+  const { catalogo, pools, eventos, ...resto } = estado;
   void catalogo;
   return {
     ...resto,
+    eventos: eventos.slice(-N_EVENTOS_RED),
     pools: {
       jugadoresExtraidos: [...pools.jugadoresExtraidos],
       tecnicosExtraidos: [...pools.tecnicosExtraidos],

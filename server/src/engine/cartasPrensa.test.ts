@@ -31,22 +31,23 @@ describe('mazo de Prensa Deportiva', () => {
   });
 
   it('roba sin reposición hasta agotarse y remezcla el descarte al vaciarse', () => {
+    // Nota: un `robarYAplicarCarta` de nivel superior puede consumir más de
+    // una carta del mazo si sale la 12 ("Bono de contrato", encadena un
+    // segundo robo al aterrizar en la siguiente Prensa Deportiva) — por eso
+    // se itera hasta vaciar el mazo en vez de asumir "1 carta por llamada".
     const estado = crearEstadoDePrueba({ mazoPrensa: crearMazoInicial(crearRngSemilla(5)) });
     const rng = crearRngSemilla(5);
-    const vistas: number[] = [];
-    for (let i = 0; i < 16; i++) {
-      const antes = estado.mazoPrensa.mazo.length;
+    while (estado.mazoPrensa.mazo.length > 0) {
       robarYAplicarCarta(estado, 'j1', rng);
-      expect(estado.mazoPrensa.mazo.length).toBe(antes - 1);
-      vistas.push(estado.mazoPrensa.descarte.at(-1)!);
     }
-    expect(vistas.sort((a, b) => a - b)).toEqual(Array.from({ length: 16 }, (_, i) => i + 1));
-    expect(estado.mazoPrensa.mazo).toHaveLength(0);
+    expect(estado.mazoPrensa.descarte.slice().sort((a, b) => a - b)).toEqual(
+      Array.from({ length: 16 }, (_, i) => i + 1),
+    );
 
-    // La 17ma tirada remezcla el descarte de vuelta al mazo.
+    // La siguiente tirada remezcla el descarte de vuelta al mazo.
+    const descarteAntes = estado.mazoPrensa.descarte.length;
     robarYAplicarCarta(estado, 'j1', rng);
-    expect(estado.mazoPrensa.mazo).toHaveLength(15);
-    expect(estado.mazoPrensa.descarte).toHaveLength(1);
+    expect(estado.mazoPrensa.mazo.length + estado.mazoPrensa.descarte.length).toBe(descarteAntes);
   });
 });
 
@@ -198,13 +199,35 @@ describe('carta 11 — Portada de revista', () => {
   });
 });
 
-describe('carta 12 — Suspensión mediática', () => {
-  it('retrocede 3 casillas y resuelve el efecto de la nueva celda', () => {
-    const estado = estadoConCarta(12, {
-      jugadores: [crearJugadorEnPartidaDePrueba({ id: 'j1', posicionTablero: 4 })], // impuesto Doping
+describe('carta 12 — Bono de contrato', () => {
+  it('avanza hasta la próxima Prensa Deportiva sin cobrar, y resuelve la carta que sale ahí', () => {
+    // mazo se consume por `.pop()` (último elemento primero): sale 12,
+    // después (al encadenar el aterrizaje en Prensa Deportiva) sale 1.
+    const estado = crearEstadoDePrueba({
+      mazoPrensa: { mazo: [1, 12], descarte: [] },
+      jugadores: [
+        crearJugadorEnPartidaDePrueba({ id: 'j1', posicionTablero: 4, presupuesto: 1000 }),
+      ], // entre el impuesto (4) y la próxima Prensa Deportiva (7)
+      ordenAsientos: ['j1'],
     });
     robarYAplicarCarta(estado, 'j1', crearRngSemilla(1));
-    expect(estado.jugadores[0]?.posicionTablero).toBe(1); // 4 - 3
+    expect(estado.jugadores[0]?.posicionTablero).toBe(7);
+    expect(estado.jugadores[0]?.presupuesto).toBe(1000); // sin cobrar el paso
+    expect(estado.jugadores[0]?.descuentoProximaCompra).toBe(true); // efecto de la carta 1 encadenada
+    expect(estado.mazoPrensa.descarte).toEqual([12, 1]);
+  });
+
+  it('da la vuelta al tablero sin cobrar "Nueva Temporada" si la próxima Prensa Deportiva cruza GO', () => {
+    const estado = crearEstadoDePrueba({
+      mazoPrensa: { mazo: [3, 12], descarte: [] },
+      jugadores: [
+        crearJugadorEnPartidaDePrueba({ id: 'j1', posicionTablero: 37, presupuesto: 1000 }),
+      ], // tras el impuesto de Apuestas, antes de dar la vuelta
+      ordenAsientos: ['j1'],
+    });
+    robarYAplicarCarta(estado, 'j1', crearRngSemilla(1));
+    expect(estado.jugadores[0]?.posicionTablero).toBe(7);
+    expect(estado.jugadores[0]?.presupuesto).toBe(1000);
   });
 });
 

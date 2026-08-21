@@ -65,6 +65,7 @@ export function crearEstadoInicial(
     pools: { jugadoresExtraidos: new Set(), tecnicosExtraidos: new Set() },
     mazoPrensa: crearMazoInicial(rng),
     palcoDelClub: 0,
+    eventos: [],
   };
 }
 

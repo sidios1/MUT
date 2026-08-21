@@ -147,6 +147,42 @@ export interface ConfiguracionPartida {
   totalRondas: number;
 }
 
+/** Motivo de pago/cobro dentro de un evento `'pago'` del log de actividad. */
+export type ConceptoPago =
+  | 'impuesto'
+  | 'palco'
+  | 'multaDescendido'
+  | 'cartaPrensa'
+  | 'pasoPorGo'
+  | 'renegociacion';
+
+/** Cómo entró un jugador a Descendido, dentro de un evento `'entroADescendido'`. */
+export type MotivoDescendido = 'celda' | 'dobles' | 'carta';
+
+/**
+ * Log de actividad del motor — discriminado por `tipo`, con los campos
+ * mínimos que necesita el HUD/toasts del cliente para renderizar sin ir a
+ * buscar más contexto al resto del `GameState`. El motor acumula el
+ * historial completo internamente (útil para tests); solo
+ * `proyectarEstadoRed` lo recorta antes de mandarlo por red (ver
+ * `server/src/rooms/proyeccion.ts`).
+ *
+ * `monto` en `'pago'` lleva signo: positivo = ingreso, negativo = egreso —
+ * un solo variant cubre premios y castigos sin duplicar tipos. Sin `id`/
+ * timestamp: el cliente detecta "evento nuevo" comparando el último
+ * elemento de `eventos` entre el `GameState`/`EstadoRed` anterior y el
+ * nuevo, mismo mecanismo que usa para animar la ficha por diffing de
+ * `posicionTablero`.
+ */
+export type EventoLog =
+  | { tipo: 'tirada'; jugadorId: string }
+  | { tipo: 'pago'; jugadorId: string; monto: number; concepto: ConceptoPago }
+  | { tipo: 'compra'; jugadorId: string; celdaIndex: number; precio: number }
+  | { tipo: 'subasta'; celdaIndex: number; ganadorId: string; monto: number }
+  | { tipo: 'cartaPrensa'; jugadorId: string; carta: number } // 1-16
+  | { tipo: 'entroADescendido'; jugadorId: string; motivo: MotivoDescendido }
+  | { tipo: 'quiebra'; jugadorId: string };
+
 /**
  * Catálogo estático de datos (equivalente a `/datos/*.json` cargado por
  * quien arma el estado inicial) — vive dentro de `GameState` para que el
@@ -185,6 +221,7 @@ export interface GameState {
   };
   mazoPrensa: EstadoMazoPrensa;
   palcoDelClub: number;
+  eventos: EventoLog[];
 }
 
 export interface ResultadoAccion {

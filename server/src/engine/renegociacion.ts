@@ -40,7 +40,13 @@ export function forzarRenegociacion(
   }
 
   const nuevoPrecio = ventana.precioUltimoPagado * 2;
-  const quebro = aplicarPagoObligatorio(forzador, nuevoPrecio);
+  const quebro = aplicarPagoObligatorio(estado, forzador, nuevoPrecio);
+  estado.eventos.push({
+    tipo: 'pago',
+    jugadorId,
+    monto: -nuevoPrecio,
+    concepto: 'renegociacion',
+  });
   if (quebro) {
     // Se cobró el intento (quiebra inmediata, sin liquidación forzada) pero
     // no se transfiere la carta.

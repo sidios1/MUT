@@ -1,13 +1,6 @@
-import { LIGA_ID } from '@mut/shared';
 import { describe, expect, it } from 'vitest';
-import {
-  CELDAS,
-  celdaEn,
-  celdasDeLiga,
-  esCeldaMasCaraDeLiga,
-  MULTA_APUESTAS,
-  MULTA_DOPING,
-} from './board.js';
+import { LIGA_ID } from '../types/game.js';
+import { CELDAS, celdaEn, celdasDeLiga, esCeldaMasCaraDeLiga, MULTA_APUESTAS, MULTA_DOPING } from './board.js';
 
 describe('CELDAS', () => {
   it('tiene exactamente 40 celdas', () => {

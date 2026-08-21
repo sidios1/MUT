@@ -78,29 +78,65 @@ empaquetados en el mismo `.exe`.
 
 ## Integración del diseño (Claude Design → /client)
 
-Ya existe un export de código (HTML/CSS/JS o React) hecho en Claude Design
-con tablero, animaciones y assets visuales — se reusa tal cual, no se
-reconstruye desde cero. Convención de carpetas dentro de `/client/src`:
+**El export de Claude Design NO es código de componentes reusable.**
+Los 3 `.dc.html` en `/client/src/design` son artboards del runtime de
+preview de Claude Design (`<x-dc>` + `support.js`, con Babel/React
+cargados en el browser vía una clase `DCLogic` que imita la API de React
+pero no lo es) — no compilan con Vite ni se pueden "conectar" tal cual. El
+código TS fuente que los generó (`tablero.ts`, `hudMonopoly.ts`,
+`texturasMonopoly.ts`, `estilos.css`, etc.) vive en un repo externo
+(`sidios1/Sidios-game`) que **no está presente en este monorepo**. Por lo
+tanto, las fases 4 y 5 no "adaptan" código — **construyen los componentes
+desde cero en React** contra `server/src/engine` y `@mut/shared`, leyendo
+el export solo como **referencia**:
 
-- **`/design`** → el export tal cual, sin tocar, como baseline de
-  referencia (más un `INVENTARIO.md` que audita qué hay — ver Fase 3.5 de
-  la guía).
-- **`/components`** → la versión adaptada que efectivamente usa la app:
-  mismos componentes del export, pero conectados al GameState real de la
-  Room de Colyseus en vez de a datos mock/estáticos.
-- **`/assets/design`** → los assets propios del export (iconos, texturas
-  de UI, fuentes) — bundleados por Vite. **No confundir con `/datos`**
-  (fotos reales de jugadores/clubes/técnicos): eso sigue siendo el dataset
-  aparte, de solo lectura, nunca se mezcla ni se copia dentro de
-  `/client/src`.
-- Cualquier imagen placeholder que el export use para las cartas debe
-  reemplazarse por las rutas reales de `datos/imagenes` al adaptar cada
-  componente (fase 4 y 5 de la guía).
-- Para correr `/client` suelto en navegador durante desarrollo (antes de
-  empaquetarlo en Electron), `/datos` necesita ser servible por HTTP —
-  resolver con un symlink/copy a `/client/public/datos` o configurando Vite
-  para servir un directorio externo. No hardcodear una URL absoluta de
-  disco que solo funcione en la PC de quien lo escribió.
+- **`Tablero.dc.html`** → referencia de layout/CSS (grid de 40 celdas,
+  paleta por liga, marco dorado). Todo el texto (nombres, precios) está
+  hardcodeado como mock — la fuente de verdad de celdas/precios es
+  `server/src/engine/board.ts`, nunca este archivo.
+- **`Implementos.dc.html`** → geometría real de carta (256×358px,
+  posición de foto, corte de rating en 75 para marco oro/plata) sobre una
+  **muestra fija de 9 personas** (6 jugadores + 3 técnicos) — no es el
+  dataset. Las fotos/datos reales siempre vía `/datos`.
+- **`Animaciones.dc.html`** → el más valioso: tiene una spec de
+  comportamiento real (no solo visual) con timings/easings/orden de
+  eventos para tirar dados, mover ficha, abrir sobre, pagar, robar carta
+  de prensa. Es spec para portar a hooks de React (`useState`/`useEffect`/
+  `setTimeout`), no JSX copiable — corre contra el runtime `DCLogic`, no
+  contra React real.
+- **`estilos.css`** (2279 líneas) → stylesheet del hub multi-juego
+  `Sidios-game` completo, la mayoría no aplica. Extraer solo los prefijos
+  relevantes (`.hud-*`, `.turno-*`, `.avatar-mini`, `.carta-*`), no
+  importar el archivo entero. Incluye clases `.reloj-turbo`/
+  `.opcion-turbo` para el "turno turbo" — **no activar**, es la sección 8
+  punto 3 del reglamento (mencionado, sin definir todavía).
+
+El detalle completo, archivo por archivo y con qué assets son reales vs.
+muestra, está en `client/src/design/INVENTARIO.md` — consultarlo antes de
+tocar Fase 4/5, no repetir esta lista de memoria.
+
+Convención de carpetas dentro de `/client/src`:
+
+- **`/design`** → el export tal cual, sin tocar, más `INVENTARIO.md`.
+- **`/components`** → los componentes reales de la app, construidos desde
+  cero, conectados al GameState real de la Room.
+- **`/assets/design`** → los assets del export que sí son reusables como
+  archivo (texturas de carta, escudos de liga completos) — bundleados por
+  Vite. **No confundir con `/datos`**: el dataset real y completo
+  (jugadores/clubes/técnicos) nunca se copia dentro de `/client/src`.
+- Cualquier imagen del export debe reemplazarse por la ruta real de
+  `datos/imagenes` al construir cada componente (fase 4 y 5).
+- **Resuelto en fase 3.5:** `/datos` se sirve por HTTP en desarrollo vía un
+  plugin de Vite dev-only (`/datos/*`, sin symlink ni copy, ruta relativa
+  al repo, build de producción sin tocar) — verificado byte-idéntico
+  contra el archivo fuente.
+- **Pendiente para Fase 10:** el build de producción de `/client`
+  (`vite build`) **no** sirve `/datos` — el plugin `servirDatos` solo
+  engancha en `configureServer` (dev). Fase 4 desarrolla y verifica contra
+  `vite dev` sin problema; cómo llegan `datos/imagenes/*` al `.exe`
+  empaquetado (copiarlas al bundle, servirlas desde disco relativo al
+  ejecutable, etc.) queda sin resolver hasta la Fase 10 — no asumir que ya
+  está cubierto.
 
 **Limitación conocida a documentar** (no es un hueco del reglamento, es de
 infraestructura): jugar entre PCs que **no** están en la misma red local
@@ -237,7 +273,33 @@ Tracker manual — actualizar al cerrar cada fase (ver
       propio config, no a una ruta de máquina), verificado sirviendo
       `datos/imagenes/jugadores/10264.png` byte a byte. `format`/`lint`/
       `typecheck`/`build` de `@mut/client` verdes.
-- [ ] Fase 4 — Cliente: tablero + HUD
+- [x] Fase 4 — Cliente: tablero + HUD. `client/src/components/` (nuevo):
+      `tablero/` (`TableroGrid`, `Celda`, `LogoLiga`, `Ficha` — grid 11x11
+      geométrico portado de `Tablero.dc.html`, datos reales desde `CELDAS`
+      de `@mut/shared`), `hud/` (`Hud`, `TurnoBanner`, `ListaJugadores`,
+      `LogEventos`, `PanelEstado`), `modales/` (`ModalDecisionCompra`,
+      `ModalSubasta`, `ModalEleccionPosicion`, `ModalEleccionCarta` — las 3
+      últimas necesarias para que el turno no quede trabado, no estaban en
+      el pedido original pero son bloqueantes: 22/40 celdas son de liga),
+      `toasts/` (`ToastProvider`/`Toast` para las cartas de Prensa
+      Deportiva). Ficha animada celda por celda por diffing de
+      `posicionTablero` entre snapshots de `EstadoRed` (300ms/celda + salto,
+      timings de `Animaciones.dc.html`), sin necesitar valores de dado en
+      el estado. `client/src/pantallas/Tablero.tsx` nueva; `App.tsx` decide
+      Inicio/Lobby/Tablero según `estadoJuego`/`faseGlobal`; `Lobby.tsx`
+      simplificado (ya no decide la transición). Durante
+      `faseGlobal:'preparacion'` se muestra `PlaceholderPreparacion` (abrir
+      sobres es Fase 5) con el tablero debajo en modo solo-lectura. Ver
+      "Decisiones técnicas" para los cambios de contrato que esto exigió en
+      `/shared` y `/server` (log de eventos, migración de `board.ts`,
+      mensaje de identidad, reemplazo de la carta 12) y el gap de Fase 3
+      encontrado y corregido (preload ESM). 172/172 tests verdes en todo el
+      monorepo (14 `@mut/shared`, 136 `@mut/server`, 18 `@mut/client`, 4
+      `@mut/desktop`), typecheck/lint/format limpios en los 4 paquetes,
+      `vite build` de `@mut/client` sin errores. Verificado extremo a
+      extremo con 2 instancias reales de Electron (host + invitado) contra
+      un servidor embebido real: Hostear → Lobby → Tablero renderizando las
+      40 celdas reales, sin errores de consola.
 - [ ] Fase 5 — Sistema de sobres
 - [ ] Fase 6 — Armado final + votación
 - [ ] Fase 7 — Selección real de club
@@ -285,10 +347,8 @@ motor — cualquier fase nueva las hereda, no las reabre:
   representaciones del mismo estado sincronizadas a mano en cada fase
   futura. Si alguna sesión propone migrar a Schema granular, la respuesta
   por defecto es no, salvo que aparezca una razón de escala que no existe
-  hoy. **Pendiente de vigilar:** `proyectarEstadoRed` debe recortar el log
-  de eventos a los últimos N (el HUD de la fase 4 solo necesita los últimos
-  3) — si el JSON crece sin techo con la duración de la partida, ahí sí
-  esta decisión empieza a perder sentido.
+  hoy. **Resuelto en Fase 4:** ver el ítem del log de eventos más abajo —
+  `proyectarEstadoRed` ya recorta a los últimos 3.
 - **Colyseus server pineado a la línea 0.16.x.** Es la única línea con
   wire-compatibility confirmada contra la versión publicada de
   `colyseus.js` (0.17/0.18 rompen el protocolo en silencio, sin error
@@ -332,6 +392,71 @@ motor — cualquier fase nueva las hereda, no las reabre:
   no, espera el próximo mensaje que matchee. Cualquier test nuevo que
   espere un broadcast (fase 6 en adelante va a tener varios) debe reusar
   ese helper, no reescribir un "esperar el siguiente mensaje" a mano.
+- **Log de eventos real en `GameState` (`eventos: EventoLog[]`), no
+  inferido por diffing en el cliente.** Decisión tomada en Fase 4 con el
+  usuario: el motor pushea un `EventoLog` (`shared/src/types/game.ts`,
+  discriminado por `tipo`: `tirada`/`pago`/`compra`/`subasta`/
+  `cartaPrensa`/`entroADescendido`/`quiebra`) en cada punto relevante de
+  `turnos.ts`, `cartasPrensa.ts`, `compras.ts`, `subastas.ts`,
+  `renegociacion.ts` y `bankruptcy.ts` (`aplicarPagoObligatorio` centraliza
+  el push de `'quiebra'`, ahora recibe `estado` como primer argumento).
+  `monto` en `'pago'` lleva signo (+ingreso/-egreso) para no duplicar
+  variants. El motor acumula el historial completo (útil para tests:
+  `server/src/engine/eventos.test.ts`); `proyectarEstadoRed`
+  (`server/src/rooms/proyeccion.ts`) recorta a los últimos 3 antes de
+  mandarlo por red (`server/src/rooms/proyeccion.test.ts`). El texto de
+  las cartas de Prensa Deportiva (y de todo lo demás) vive **solo** en el
+  cliente (`client/src/tablero/textoCartaPrensa.ts` /
+  `client/src/components/formatoEventos.ts`) — el servidor nunca manda
+  strings, solo números/ids.
+- **`CELDAS` (las 40 celdas) y sus funciones/constantes puras migraron de
+  `server/src/engine/board.ts` a `shared/src/data/board.ts`.** El cliente
+  no puede depender de `@mut/server` (ver más abajo), y necesitaba el dato
+  real de celdas para el tablero — el tipo `CeldaConfig` ya vivía en
+  `@mut/shared`, faltaba el dato. `server/src/engine/board.ts` quedó como
+  un re-export puro desde `@mut/shared` para no romper los imports
+  internos del motor (`cartasPrensa.ts`, `compras.ts`, `subastas.ts`,
+  `turnos.ts`, `descendido.ts`). Extracción pura, sin cambio de
+  comportamiento — cualquier fase futura que necesite tocar el layout del
+  tablero edita `shared/src/data/board.ts`, no el re-export.
+- **Mensaje `'identidad'` nuevo en `onJoin` (`MutRoom.ts`).** Gap real: el
+  cliente no tenía forma de saber con qué `jugadorId` (`j1`/`j2`/...) armar
+  sus `Accion` — `jugadorIdPorSession` vivía solo en el servidor. Se agregó
+  `client.send('identidad', { jugadorId })` justo después de asignar el
+  id, simétrico a `broadcastLobbyJugadores` (mensaje aparte del schema
+  sincronizado, no toca `MutRoomState`). El cliente lo escucha una vez en
+  `App.tsx` y guarda `miJugadorId`.
+- **Carta 12 reemplazada: "Suspensión mediática" (retrocede 3 casillas) →
+  "Bono de contrato" (avanza hasta la próxima celda de Prensa Deportiva,
+  sin cobrar).** Decisión de reglas tomada en Fase 4 con el usuario, ya
+  reflejada en `REGLAS_MONOPOLY_ULTIMATE_TEAM.md` sección 4. Motivo: la
+  animación de ficha del cliente difea `posicionTablero` y siempre anima
+  hacia adelante (mod 40) — la vieja carta 12 era el único movimiento
+  no-forward de las 16 cartas. La nueva sigue el mismo patrón recursivo que
+  la vieja (mueve y llama `resolverEfectoDeCelda`, que al caer en Prensa
+  Deportiva encadena otro robo de carta) pero nunca retrocede, eliminando
+  el caso especial de raíz en vez de parchearlo en el cliente.
+- **Gap real encontrado y corregido en Fase 4 (pero es de la Fase 3):
+  el preload de Electron se bundleaba como ESM y el runtime sandboxeado
+  de Electron no lo soporta.** `webPreferences.sandbox: true`
+  (`desktop/src/main/index.ts`) hace que el preload lo corra un runtime
+  propio de Electron ("sandbox_bundle") que no pasa por el loader de
+  módulos de Node — no le importa el `"type": "module"` de
+  `package.json`, simplemente no entiende `import`/`export` y falla en
+  runtime (no en build) con `SyntaxError: Cannot use import statement
+  outside a module`, silenciosamente atrapado por Electron (solo aparece
+  en la consola del renderer, nunca en la terminal del proceso principal).
+  Efecto real: `window.mut` nunca se exponía, así que "Hostear partida"
+  quedaba colgado para siempre en "Iniciando..." (el `await` de
+  `window.mut.iniciarServidorEmbebido` en `App.tsx` tira antes de llegar a
+  cualquier `try/catch`). `desktop/esbuild.config.mjs` ahora hace 2 builds
+  separados: `main` sigue en `format: 'esm'`, `preload` pasa a
+  `format: 'cjs'`. Encontrado recién en Fase 4 al verificar el flujo
+  Hostear→Lobby→Tablero de punta a punta con 2 instancias reales de
+  Electron — el "smoke test" de Fase 3 aparentemente no llegó a ejercitar
+  el bridge de IPC. **Cualquier fase futura que toque `desktop/src/preload`
+  debe seguir compilándolo a CJS, nunca a ESM, mientras `sandbox: true`
+  siga activo.**
 
 ## Notas de entorno (no son bugs del repo)
 

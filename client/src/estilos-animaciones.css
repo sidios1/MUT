@@ -1,0 +1,112 @@
+/*
+ * Keyframes y timings portados de la spec de comportamiento de
+ * client/src/design/.../Animaciones.dc.html (referencia de timing/easing,
+ * no código copiable — ese archivo corre contra un runtime propio DCLogic).
+ */
+
+@keyframes mut-sacudir {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0);
+  }
+  15% {
+    transform: translate(-7px, 2px) rotate(-1.6deg);
+  }
+  32% {
+    transform: translate(6px, -3px) rotate(1.8deg);
+  }
+  52% {
+    transform: translate(-5px, -1px) rotate(-1.2deg);
+  }
+  74% {
+    transform: translate(4px, 3px) rotate(1deg);
+  }
+}
+
+@keyframes mut-anillo {
+  0% {
+    transform: scale(0.72);
+    opacity: 0;
+  }
+  45% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+@keyframes mut-destello {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  25% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@keyframes mut-brillo {
+  0% {
+    transform: translateX(-140%) rotate(16deg);
+  }
+  100% {
+    transform: translateX(240%) rotate(16deg);
+  }
+}
+
+@keyframes mut-latido {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Ficha: traslado de 300ms por celda + "salto" de 150ms (subida con
+   overshoot, bajada con ease-in), ver Ficha.tsx. */
+.tablero-ficha {
+  transition:
+    left 0.3s cubic-bezier(0.34, 1.2, 0.64, 1),
+    top 0.3s cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+
+.tablero-ficha--saltando {
+  animation: mut-salto-ficha 0.3s ease-out;
+}
+
+@keyframes mut-salto-ficha {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-16px) scale(1.04);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Toast de carta de Prensa Deportiva. */
+.toast {
+  animation: mut-toast-entrada 0.4s cubic-bezier(0.22, 0.9, 0.24, 1);
+}
+
+@keyframes mut-toast-entrada {
+  0% {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

@@ -1,0 +1,122 @@
+/*
+ * Geometría inspirada en client/src/design/.../Tablero.dc.html (referencia
+ * visual únicamente — el nombre/precio/tipo de cada celda sale siempre de
+ * `CELDAS` en @mut/shared, nunca de ese archivo, que trae texto mock).
+ * Malla 11x11 (4 esquinas de 112px + 9 celdas de 86.22px por lado = 40
+ * celdas), marco dorado alrededor, centro con logo.
+ */
+
+.tablero-marco {
+  padding: 9px;
+  border-radius: 6px;
+  background: linear-gradient(160deg, #12171e, #0b0e13);
+  border: 1px solid #2a3442;
+  box-shadow:
+    0 34px 80px rgba(0, 0, 0, 0.8),
+    inset 0 0 0 1px rgba(212, 175, 55, 0.14);
+  display: inline-block;
+}
+
+.tablero-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 112px repeat(9, 86.22px) 112px;
+  grid-template-rows: 112px repeat(9, 86.22px) 112px;
+  width: 1000px;
+  height: 1000px;
+  background: #0a0d11;
+  gap: 0;
+}
+
+.tablero-celda {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  font-family: system-ui, sans-serif;
+  color: #e8ecf1;
+  text-align: center;
+  padding: 4px;
+  box-sizing: border-box;
+}
+
+.tablero-celda--esquina {
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+
+.tablero-celda-franja {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 10px;
+}
+
+.tablero-celda-nombre {
+  font-size: 0.62rem;
+  line-height: 1.05;
+  margin-top: 2px;
+}
+
+.tablero-celda-precio {
+  font-size: 0.6rem;
+  color: #9aa5b1;
+}
+
+.tablero-celda-logo {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  margin-top: 2px;
+}
+
+.tablero-celda--renegociable {
+  box-shadow: inset 0 0 0 2px rgba(212, 175, 55, 0.7);
+}
+
+.tablero-marco-central {
+  grid-row: 2 / span 9;
+  grid-column: 2 / span 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: repeating-linear-gradient(45deg, #10321f, #10321f 20px, #123723 20px, #123723 40px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  margin: 4px;
+}
+
+.tablero-marco-central-texto {
+  color: #d4af37;
+  font-family: system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 1.6rem;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+
+.tablero-fichas {
+  position: absolute;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  justify-content: center;
+  align-content: flex-start;
+  width: 100%;
+  top: 2px;
+}
+
+.tablero-ficha {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+  position: relative;
+  z-index: 2;
+}

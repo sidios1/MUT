@@ -18,7 +18,7 @@ describe('aplicarPagoObligatorio', () => {
       jugadores: [crearJugadorEnPartidaDePrueba({ id: 'j1', presupuesto: 40 })],
     });
     const jugador = estado.jugadores[0]!;
-    const quebro = aplicarPagoObligatorio(jugador, 40);
+    const quebro = aplicarPagoObligatorio(estado, jugador, 40);
     expect(quebro).toBe(true);
     expect(jugador.presupuesto).toBe(0);
     expect(jugador.quebrado).toBe(true);
@@ -26,7 +26,8 @@ describe('aplicarPagoObligatorio', () => {
 
   it('no dispara quiebra si el presupuesto queda positivo', () => {
     const jugador = crearJugadorEnPartidaDePrueba({ presupuesto: 100 });
-    expect(aplicarPagoObligatorio(jugador, 40)).toBe(false);
+    const estado = crearEstadoDePrueba({ jugadores: [jugador] });
+    expect(aplicarPagoObligatorio(estado, jugador, 40)).toBe(false);
     expect(jugador.quebrado).toBe(false);
   });
 
@@ -43,7 +44,8 @@ describe('aplicarPagoObligatorio', () => {
         },
       ],
     });
-    aplicarPagoObligatorio(jugador, 40);
+    const estado = crearEstadoDePrueba({ jugadores: [jugador] });
+    aplicarPagoObligatorio(estado, jugador, 40);
     expect(jugador.quebrado).toBe(true);
     expect(jugador.miClub).toHaveLength(1);
   });
@@ -78,7 +80,8 @@ function celdasCon(indice: number, celda: EstadoCelda): EstadoCelda[] {
 describe('quiebra por cada disparador — sección 3.3', () => {
   it('impuesto: aplicarPagoObligatorio bankrotea al pagar la multa', () => {
     const jugador = crearJugadorEnPartidaDePrueba({ presupuesto: 30 });
-    expect(aplicarPagoObligatorio(jugador, 100)).toBe(true); // Multa por Doping
+    const estado = crearEstadoDePrueba({ jugadores: [jugador] });
+    expect(aplicarPagoObligatorio(estado, jugador, 100)).toBe(true); // Multa por Doping
   });
 
   it('carta 7/10/14: robarYAplicarCarta puede disparar quiebra', () => {

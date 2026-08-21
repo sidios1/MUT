@@ -54,6 +54,7 @@ export function crearEstadoDePrueba(overrides: Partial<GameState> = {}): GameSta
     pools: { jugadoresExtraidos: new Set(), tecnicosExtraidos: new Set() },
     mazoPrensa: { mazo: Array.from({ length: 16 }, (_, i) => i + 1), descarte: [] },
     palcoDelClub: 0,
+    eventos: [],
     ...overrides,
   };
 }

@@ -94,7 +94,14 @@ export class MutRoom extends Room<MutRoomState> {
 
     const nombresJugadores = this.jugadoresPendientes.map((j) => j.nombre);
     this.jugadoresPendientes.forEach((j, indice) => {
-      this.jugadorIdPorSession.set(j.sessionId, `j${indice + 1}`);
+      const jugadorId = `j${indice + 1}`;
+      this.jugadorIdPorSession.set(j.sessionId, jugadorId);
+      // Mensaje aparte de `estadoRedJson`/`MutRoomState` (no toca el schema
+      // sincronizado), simétrico a `broadcastLobbyJugadores` — le permite a
+      // cada cliente saber con qué `jugadorId` armar sus `Accion` (sin esto
+      // no hay forma de saber "quién soy" del lado cliente).
+      const clienteDestino = this.clients.find((c) => c.sessionId === j.sessionId);
+      clienteDestino?.send('identidad', { jugadorId });
     });
 
     this.estado = crearEstadoInicial(

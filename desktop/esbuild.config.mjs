@@ -10,12 +10,31 @@ import { build } from 'esbuild';
 // node_modules estricto de pnpm, si no están declarados acá Node no los
 // encuentra al resolver el import externo desde dist/main/index.js.
 await build({
-  entryPoints: ['src/main/index.ts', 'src/preload/index.ts'],
+  entryPoints: ['src/main/index.ts'],
   outdir: 'dist',
   outbase: 'src',
   bundle: true,
   platform: 'node',
   format: 'esm',
+  target: 'node22',
+  sourcemap: true,
+  external: ['electron', '@colyseus/core', '@colyseus/schema', '@colyseus/ws-transport'],
+});
+
+// El preload sandboxeado de Electron (webPreferences.sandbox: true, ver
+// main/index.ts) lo ejecuta un runtime propio ("sandbox_bundle") que NO
+// entiende `import`/`export` de ESM — falla en runtime con "SyntaxError:
+// Cannot use import statement outside a module" aunque tsc/eslint no vean
+// nada mal, porque ese runtime no pasa por el loader de módulos de Node
+// (no le importa el `"type": "module"` de package.json). Tiene que ser
+// CommonJS sí o sí, a diferencia del proceso principal.
+await build({
+  entryPoints: ['src/preload/index.ts'],
+  outdir: 'dist',
+  outbase: 'src',
+  bundle: true,
+  platform: 'node',
+  format: 'cjs',
   target: 'node22',
   sourcemap: true,
   external: ['electron', '@colyseus/core', '@colyseus/schema', '@colyseus/ws-transport'],

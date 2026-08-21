@@ -133,6 +133,7 @@ export function comprarSobre(estado: GameState, jugadorId: string, rng: Rng): st
 
   comprador.presupuesto -= precio;
   if (comprador.descuentoProximaCompra) comprador.descuentoProximaCompra = false;
+  estado.eventos.push({ tipo: 'compra', jugadorId, celdaIndex, precio });
 
   resolverCompra(estado, celdaIndex, jugadorId, rng, { abreVentana: true, precioPagado: precio });
   return null;

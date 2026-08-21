@@ -117,7 +117,7 @@ celdas de "Arcas Comunales" pasan a llamarse **Pausa de Hidratación**: sin efec
 9. Renovación de contrato: recibe $35M
 10. Rumor de salida: paga $30M en gastos de agente
 11. Portada de revista: avanza hasta Nueva Temporada y cobra el paso
-12. Suspensión mediática: retrocede 3 casillas
+12. Bono de contrato: avanza hasta la próxima celda de Prensa Deportiva (sin cobrar el paso)
 13. Doble fichaje: compra dos sobres al precio de uno (misma liga)
 14. Fake news: paga $20M en gestión de crisis
 15. Racha ganadora: recibe $60M

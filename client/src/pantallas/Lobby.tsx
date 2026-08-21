@@ -16,20 +16,12 @@ interface Props {
 
 export function Lobby({ room, esHost, direccionesLocales, puerto }: Props) {
   const [jugadores, setJugadores] = useState<JugadorLobby[]>([]);
-  const [partidaIniciada, setPartidaIniciada] = useState(false);
 
   useEffect(() => {
     const offJugadores = room.onMessage<JugadorLobby[]>('lobby:jugadores', (lista) => {
       setJugadores(lista);
     }) as () => void;
-    const onEstado = (estado: EstadoSalaMut): void => {
-      if (estado.estadoRedJson) setPartidaIniciada(true);
-    };
-    room.onStateChange(onEstado);
-    return () => {
-      offJugadores();
-      room.onStateChange.remove(onEstado);
-    };
+    return offJugadores;
   }, [room]);
 
   return (
@@ -49,7 +41,6 @@ export function Lobby({ room, esHost, direccionesLocales, puerto }: Props) {
           <li key={j.sessionId}>{j.nombre}</li>
         ))}
       </ul>
-      {partidaIniciada && <p>Partida iniciada — el tablero llega en una fase futura.</p>}
     </main>
   );
 }

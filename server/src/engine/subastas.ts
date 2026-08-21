@@ -142,7 +142,13 @@ function finalizarSubastaSinGanador(estado: GameState, rng: Rng): void {
   const subasta = estado.faseSubasta;
   if (!subasta) return;
   const decliner = buscarJugador(estado, subasta.jugadorQueDeclino);
-  aplicarPagoObligatorio(decliner, subasta.precioListaOriginal);
+  aplicarPagoObligatorio(estado, decliner, subasta.precioListaOriginal);
+  estado.eventos.push({
+    tipo: 'subasta',
+    celdaIndex: subasta.celdaIndex,
+    ganadorId: subasta.jugadorQueDeclino,
+    monto: subasta.precioListaOriginal,
+  });
   resolverCompra(estado, subasta.celdaIndex, subasta.jugadorQueDeclino, rng, {
     abreVentana: false,
     precioPagado: 0,
@@ -156,6 +162,12 @@ function finalizarSubastaConGanador(estado: GameState, rng: Rng): void {
   const ganadorId = subasta.jugadorConMejorOferta;
   const ganador = buscarJugador(estado, ganadorId);
   ganador.presupuesto -= subasta.ofertaActual;
+  estado.eventos.push({
+    tipo: 'subasta',
+    celdaIndex: subasta.celdaIndex,
+    ganadorId,
+    monto: subasta.ofertaActual,
+  });
   resolverCompra(estado, subasta.celdaIndex, ganadorId, rng, {
     abreVentana: false,
     precioPagado: 0,
