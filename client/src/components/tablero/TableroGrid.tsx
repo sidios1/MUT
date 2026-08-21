@@ -1,6 +1,7 @@
 import { CELDAS } from '@mut/shared';
 import type { EstadoCelda, JugadorEnPartida } from '@mut/shared';
 import { Celda } from './Celda.js';
+import { CampoCentral } from './CampoCentral.js';
 import { Ficha } from './Ficha.js';
 
 const COLORES_FICHA = ['#e0b23a', '#3fb6cf', '#e0533a', '#7ad17a', '#c37ae0', '#e0e0e0'];
@@ -31,13 +32,7 @@ export function TableroGrid({ celdas, jugadores, pasosPendientesPorJugador }: Pr
             estadoCelda={celdas[celda.indice] ?? { ventanaRenegociacion: null }}
           />
         ))}
-        <div className="tablero-marco-central">
-          <span className="tablero-marco-central-texto">
-            MONOPOLY
-            <br />
-            ULTIMATE TEAM
-          </span>
-        </div>
+        <CampoCentral />
         {jugadores
           .filter((j) => !j.quebrado)
           .map((jugador, indiceGlobal) => {

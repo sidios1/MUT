@@ -1,9 +1,9 @@
 /*
- * Geometría inspirada en client/src/design/.../Tablero.dc.html (referencia
- * visual únicamente — el nombre/precio/tipo de cada celda sale siempre de
- * `CELDAS` en @mut/shared, nunca de ese archivo, que trae texto mock).
- * Malla 11x11 (4 esquinas de 112px + 9 celdas de 86.22px por lado = 40
- * celdas), marco dorado alrededor, centro con logo.
+ * Geometría y estilo visual portados de client/src/design/.../Tablero.dc.html
+ * (referencia visual únicamente — el nombre/precio/tipo de cada celda sale
+ * siempre de `CELDAS` en @mut/shared, nunca de ese archivo, que trae texto
+ * mock). Malla 11x11 (4 esquinas de 112px + 9 celdas de 86.22px por lado =
+ * 40 celdas), marco dorado alrededor, centro con cancha decorativa.
  */
 
 .tablero-marco {
@@ -28,77 +28,562 @@
   gap: 0;
 }
 
+/* ---------- Celda base ---------- */
+
 .tablero-celda {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  justify-content: center;
+  border: 1px solid #262d36;
   overflow: hidden;
-  font-family: system-ui, sans-serif;
+  font-family: 'Segoe UI', system-ui, sans-serif;
   color: #e8ecf1;
   text-align: center;
-  padding: 4px;
   box-sizing: border-box;
 }
 
-.tablero-celda--esquina {
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 0.75rem;
+/* Ángulo del gradiente/orientación de la franja, según el borde del
+   tablero en el que cae la celda (ver client/src/tablero/bordeCelda.ts). */
+.tablero-celda--borde-arriba {
+  --angulo-borde: 0deg;
+}
+.tablero-celda--borde-izquierda {
+  --angulo-borde: 90deg;
+}
+.tablero-celda--borde-abajo {
+  --angulo-borde: 180deg;
+}
+.tablero-celda--borde-derecha {
+  --angulo-borde: 270deg;
+}
+
+/* ---------- Familia "franja" (liga / restoDelMundo / tecnicos) ---------- */
+
+.tablero-celda--franja {
+  background: linear-gradient(var(--angulo-borde), #171d25, #0f131a);
+}
+
+.tablero-celda--franja.tablero-celda--borde-arriba {
+  padding: 6px 3px 28px;
+  gap: 4px;
+}
+.tablero-celda--franja.tablero-celda--borde-abajo {
+  padding: 28px 3px 6px;
+  gap: 4px;
+}
+.tablero-celda--franja.tablero-celda--borde-izquierda {
+  padding: 6px 32px 6px 8px;
+  gap: 5px;
+}
+.tablero-celda--franja.tablero-celda--borde-derecha {
+  padding: 6px 8px 6px 32px;
+  gap: 5px;
+}
+
+.tablero-celda--tipo-restoDelMundo.tablero-celda--borde-arriba,
+.tablero-celda--tipo-tecnicos.tablero-celda--borde-arriba,
+.tablero-celda--tipo-restoDelMundo.tablero-celda--borde-abajo,
+.tablero-celda--tipo-tecnicos.tablero-celda--borde-abajo {
+  gap: 6px;
 }
 
 .tablero-celda-franja {
   position: absolute;
-  inset: 0 0 auto 0;
-  height: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tablero-celda--borde-arriba .tablero-celda-franja {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 22px;
+  border-top: 1px solid #0a0d11;
+}
+.tablero-celda--borde-abajo .tablero-celda-franja {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 22px;
+  border-bottom: 1px solid #0a0d11;
+}
+.tablero-celda--borde-izquierda .tablero-celda-franja {
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 26px;
+  border-left: 1px solid #0a0d11;
+}
+.tablero-celda--borde-derecha .tablero-celda-franja {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 26px;
+  border-right: 1px solid #0a0d11;
+}
+
+.tablero-celda--tipo-restoDelMundo .tablero-celda-franja {
+  background: #8ea0b0;
+}
+.tablero-celda--tipo-tecnicos .tablero-celda-franja {
+  background: #2fa39a;
+}
+
+.tablero-celda-precio-franja {
+  font:
+    800 12px 'Segoe UI',
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.3px;
+}
+
+.tablero-celda--tipo-restoDelMundo .tablero-celda-precio-franja,
+.tablero-celda--tipo-tecnicos .tablero-celda-precio-franja {
+  color: #12171e;
+}
+
+.tablero-celda--borde-izquierda .tablero-celda-precio-franja {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.tablero-celda--borde-derecha .tablero-celda-precio-franja {
+  writing-mode: vertical-rl;
+}
+
+.tablero-celda-divisor {
+  width: 26px;
+  height: 2px;
+}
+
+.tablero-celda--tipo-restoDelMundo .tablero-celda-divisor {
+  background: #8ea0b0;
+}
+.tablero-celda--tipo-tecnicos .tablero-celda-divisor {
+  background: #2fa39a;
+}
+.tablero-celda--tipo-prensaDeportiva .tablero-celda-divisor {
+  background: #a06ae0;
+}
+.tablero-celda--tipo-pausaDeHidratacion .tablero-celda-divisor {
+  background: #7ec4e8;
+}
+.tablero-celda--tipo-impuesto .tablero-celda-divisor {
+  background: #c0392b;
 }
 
 .tablero-celda-nombre {
-  font-size: 0.62rem;
-  line-height: 1.05;
-  margin-top: 2px;
+  font:
+    700 10px/1.3 'Segoe UI',
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.2px;
+  text-transform: uppercase;
+  color: #e8e4da;
+  text-align: center;
+  width: 100%;
+  overflow-wrap: normal;
+  word-break: keep-all;
 }
 
-.tablero-celda-precio {
-  font-size: 0.6rem;
-  color: #9aa5b1;
+.tablero-celda--tipo-restoDelMundo .tablero-celda-nombre,
+.tablero-celda--tipo-tecnicos .tablero-celda-nombre {
+  width: auto;
+  font:
+    700 10px/1.2 'Segoe UI',
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.5px;
+  color: #c8d0d9;
 }
 
 .tablero-celda-logo {
   width: 22px;
   height: 22px;
   object-fit: contain;
-  margin-top: 2px;
 }
+
+/* ---------- Familia "evento" (prensaDeportiva / pausaDeHidratacion / impuesto) ---------- */
+
+.tablero-celda--evento.tablero-celda--borde-arriba,
+.tablero-celda--evento.tablero-celda--borde-abajo {
+  padding: 9px 4px;
+}
+.tablero-celda--evento.tablero-celda--borde-izquierda,
+.tablero-celda--evento.tablero-celda--borde-derecha {
+  padding: 6px 10px;
+}
+
+.tablero-celda--tipo-prensaDeportiva {
+  background: linear-gradient(
+    var(--angulo-borde),
+    rgba(122, 58, 192, 0.3),
+    rgba(122, 58, 192, 0.08)
+  );
+  gap: 7px;
+}
+.tablero-celda--tipo-pausaDeHidratacion {
+  background: linear-gradient(
+    var(--angulo-borde),
+    rgba(126, 196, 232, 0.26),
+    rgba(126, 196, 232, 0.06)
+  );
+  gap: 6px;
+}
+.tablero-celda--tipo-impuesto {
+  background: linear-gradient(
+    var(--angulo-borde),
+    rgba(192, 57, 43, 0.32),
+    rgba(192, 57, 43, 0.08)
+  );
+  gap: 7px;
+}
+
+.tablero-celda--tipo-prensaDeportiva .tablero-celda-nombre,
+.tablero-celda--tipo-pausaDeHidratacion .tablero-celda-nombre,
+.tablero-celda--tipo-impuesto .tablero-celda-nombre {
+  width: auto;
+  font:
+    800 10px/1.25 'Segoe UI',
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.6px;
+}
+
+.tablero-celda--tipo-prensaDeportiva .tablero-celda-nombre {
+  color: #e2d3f5;
+}
+.tablero-celda--tipo-pausaDeHidratacion .tablero-celda-nombre {
+  color: #cfe8f6;
+}
+.tablero-celda--tipo-impuesto .tablero-celda-nombre {
+  color: #f3b4ac;
+}
+
+.tablero-celda-precio-monto {
+  font:
+    800 12px 'Segoe UI',
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.3px;
+  color: #fbf9f4;
+}
+
+/* ---------- Esquinas ---------- */
+
+.tablero-celda--esquina {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 10px;
+  border: 1px solid #2a3442;
+  background: linear-gradient(150deg, #1b222c, #0e1219);
+}
+
+.tablero-celda--esquina.tablero-celda--tipo-palcoDelClub {
+  background: linear-gradient(150deg, #1b222c, #0e1219);
+  box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.18);
+}
+.tablero-celda--esquina.tablero-celda--tipo-carcelVisita {
+  background: linear-gradient(30deg, #1b222c, #0e1219);
+  box-shadow: inset 0 0 0 1px rgba(154, 165, 177, 0.14);
+}
+.tablero-celda--esquina.tablero-celda--tipo-irADescendido {
+  background: linear-gradient(210deg, #1b222c, #0e1219);
+  box-shadow: inset 0 0 0 1px rgba(192, 57, 43, 0.22);
+}
+.tablero-celda--esquina.tablero-celda--tipo-go {
+  background: linear-gradient(330deg, #1b222c, #0e1219);
+  box-shadow: inset 0 0 0 1px rgba(47, 191, 79, 0.2);
+}
+
+.tablero-celda--esquina .tablero-celda-nombre {
+  width: auto;
+  font:
+    800 12px/1.25 'Segoe UI',
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.9px;
+}
+
+.tablero-celda--tipo-palcoDelClub .tablero-celda-nombre {
+  color: #d4af37;
+}
+.tablero-celda--tipo-carcelVisita .tablero-celda-nombre {
+  color: #e8e4da;
+}
+.tablero-celda--tipo-irADescendido .tablero-celda-nombre {
+  color: #f0a99f;
+}
+.tablero-celda--tipo-go .tablero-celda-nombre {
+  color: #9ad19a;
+}
+
+.tablero-celda-icono-diamante {
+  width: 20px;
+  height: 20px;
+  transform: rotate(45deg);
+}
+
+.tablero-celda--tipo-palcoDelClub .tablero-celda-icono-diamante {
+  background: #d4af37;
+  box-shadow: 0 0 16px rgba(212, 175, 55, 0.5);
+}
+.tablero-celda--tipo-irADescendido .tablero-celda-icono-diamante {
+  background: #c0392b;
+  box-shadow: 0 0 16px rgba(192, 57, 43, 0.45);
+}
+
+.tablero-celda-icono-triangulo {
+  width: 0;
+  height: 0;
+  border-top: 11px solid transparent;
+  border-bottom: 11px solid transparent;
+  border-right: 16px solid #2fbf4f;
+}
+
+.tablero-celda-icono-ticket {
+  width: 24px;
+  height: 20px;
+  border: 2px solid #9aa5b1;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.tablero-celda-icono-ticket span {
+  width: 2px;
+  height: 12px;
+  background: #9aa5b1;
+}
+
+/* ---------- Estado de renegociación (sin equivalente en la referencia) ---------- */
 
 .tablero-celda--renegociable {
   box-shadow: inset 0 0 0 2px rgba(212, 175, 55, 0.7);
 }
 
-.tablero-marco-central {
+/* ---------- Centro: cancha decorativa + wordmark ---------- */
+
+.campo-central {
   grid-row: 2 / span 9;
   grid-column: 2 / span 9;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: repeating-linear-gradient(45deg, #10321f, #10321f 20px, #123723 20px, #123723 40px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 4px;
-  margin: 4px;
+  position: relative;
+  overflow: hidden;
+  background: #0a0d11;
 }
 
-.tablero-marco-central-texto {
-  color: #d4af37;
-  font-family: system-ui, sans-serif;
-  font-weight: 800;
-  font-size: 1.6rem;
-  letter-spacing: 0.08em;
-  text-align: center;
-  text-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+.campo-central-textura {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, #14181d 0 11.111%, #0e1216 11.111% 22.222%);
 }
+
+.campo-central-vineta {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(58% 58% at 50% 42%, rgba(255, 255, 255, 0.1) 0%, rgba(0, 0, 0, 0) 62%),
+    radial-gradient(120% 120% at 50% 50%, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+.campo-central-banda {
+  position: absolute;
+  top: 46px;
+  right: 46px;
+  bottom: 46px;
+  left: 46px;
+  border: 3px solid rgba(255, 255, 255, 0.5);
+}
+
+.campo-central-linea-media {
+  position: absolute;
+  top: 50%;
+  width: 92px;
+  height: 3px;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.5);
+}
+.campo-central-linea-media--izquierda {
+  left: 46px;
+}
+.campo-central-linea-media--derecha {
+  right: 46px;
+}
+
+.campo-central-circulo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 500px;
+  height: 120px;
+  border: 3px solid rgba(255, 255, 255, 0.5);
+  border-radius: 60px;
+}
+
+.campo-central-area {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 340px;
+  height: 132px;
+  border: 3px solid rgba(255, 255, 255, 0.5);
+}
+.campo-central-area--arriba {
+  top: 46px;
+  border-top: none;
+}
+.campo-central-area--abajo {
+  bottom: 46px;
+  border-bottom: none;
+}
+
+.campo-central-area-chica {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100px;
+  height: 22px;
+  border: 3px solid rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.06);
+}
+.campo-central-area-chica--arriba {
+  top: 24px;
+  border-bottom: none;
+}
+.campo-central-area-chica--abajo {
+  bottom: 24px;
+  border-top: none;
+}
+
+.campo-central-area-interior {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 196px;
+  height: 104px;
+  border: 3px solid rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.045);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+.campo-central-area-interior--arriba {
+  top: 60px;
+}
+.campo-central-area-interior--abajo {
+  bottom: 60px;
+  gap: 7px;
+}
+
+.campo-central-area-label {
+  font:
+    800 10px 'Segoe UI',
+    system-ui,
+    sans-serif;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.66);
+}
+
+.campo-central-area-swatch {
+  width: 64px;
+  height: 38px;
+  border: 3px solid rgba(255, 255, 255, 0.5);
+}
+.campo-central-area-swatch--prensa {
+  background: rgba(160, 106, 224, 0.16);
+}
+
+.campo-central-area-divisor {
+  width: 96px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.campo-central-arco {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+}
+.campo-central-arco--arriba-izquierda {
+  top: 46px;
+  left: 46px;
+  border-right: 3px solid rgba(255, 255, 255, 0.5);
+  border-bottom: 3px solid rgba(255, 255, 255, 0.5);
+  border-bottom-right-radius: 100%;
+}
+.campo-central-arco--arriba-derecha {
+  top: 46px;
+  right: 46px;
+  border-left: 3px solid rgba(255, 255, 255, 0.5);
+  border-bottom: 3px solid rgba(255, 255, 255, 0.5);
+  border-bottom-left-radius: 100%;
+}
+.campo-central-arco--abajo-izquierda {
+  bottom: 46px;
+  left: 46px;
+  border-right: 3px solid rgba(255, 255, 255, 0.5);
+  border-top: 3px solid rgba(255, 255, 255, 0.5);
+  border-top-right-radius: 100%;
+}
+.campo-central-arco--abajo-derecha {
+  bottom: 46px;
+  right: 46px;
+  border-left: 3px solid rgba(255, 255, 255, 0.5);
+  border-top: 3px solid rgba(255, 255, 255, 0.5);
+  border-top-left-radius: 100%;
+}
+
+.campo-central-wordmark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-shadow: 0 3px 14px rgba(0, 0, 0, 0.75);
+}
+
+.campo-central-wordmark-monopoly {
+  font:
+    800 13px 'Segoe UI',
+    system-ui,
+    sans-serif;
+  letter-spacing: 9px;
+  text-transform: uppercase;
+  color: #d4af37;
+}
+
+.campo-central-wordmark-ultimate {
+  font:
+    700 40px Georgia,
+    serif;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: #fbf9f4;
+  white-space: nowrap;
+}
+
+.campo-central-wordmark-divisor {
+  width: 210px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0), #d4af37, rgba(212, 175, 55, 0));
+}
+
+/* ---------- Fichas ---------- */
 
 .tablero-fichas {
   position: absolute;
