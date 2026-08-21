@@ -210,6 +210,13 @@
   cursor: pointer;
 }
 
+.hud-boton-mi-club {
+  position: absolute;
+  bottom: 0.9rem;
+  right: 0.9rem;
+  pointer-events: auto;
+}
+
 .hud-log-panel {
   position: absolute;
   bottom: 0.9rem;

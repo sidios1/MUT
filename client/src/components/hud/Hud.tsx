@@ -8,11 +8,19 @@ interface Props {
   estado: EstadoRed;
   miJugadorId: string | null;
   onTirarDados: () => void;
+  onAbrirMiClub: () => void;
   mensajeEstado: string | null;
   error: string | null;
 }
 
-export function Hud({ estado, miJugadorId, onTirarDados, mensajeEstado, error }: Props) {
+export function Hud({
+  estado,
+  miJugadorId,
+  onTirarDados,
+  onAbrirMiClub,
+  mensajeEstado,
+  error,
+}: Props) {
   const jugadorEnTurnoId = estado.ordenAsientos[estado.turnoActualIndex];
   const jugadorEnTurno = estado.jugadores.find((j) => j.id === jugadorEnTurnoId);
   const esMiTurno = jugadorEnTurnoId !== undefined && jugadorEnTurnoId === miJugadorId;
@@ -34,6 +42,13 @@ export function Hud({ estado, miJugadorId, onTirarDados, mensajeEstado, error }:
       </div>
       <PanelEstado mensaje={mensajeEstado} error={error} />
       <LogEventos eventos={estado.eventos} nombrePorJugador={nombrePorJugador} />
+      <button
+        type="button"
+        className="hud-boton-secundario hud-boton-mi-club"
+        onClick={onAbrirMiClub}
+      >
+        Mi Club
+      </button>
     </>
   );
 }

@@ -1,4 +1,5 @@
 import { LIGA_ID } from '@mut/shared';
+import type { EntradaMiClub } from '@mut/shared';
 
 /**
  * Mapeo fijo ligaId → archivo real en `datos/imagenes/logos-liga/` (servido
@@ -41,4 +42,16 @@ const COLORES_LIGA = [
 export function colorLiga(ligaId: number, ligasPrincipales: readonly number[]): string {
   const indice = ligasPrincipales.indexOf(ligaId);
   return COLORES_LIGA[indice >= 0 ? indice % COLORES_LIGA.length : 0] ?? '#8ea0b0';
+}
+
+/** Color de acento (flash/glow) para la apertura de sobre — ver Animaciones.dc.html. */
+export const ACENTO_TECNICO = '#d4af37';
+/** No coincide con ninguna de las 8 COLORES_LIGA ni con ACENTO_TECNICO. */
+export const ACENTO_RESTO_DEL_MUNDO = '#8a5cf6';
+
+export function acentoEntrada(entrada: EntradaMiClub, ligasPrincipales: readonly number[]): string {
+  if (entrada.tipo === 'tecnico') return ACENTO_TECNICO;
+  return entrada.origen.tipo === 'liga'
+    ? colorLiga(entrada.origen.ligaId, ligasPrincipales)
+    : ACENTO_RESTO_DEL_MUNDO;
 }

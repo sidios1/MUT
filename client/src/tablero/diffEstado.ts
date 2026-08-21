@@ -1,4 +1,4 @@
-import type { EventoLog, JugadorEnPartida } from '@mut/shared';
+import type { EntradaMiClub, EventoLog, JugadorEnPartida } from '@mut/shared';
 
 /**
  * `estado.eventos` es una ventana deslizante de como máximo 3 elementos
@@ -35,6 +35,30 @@ export function pasosPendientesPorJugador(
     if (!jugadorViejo || jugadorViejo.posicionTablero === jugadorNuevo.posicionTablero) continue;
     resultado[jugadorNuevo.id] =
       (((jugadorNuevo.posicionTablero - jugadorViejo.posicionTablero) % 40) + 40) % 40;
+  }
+  return resultado;
+}
+
+/**
+ * No existe un evento dedicado "carta revelada" — la carta sacada se
+ * empuja directo a `miClub`. Esta función detecta esas cartas nuevas por
+ * diffing, por jugador. Usa `slice(viejo.miClub.length)` (no asume "como
+ * máximo 1 entrada nueva por tick"): Colyseus puede coalescer varias
+ * mutaciones rápidas en un solo patch (ej. dos sobres abiertos seguido),
+ * así que hay que capturar todas las entradas agregadas desde el último
+ * snapshot, no solo la última.
+ */
+export function revelacionesNuevasPorJugador(
+  anteriores: JugadorEnPartida[] | null,
+  nuevos: JugadorEnPartida[],
+): Record<string, EntradaMiClub[]> {
+  const resultado: Record<string, EntradaMiClub[]> = {};
+  if (!anteriores) return resultado;
+  for (const jugadorNuevo of nuevos) {
+    const jugadorViejo = anteriores.find((j) => j.id === jugadorNuevo.id);
+    if (!jugadorViejo) continue;
+    const nuevasEntradas = jugadorNuevo.miClub.slice(jugadorViejo.miClub.length);
+    if (nuevasEntradas.length > 0) resultado[jugadorNuevo.id] = nuevasEntradas;
   }
   return resultado;
 }

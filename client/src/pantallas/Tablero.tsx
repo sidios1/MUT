@@ -5,6 +5,7 @@ import { ToastProvider } from '../components/toasts/ToastProvider.js';
 import '../estilos-hud.css';
 import '../estilos-tablero.css';
 import '../estilos-animaciones.css';
+import '../estilos-sobres.css';
 
 interface Props {
   room: Room<EstadoSalaMut>;

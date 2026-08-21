@@ -1,0 +1,254 @@
+/*
+ * Apertura de sobre + carta + "Mi Club". Timings/geometría/easings
+ * reimplementados desde cero a partir de la spec de comportamiento de
+ * Animaciones.dc.html e Implementos.dc.html (referencia, no código
+ * copiable — ver client/src/components/sobres/AperturaSobre.tsx y
+ * Carta.tsx). Reusa las keyframes mut-sacudir/mut-destello ya definidas en
+ * estilos-animaciones.css.
+ */
+
+/* ── Carta (base, jugador o técnico) ── */
+
+.carta-mut {
+  position: relative;
+  width: 256px;
+  height: 358px;
+  filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.6));
+  transform-origin: top center;
+}
+
+.carta-mut--destacado {
+  filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 14px rgba(47, 138, 87, 0.7));
+}
+
+.carta-mut-marco {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.carta-mut-foto {
+  position: absolute;
+  left: 18%;
+  top: 12%;
+  width: 64%;
+  height: 52%;
+  object-fit: contain;
+  object-position: bottom center;
+}
+
+.carta-mut-badge {
+  position: absolute;
+  left: 17%;
+  top: 22%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #3a2c0c;
+  font-family: system-ui, sans-serif;
+}
+
+.carta-mut-badge--tecnico {
+  top: 22.5%;
+}
+
+.carta-mut-badge-valor {
+  font-weight: 800;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.carta-mut-badge-etiqueta {
+  font-weight: 700;
+  font-size: 9px;
+  color: rgba(58, 44, 12, 0.62);
+}
+
+.carta-mut-nombre {
+  position: absolute;
+  top: 66.5%;
+  left: 0;
+  right: 0;
+  padding: 0 12%;
+  text-align: center;
+  font-family: system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 19px;
+  line-height: 1.05;
+  color: #3a2c0c;
+}
+
+.carta-mut-pie {
+  position: absolute;
+  top: 76%;
+  left: 0;
+  right: 0;
+  padding: 0 10%;
+  text-align: center;
+  font-family: system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 10px;
+  color: rgba(58, 44, 12, 0.62);
+}
+
+/* ── Apertura de sobre ── */
+
+.sobre-escena {
+  position: relative;
+  width: 620px;
+  height: 380px;
+  transform-origin: top center;
+  pointer-events: none;
+}
+
+.sobre-envelope {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  width: 300px;
+  height: 360px;
+  margin-left: -150px;
+  border-radius: 5px;
+  background: linear-gradient(160deg, #132824, #0b0f14 84%);
+  border: 1px solid #1e4a47;
+  box-shadow:
+    0 22px 40px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  transition: transform 0.68s cubic-bezier(0.22, 0.9, 0.24, 1);
+  overflow: hidden;
+}
+
+.sobre-envelope--sacudida {
+  animation: mut-sacudir 0.42s ease 1;
+}
+
+.sobre-tira {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 31px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.15) 0 8px,
+    transparent 8px 16px
+  );
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.3);
+  transition:
+    transform 0.32s ease-in,
+    opacity 0.32s ease-in;
+}
+
+.sobre-resplandor {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 620px;
+  height: 620px;
+  margin-left: -310px;
+  margin-top: -310px;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sobre-resplandor--activo {
+  animation: mut-destello 0.52s ease-out 1;
+}
+
+.sobre-carta-envoltorio {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  width: 256px;
+  height: 358px;
+  margin-left: -128px;
+  perspective: 1400px;
+  transition:
+    transform 0.68s cubic-bezier(0.22, 0.9, 0.24, 1),
+    opacity 0.3s ease;
+}
+
+.sobre-carta-giro {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.62s cubic-bezier(0.4, 0.05, 0.2, 1);
+}
+
+/* ── Franja de carriles ("todos ven todo") ── */
+
+.sobre-carriles {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.6rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 0.6rem;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.sobre-carril {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.sobre-carril-nombre {
+  font-family: system-ui, sans-serif;
+  font-size: 0.75rem;
+  color: #d7dee6;
+  background: rgba(13, 18, 24, 0.85);
+  border: 1px solid #2a3442;
+  border-radius: 999px;
+  padding: 0.1rem 0.6rem;
+}
+
+/* ── Preparación (picker de liga/posición) ── */
+
+.preparacion-ligas,
+.preparacion-posiciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0.8rem;
+}
+
+.preparacion-ligas button img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.preparacion-seleccionada {
+  outline: 2px solid #2f8a57;
+}
+
+/* ── Mi Club ── */
+
+.mi-club-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.8rem;
+  margin-top: 0.6rem;
+}
+
+.mi-club-grid .carta-mut {
+  margin: 0 auto;
+}
+
+.mi-club-inline {
+  margin-top: 0.8rem;
+}
+
+.mi-club-overlay {
+  width: min(760px, 94vw);
+}

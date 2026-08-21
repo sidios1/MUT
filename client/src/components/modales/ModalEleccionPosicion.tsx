@@ -6,6 +6,8 @@ interface Props {
   jugadorId: string;
   sobresPendientes: number;
   enviarAccion: (accion: Accion) => void;
+  /** Cierto mientras la revelación de la carta anterior sigue en curso. */
+  bloqueado?: boolean;
 }
 
 export function ModalEleccionPosicion({
@@ -13,6 +15,7 @@ export function ModalEleccionPosicion({
   jugadorId,
   sobresPendientes,
   enviarAccion,
+  bloqueado = false,
 }: Props) {
   return (
     <div className="hud-panel">
@@ -26,6 +29,7 @@ export function ModalEleccionPosicion({
               key={posicion}
               type="button"
               className="hud-boton"
+              disabled={bloqueado}
               onClick={() => enviarAccion({ tipo: 'elegirPosicionSobre', jugadorId, posicion })}
             >
               {posicion}
@@ -35,6 +39,7 @@ export function ModalEleccionPosicion({
       ) : (
         <p className="pista">Esperando que se elija la posición...</p>
       )}
+      {bloqueado && <p className="pista">Esperando a que termine la animación del sobre...</p>}
     </div>
   );
 }

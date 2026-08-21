@@ -1,9 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Room } from 'colyseus.js';
-import type { Accion } from '@mut/shared';
+import type { Accion, EntradaMiClub } from '@mut/shared';
+import { LIGAS_PRINCIPALES } from '@mut/shared';
 import type { EstadoSalaMut } from '../colyseus/conectar.js';
 import type { EstadoRed } from '../colyseus/estadoRed.js';
-import { eventosNuevos, pasosPendientesPorJugador } from '../tablero/diffEstado.js';
+import {
+  eventosNuevos,
+  pasosPendientesPorJugador,
+  revelacionesNuevasPorJugador,
+} from '../tablero/diffEstado.js';
 import { TEXTO_CARTA_PRENSA } from '../tablero/textoCartaPrensa.js';
 import { TableroGrid } from './tablero/TableroGrid.js';
 import { Hud } from './hud/Hud.js';
@@ -11,7 +16,9 @@ import { ModalDecisionCompra } from './modales/ModalDecisionCompra.js';
 import { ModalSubasta } from './modales/ModalSubasta.js';
 import { ModalEleccionPosicion } from './modales/ModalEleccionPosicion.js';
 import { ModalEleccionCarta } from './modales/ModalEleccionCarta.js';
-import { PlaceholderPreparacion } from './modales/PlaceholderPreparacion.js';
+import { PreparacionSobres } from './modales/PreparacionSobres.js';
+import { RevelacionesActivas } from './sobres/RevelacionesActivas.js';
+import { MiClub } from './sobres/MiClub.js';
 import { useToasts } from './toasts/ToastProvider.js';
 
 interface Props {
@@ -28,6 +35,8 @@ export function PantallaTablero({ room, miJugadorId }: Props) {
   const [estado, setEstado] = useState<EstadoRed | null>(null);
   const [pasosPendientes, setPasosPendientes] = useState<Record<string, number>>({});
   const [error, setError] = useState<string | null>(null);
+  const [colasPorJugador, setColasPorJugador] = useState<Record<string, EntradaMiClub[]>>({});
+  const [mostrarMiClub, setMostrarMiClub] = useState(false);
   const estadoAnteriorRef = useRef<EstadoRed | null>(null);
   const { mostrarToast } = useToasts();
 
@@ -38,6 +47,20 @@ export function PantallaTablero({ room, miJugadorId }: Props) {
       const anterior = estadoAnteriorRef.current;
 
       setPasosPendientes(pasosPendientesPorJugador(anterior?.jugadores ?? null, nuevo.jugadores));
+
+      const revelacionesNuevas = revelacionesNuevasPorJugador(
+        anterior?.jugadores ?? null,
+        nuevo.jugadores,
+      );
+      if (Object.keys(revelacionesNuevas).length > 0) {
+        setColasPorJugador((colas) => {
+          const siguientes = { ...colas };
+          for (const [jugadorId, entradas] of Object.entries(revelacionesNuevas)) {
+            siguientes[jugadorId] = [...(siguientes[jugadorId] ?? []), ...entradas];
+          }
+          return siguientes;
+        });
+      }
 
       const nuevosEventos = eventosNuevos(anterior?.eventos ?? [], nuevo.eventos);
       for (const evento of nuevosEventos) {
@@ -81,6 +104,14 @@ export function PantallaTablero({ room, miJugadorId }: Props) {
   const nombreJugadorEnTurno =
     estado.jugadores.find((j) => j.id === jugadorEnTurnoId)?.nombre ?? '—';
   const nombrePorJugador = Object.fromEntries(estado.jugadores.map((j) => [j.id, j.nombre]));
+  const miJugador = estado.jugadores.find((j) => j.id === miJugadorId);
+  const bloqueadoPorRevelacion = Boolean(
+    miJugadorId && (colasPorJugador[miJugadorId]?.length ?? 0) > 0,
+  );
+
+  const onTerminadaRevelacion = (jugadorId: string): void => {
+    setColasPorJugador((colas) => ({ ...colas, [jugadorId]: (colas[jugadorId] ?? []).slice(1) }));
+  };
 
   return (
     <div style={{ position: 'relative', width: 1000, height: 1000, margin: '0 auto' }}>
@@ -90,7 +121,26 @@ export function PantallaTablero({ room, miJugadorId }: Props) {
         pasosPendientesPorJugador={estado.faseGlobal === 'preparacion' ? {} : pasosPendientes}
       />
 
-      {estado.faseGlobal === 'preparacion' && <PlaceholderPreparacion />}
+      {/* Depende de que App.tsx nunca desmonte <Tablero> al pasar de
+          'preparacion' a 'tablero' (solo monta una vez que estadoJuego no es
+          null) — por eso colasPorJugador y este carril sobreviven intactos
+          la transición de fase, incondicional a faseGlobal. */}
+      <RevelacionesActivas
+        colasPorJugador={colasPorJugador}
+        nombrePorJugador={nombrePorJugador}
+        miJugadorId={miJugadorId}
+        ligasPrincipales={LIGAS_PRINCIPALES}
+        onTerminada={onTerminadaRevelacion}
+      />
+
+      {estado.faseGlobal === 'preparacion' && miJugadorId && (
+        <PreparacionSobres
+          estado={estado}
+          miJugadorId={miJugadorId}
+          enviarAccion={enviarAccion}
+          bloqueado={bloqueadoPorRevelacion}
+        />
+      )}
 
       {estado.faseGlobal === 'tablero' && miJugadorId && (
         <>
@@ -98,9 +148,14 @@ export function PantallaTablero({ room, miJugadorId }: Props) {
             estado={estado}
             miJugadorId={miJugadorId}
             onTirarDados={() => enviarAccion({ tipo: 'tirarDados', jugadorId: miJugadorId })}
+            onAbrirMiClub={() => setMostrarMiClub(true)}
             mensajeEstado={null}
             error={error}
           />
+
+          {mostrarMiClub && miJugador && (
+            <MiClub jugador={miJugador} onCerrar={() => setMostrarMiClub(false)} />
+          )}
 
           {estado.faseTurno.tipo === 'esperandoDecisionCompra' && (
             <ModalDecisionCompra
@@ -127,6 +182,7 @@ export function PantallaTablero({ room, miJugadorId }: Props) {
               jugadorId={miJugadorId}
               sobresPendientes={estado.faseTurno.sobresPendientes}
               enviarAccion={enviarAccion}
+              bloqueado={bloqueadoPorRevelacion}
             />
           )}
 

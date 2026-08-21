@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { EventoLog, JugadorEnPartida } from '@mut/shared';
-import { eventosNuevos, pasosPendientesPorJugador } from './diffEstado.js';
+import type { EntradaMiClub, EventoLog, JugadorEnPartida, Tecnico } from '@mut/shared';
+import {
+  eventosNuevos,
+  pasosPendientesPorJugador,
+  revelacionesNuevasPorJugador,
+} from './diffEstado.js';
 
 function jugador(overrides: Partial<JugadorEnPartida> = {}): JugadorEnPartida {
   return {
@@ -58,5 +62,50 @@ describe('pasosPendientesPorJugador', () => {
     const anteriores = [jugador({ id: 'j1', posicionTablero: 5 })];
     const nuevos = [jugador({ id: 'j1', posicionTablero: 5 })];
     expect(pasosPendientesPorJugador(anteriores, nuevos)).toEqual({});
+  });
+});
+
+function entradaTecnico(id: number): EntradaMiClub {
+  return { tipo: 'tecnico', tecnico: { id, nombreCompleto: `Técnico ${id}` } as Tecnico };
+}
+
+describe('revelacionesNuevasPorJugador', () => {
+  it('sin snapshot anterior (primer render), no reporta nada', () => {
+    expect(revelacionesNuevasPorJugador(null, [jugador({ miClub: [entradaTecnico(1)] })])).toEqual(
+      {},
+    );
+  });
+
+  it('sin cambios en miClub, no hay revelaciones nuevas', () => {
+    const club = [entradaTecnico(1)];
+    const anteriores = [jugador({ id: 'j1', miClub: club })];
+    const nuevos = [jugador({ id: 'j1', miClub: club })];
+    expect(revelacionesNuevasPorJugador(anteriores, nuevos)).toEqual({});
+  });
+
+  it('una carta nueva agregada al final -> se reporta esa sola entrada', () => {
+    const anteriores = [jugador({ id: 'j1', miClub: [entradaTecnico(1)] })];
+    const nuevos = [jugador({ id: 'j1', miClub: [entradaTecnico(1), entradaTecnico(2)] })];
+    expect(revelacionesNuevasPorJugador(anteriores, nuevos)).toEqual({
+      j1: [entradaTecnico(2)],
+    });
+  });
+
+  it('ráfaga de 2+ cartas nuevas coalescidas en un solo tick -> se reportan todas, en orden', () => {
+    const anteriores = [jugador({ id: 'j1', miClub: [] })];
+    const nuevos = [jugador({ id: 'j1', miClub: [entradaTecnico(1), entradaTecnico(2)] })];
+    expect(revelacionesNuevasPorJugador(anteriores, nuevos)).toEqual({
+      j1: [entradaTecnico(1), entradaTecnico(2)],
+    });
+  });
+
+  it('jugadores sin cambio de miClub no aparecen en el resultado', () => {
+    const club = [entradaTecnico(1)];
+    const anteriores = [jugador({ id: 'j1', miClub: club }), jugador({ id: 'j2', miClub: [] })];
+    const nuevos = [
+      jugador({ id: 'j1', miClub: club }),
+      jugador({ id: 'j2', miClub: [entradaTecnico(9)] }),
+    ];
+    expect(revelacionesNuevasPorJugador(anteriores, nuevos)).toEqual({ j2: [entradaTecnico(9)] });
   });
 });
