@@ -253,8 +253,23 @@
  * ancho de centrado. `body`/`#root` se quedan en overflow:visible (default)
  * y simplemente heredan el único scroll de `html`.
  */
+/*
+ * background-color acá (no en body/#root, mismo razonamiento que overflow-x
+ * arriba): ningún otro archivo de este cliente define un fondo de página
+ * (a diferencia del `body { background: #101418 }` del export de Claude
+ * Design en /design, que nunca se portó — CLAUDE.md documenta que solo se
+ * extrajeron los prefijos .hud-, .turno-, .avatar-mini, .carta- ("body" no
+ * es uno de ellos). Sin esto, html/body/#root quedan con
+ * background transparent (confirmado con getComputedStyle en una ventana
+ * de Electron real) y el canvas real detrás es el blanco por defecto de
+ * Chromium — cualquier panel translúcido oscuro (.hud-sidebar en
+ * particular, con solo 0.55 de alpha) se mezcla con ese blanco en vez de
+ * con el fondo oscuro para el que fue diseñado, y se ve como una caja gris
+ * clara sólida en vez de un panel oscuro traslúcido.
+ */
 html {
   overflow-x: auto;
+  background-color: #101418;
 }
 
 .pantalla-tablero-cuerpo {
