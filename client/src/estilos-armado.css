@@ -286,40 +286,83 @@ button.armado-slot {
   font-size: 0.85rem;
 }
 
-.votacion-desempate {
+/* Breadcrumb de las 12 categorías (+ desempate si corresponde) en el orden
+   de `SLOTS_ARMADO` — muestra la secuencia completa aunque solo una ronda
+   esté activa a la vez. */
+.votacion-progreso {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
   margin-bottom: 1rem;
-  padding: 0.9rem 1rem;
-  background: rgba(240, 193, 75, 0.08);
-  border: 1px solid #f0c14b;
-  border-radius: 10px;
 }
 
-.votacion-categorias {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 0.8rem;
-}
-
-.votacion-categoria {
+.votacion-progreso-item {
+  font-family: system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 0.7rem;
+  letter-spacing: 0.03em;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
   border: 1px solid #2a3442;
-  border-radius: 10px;
-  padding: 0.6rem 0.7rem;
+  color: rgba(215, 222, 230, 0.5);
   background: rgba(255, 255, 255, 0.03);
 }
 
-.votacion-categoria--resuelta {
-  opacity: 0.75;
+.votacion-progreso-item--actual {
+  border-color: #f0c14b;
+  color: #f0c14b;
+  background: rgba(240, 193, 75, 0.1);
+}
+
+.votacion-progreso-item--resuelta {
+  border-color: #2f8a57;
+  color: #9fd6b5;
+}
+
+.votacion-progreso-item--vacia {
+  color: rgba(215, 222, 230, 0.3);
+  text-decoration: line-through;
+}
+
+/* Ronda activa: una sola categoría (o el desempate final) a la vez. */
+.votacion-ronda {
+  border: 1px solid #2a3442;
+  border-radius: 10px;
+  padding: 0.9rem 1rem 1.1rem;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.votacion-ronda--desempate {
+  border-color: #f0c14b;
+  background: rgba(240, 193, 75, 0.08);
+}
+
+.votacion-ronda-progreso {
+  margin: 0 0 0.3rem;
+  font-family: system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(215, 222, 230, 0.5);
 }
 
 .votacion-categoria-titulo {
-  margin: 0 0 0.4rem;
+  margin: 0 0 0.6rem;
   font-family: system-ui, sans-serif;
-  font-size: 0.75rem;
+  font-size: 1.1rem;
   letter-spacing: 0.05em;
-  color: rgba(215, 222, 230, 0.6);
+  color: #e8ecf1;
+}
+
+.votacion-ronda-cuerpo {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.2rem;
 }
 
 .votacion-candidatos {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -357,11 +400,6 @@ button.armado-slot {
   object-position: bottom center;
 }
 
-.votacion-candidato--ganador {
-  outline: 1px solid #f0c14b;
-  border-radius: 8px;
-}
-
 .votacion-candidato-nombre {
   font-family: system-ui, sans-serif;
   font-weight: 700;
@@ -373,14 +411,6 @@ button.armado-slot {
   font-family: system-ui, sans-serif;
   font-size: 0.75rem;
   color: rgba(215, 222, 230, 0.6);
-}
-
-.votacion-categoria-resultado {
-  margin: 0.4rem 0 0;
-  font-family: system-ui, sans-serif;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #f0c14b;
 }
 
 /* ── Resultado final ── */
