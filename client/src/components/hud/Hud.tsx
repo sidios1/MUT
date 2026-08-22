@@ -17,8 +17,8 @@ export function HudSuperior({ estado, miJugadorId, onTirarDados }: PropsSuperior
   const puedeTirar = esMiTurno && estado.faseTurno.tipo === 'esperandoTirada';
 
   return (
-    <div className="hud-top">
-      <div className="hud-superior">
+    <div className="hud-columna-izquierda">
+      <div className="hud-tarjeta-turno">
         <TurnoBanner
           nombreJugadorEnTurno={jugadorEnTurno?.nombre ?? '—'}
           esMiTurno={esMiTurno}
