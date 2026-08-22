@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Room } from 'colyseus.js';
-import type { Accion, EntradaMiClub } from '@mut/shared';
+import type { Accion, EntradaMiClub, ReferenciaEntrada, SlotArmado } from '@mut/shared';
 import { LIGAS_PRINCIPALES } from '@mut/shared';
 import type { EstadoSalaMut } from '../colyseus/conectar.js';
 import type { EstadoRed } from '../colyseus/estadoRed.js';
@@ -39,6 +39,9 @@ export function PantallaTablero({ room, miJugadorId }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [colasPorJugador, setColasPorJugador] = useState<Record<string, EntradaMiClub[]>>({});
   const [ultimaTirada, setUltimaTirada] = useState<{ dado1: number; dado2: number } | null>(null);
+  const [misAsignacionesArmado, setMisAsignacionesArmado] = useState<
+    Partial<Record<SlotArmado, ReferenciaEntrada>>
+  >({});
   const estadoAnteriorRef = useRef<EstadoRed | null>(null);
   const { mostrarToast } = useToasts();
 
@@ -103,9 +106,20 @@ export function PantallaTablero({ room, miJugadorId }: Props) {
       setTimeout(() => setError(null), 4000);
     }) as () => void;
 
+    // Sección 7: la formación propia en construcción durante 'armado' no
+    // viaja por `estadoRedJson` (proyeccion.ts la vacía a propósito, ver
+    // comentario ahí) — llega por este mensaje aparte, dirigido solo a este
+    // socket (mismo patrón que 'identidad' en App.tsx).
+    const offAsignaciones = room.onMessage<{
+      asignaciones: Partial<Record<SlotArmado, ReferenciaEntrada>>;
+    }>('armado:misAsignaciones', ({ asignaciones }) => {
+      setMisAsignacionesArmado(asignaciones);
+    }) as () => void;
+
     return () => {
       room.onStateChange.remove(onEstado);
       offError();
+      offAsignaciones();
     };
   }, [room, mostrarToast]);
 
@@ -121,7 +135,12 @@ export function PantallaTablero({ room, miJugadorId }: Props) {
   if (estado.faseGlobal === 'armado' && miJugadorId) {
     return (
       <div className="pantalla-tablero-cuerpo pantalla-tablero-cuerpo--centrado">
-        <PantallaArmado estado={estado} miJugadorId={miJugadorId} enviarAccion={enviarAccion} />
+        <PantallaArmado
+          estado={estado}
+          miJugadorId={miJugadorId}
+          enviarAccion={enviarAccion}
+          misAsignaciones={misAsignacionesArmado}
+        />
       </div>
     );
   }

@@ -1,20 +1,41 @@
 import { useState } from 'react';
+import type { CSSProperties, DragEvent } from 'react';
 import {
   MAPEO_SLOT_POSICION,
-  SLOTS_ARMADO,
   type Accion,
   type EntradaMiClub,
   type ReferenciaEntrada,
   type SlotArmado,
+  type SlotCancha,
 } from '@mut/shared';
 import type { EstadoRed } from '../../colyseus/estadoRed.js';
 import { fotoJugadorUrl, fotoTecnicoUrl, marcoCartaUrl } from '../../tablero/rutasImagenes.js';
+import { POSICION_CANCHA } from '../../tablero/formacionArmado.js';
 import { ContadorArmado } from './ContadorArmado.js';
 
 interface Props {
   estado: EstadoRed;
   miJugadorId: string;
   enviarAccion: (accion: Accion) => void;
+  /**
+   * Formación propia en construcción. Llega por un mensaje privado aparte
+   * (`'armado:misAsignaciones'`, cableado en `PantallaTablero.tsx`) — nunca
+   * de `estado.armado.asignaciones`, que el servidor manda vacío a propósito
+   * (ver `proyeccion.ts`): así ningún cliente puede leer la formación de otro
+   * jugador ni por devtools, porque ese dato nunca sale de su propio socket.
+   */
+  misAsignaciones: Partial<Record<SlotArmado, ReferenciaEntrada>>;
+}
+
+const SLOTS_CANCHA = Object.keys(POSICION_CANCHA) as SlotCancha[];
+
+/** MIME propio para el payload de drag&drop — no es el clipboard del SO, solo viaja dentro de esta pantalla. */
+const MIME_ENTRADA = 'application/x-mut-armado-entrada';
+
+interface PayloadArrastre {
+  clave: string;
+  /** Slot de origen si la carta arrastrada ya estaba puesta en la cancha; `null` si viene del banco. */
+  origenSlot: SlotArmado | null;
 }
 
 function claveEntrada(entrada: EntradaMiClub): string {
@@ -38,6 +59,16 @@ function referenciaDe(entrada: EntradaMiClub): ReferenciaEntrada {
     : { tipo: 'tecnico', tecnicoId: entrada.tecnico.id };
 }
 
+function leerPayload(e: DragEvent): PayloadArrastre | null {
+  const crudo = e.dataTransfer.getData(MIME_ENTRADA);
+  if (!crudo) return null;
+  try {
+    return JSON.parse(crudo) as PayloadArrastre;
+  } catch {
+    return null;
+  }
+}
+
 /** Miniatura de slot — misma geometría por porcentaje que `MiniaturaSlot` de `PreparacionSobres.tsx`. */
 function MiniaturaEntrada({ entrada }: { entrada: EntradaMiClub }) {
   const esTecnico = entrada.tipo === 'tecnico';
@@ -51,76 +82,37 @@ function MiniaturaEntrada({ entrada }: { entrada: EntradaMiClub }) {
   );
 }
 
-function FilaFormacion({
-  jugadorNombre,
-  propia,
-  asignaciones,
-  miClub,
-  slotSeleccionable,
-  onClickSlot,
-}: {
-  jugadorNombre: string;
-  propia: boolean;
-  asignaciones: Partial<Record<SlotArmado, ReferenciaEntrada>>;
-  miClub: EntradaMiClub[];
-  slotSeleccionable?: (slot: SlotArmado) => boolean;
-  onClickSlot?: (slot: SlotArmado) => void;
-}) {
-  return (
-    <div className={`armado-fila${propia ? ' armado-fila--propia' : ''}`}>
-      <span className="armado-fila-nombre">
-        {jugadorNombre}
-        {propia ? ' (vos)' : ''}
-      </span>
-      <div className="armado-slots">
-        {SLOTS_ARMADO.map((slot) => {
-          const referencia = asignaciones[slot];
-          const entrada = referencia
-            ? miClub.find((e) => claveEntrada(e) === claveReferencia(referencia))
-            : undefined;
-          const seleccionable = Boolean(propia && slotSeleccionable?.(slot));
-          return (
-            <button
-              key={slot}
-              type="button"
-              className={`armado-slot${entrada ? ' armado-slot--ocupado' : ''}${
-                seleccionable ? ' armado-slot--seleccionable' : ''
-              }`}
-              disabled={!propia}
-              onClick={() => onClickSlot?.(slot)}
-              title={slot}
-            >
-              {entrada ? (
-                <MiniaturaEntrada entrada={entrada} />
-              ) : (
-                <span className="armado-slot-codigo">{slot}</span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 /**
- * Sección 7 — armado paralelo (patrón de `PreparacionSobres.tsx`: todos
- * arman a la vez, sin gate de turno). Interacción por click (sin
- * drag&drop): se selecciona una carta del banco y después se clickea un
- * slot compatible (`MAPEO_SLOT_POSICION`); clickear un slot ya ocupado lo
- * vacía (vuelve al banco, sin efecto en la votación — sección 7).
+ * Sección 7 — armado individual. Privacidad server-verificada: este
+ * componente nunca ve la formación de otro jugador — `PantallaTablero.tsx`
+ * solo le pasa la propia, recibida por un mensaje privado dirigido a este
+ * socket (ver comentario de `misAsignaciones` arriba). Cancha vertical 4-3-3
+ * (`POSICION_CANCHA`, estilo tablero táctico EA FC/FIFA Ultimate Team) +
+ * banca de técnico aparte (no es parte de la línea de campo) + banco de
+ * cartas sin asignar. Interacción principal: arrastrar y soltar con la API
+ * nativa de HTML5 (sin librería nueva); clickear una carta del banco y
+ * después un slot compatible sigue andando como alternativa accesible sin
+ * drag, igual que clickear un slot ocupado para vaciarlo.
  */
-export function PantallaArmado({ estado, miJugadorId, enviarAccion }: Props) {
+export function PantallaArmado({ estado, miJugadorId, enviarAccion, misAsignaciones }: Props) {
   const [seleccionada, setSeleccionada] = useState<string | null>(null);
+  const [arrastrandoClave, setArrastrandoClave] = useState<string | null>(null);
   const armado = estado.armado;
   if (!armado) return null;
 
   const miJugador = estado.jugadores.find((j) => j.id === miJugadorId);
-  const misAsignaciones = armado.asignaciones[miJugadorId] ?? {};
+  const miClub = miJugador?.miClub ?? [];
   const misEntradasAsignadas = new Set(Object.values(misAsignaciones).map(claveReferencia));
-  const banco = (miJugador?.miClub ?? []).filter((e) => !misEntradasAsignadas.has(claveEntrada(e)));
-  const entradaSeleccionada = banco.find((e) => claveEntrada(e) === seleccionada) ?? null;
+  const banco = miClub.filter((e) => !misEntradasAsignadas.has(claveEntrada(e)));
+  const entradaPorClave = (clave: string): EntradaMiClub | undefined =>
+    miClub.find((e) => claveEntrada(e) === clave);
+  const entradaSeleccionada = seleccionada ? (entradaPorClave(seleccionada) ?? null) : null;
+  const entradaArrastrando = arrastrandoClave ? (entradaPorClave(arrastrandoClave) ?? null) : null;
   const yaListo = armado.listos[miJugadorId] ?? false;
+
+  const asignar = (slot: SlotArmado, entrada: ReferenciaEntrada | null): void => {
+    enviarAccion({ tipo: 'asignarSlotArmado', jugadorId: miJugadorId, slot, entrada });
+  };
 
   const onClickBanco = (entrada: EntradaMiClub): void => {
     const clave = claveEntrada(entrada);
@@ -129,21 +121,93 @@ export function PantallaArmado({ estado, miJugadorId, enviarAccion }: Props) {
 
   const onClickSlot = (slot: SlotArmado): void => {
     if (misAsignaciones[slot]) {
-      enviarAccion({ tipo: 'asignarSlotArmado', jugadorId: miJugadorId, slot, entrada: null });
+      asignar(slot, null);
       return;
     }
     if (!entradaSeleccionada || !compatible(entradaSeleccionada, slot)) return;
-    enviarAccion({
-      tipo: 'asignarSlotArmado',
-      jugadorId: miJugadorId,
-      slot,
-      entrada: referenciaDe(entradaSeleccionada),
-    });
+    asignar(slot, referenciaDe(entradaSeleccionada));
     setSeleccionada(null);
+  };
+
+  const onDragStartCarta =
+    (entrada: EntradaMiClub, origenSlot: SlotArmado | null) =>
+    (e: DragEvent): void => {
+      const clave = claveEntrada(entrada);
+      const payload: PayloadArrastre = { clave, origenSlot };
+      e.dataTransfer.setData(MIME_ENTRADA, JSON.stringify(payload));
+      e.dataTransfer.effectAllowed = 'move';
+      setArrastrandoClave(clave);
+    };
+
+  const onDragEndCarta = (): void => setArrastrandoClave(null);
+
+  const onDragOverDestino = (e: DragEvent): void => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+  };
+
+  const onDropSlot =
+    (slot: SlotArmado) =>
+    (e: DragEvent): void => {
+      e.preventDefault();
+      const payload = leerPayload(e);
+      setArrastrandoClave(null);
+      if (!payload) return;
+      const entrada = entradaPorClave(payload.clave);
+      if (!entrada || !compatible(entrada, slot)) return;
+      // Una carta no puede ocupar dos slots (sección 7) — si venía de otro
+      // slot, primero se vacía ese, después se pone en el destino. El motor
+      // procesa las acciones de un mismo socket en orden, así que no hay
+      // condición de carrera entre estos dos envíos.
+      if (payload.origenSlot && payload.origenSlot !== slot) {
+        asignar(payload.origenSlot, null);
+      }
+      asignar(slot, referenciaDe(entrada));
+      setSeleccionada(null);
+    };
+
+  const onDropBanco = (e: DragEvent): void => {
+    e.preventDefault();
+    const payload = leerPayload(e);
+    setArrastrandoClave(null);
+    if (payload?.origenSlot) asignar(payload.origenSlot, null);
   };
 
   const confirmarListo = (): void => {
     enviarAccion({ tipo: 'marcarListoArmado', jugadorId: miJugadorId });
+  };
+
+  const renderSlot = (slot: SlotArmado, enCancha: boolean, estilo?: CSSProperties) => {
+    const referencia = misAsignaciones[slot];
+    const entrada = referencia ? entradaPorClave(claveReferencia(referencia)) : undefined;
+    const seleccionable = Boolean(
+      misAsignaciones[slot] ||
+        (entradaSeleccionada && compatible(entradaSeleccionada, slot)) ||
+        (entradaArrastrando && compatible(entradaArrastrando, slot)),
+    );
+    return (
+      <button
+        key={slot}
+        type="button"
+        draggable={Boolean(entrada)}
+        className={`armado-slot${enCancha ? ' armado-slot--cancha' : ''}${
+          entrada ? ' armado-slot--ocupado' : ''
+        }${seleccionable ? ' armado-slot--seleccionable' : ''}`}
+        style={estilo}
+        onClick={() => onClickSlot(slot)}
+        onDragStart={entrada ? onDragStartCarta(entrada, slot) : undefined}
+        onDragEnd={onDragEndCarta}
+        onDragOver={onDragOverDestino}
+        onDrop={onDropSlot(slot)}
+        title={slot}
+      >
+        {entrada ? (
+          <MiniaturaEntrada entrada={entrada} />
+        ) : (
+          <span className="armado-slot-codigo">{slot}</span>
+        )}
+      </button>
+    );
   };
 
   return (
@@ -153,33 +217,50 @@ export function PantallaArmado({ estado, miJugadorId, enviarAccion }: Props) {
         <ContadorArmado deadline={armado.deadline} />
       </div>
       <p className="pista">
-        Elegí una carta del banco y después tocá un slot compatible. Lo que no uses queda en banca,
-        sin efecto en la votación.
+        Arrastrá una carta del banco a un slot compatible (o tocá la carta y después el slot). Lo
+        que no uses queda en banca, sin efecto en la votación.
       </p>
 
-      <div className="armado-jugadores">
-        {estado.ordenAsientos.map((jugadorId) => {
-          const jugador = estado.jugadores.find((j) => j.id === jugadorId);
-          if (!jugador) return null;
-          const propia = jugadorId === miJugadorId;
-          return (
-            <FilaFormacion
-              key={jugadorId}
-              jugadorNombre={jugador.nombre}
-              propia={propia}
-              asignaciones={armado.asignaciones[jugadorId] ?? {}}
-              miClub={jugador.miClub}
-              slotSeleccionable={(slot) =>
-                Boolean(misAsignaciones[slot]) ||
-                (entradaSeleccionada !== null && compatible(entradaSeleccionada, slot))
-              }
-              onClickSlot={propia ? onClickSlot : undefined}
-            />
-          );
-        })}
+      <div className="armado-cuerpo">
+        <div className="armado-cancha-columna">
+          <div className="armado-cancha">
+            <div className="armado-cancha-circulo" aria-hidden="true" />
+            <div className="armado-cancha-medio" aria-hidden="true" />
+            <div className="armado-cancha-area armado-cancha-area--propia" aria-hidden="true" />
+            <div className="armado-cancha-area armado-cancha-area--rival" aria-hidden="true" />
+            {SLOTS_CANCHA.map((slot) => {
+              const { top, left } = POSICION_CANCHA[slot];
+              return renderSlot(slot, true, { top: `${top}%`, left: `${left}%` });
+            })}
+          </div>
+          <div className="armado-tecnico">
+            <span className="armado-tecnico-etiqueta">Técnico</span>
+            {renderSlot('TECNICO', false)}
+          </div>
+        </div>
+
+        <div className="armado-lateral">
+          <h4>Jugadores</h4>
+          <ul className="armado-listos-lista">
+            {estado.ordenAsientos.map((jugadorId) => {
+              const jugador = estado.jugadores.find((j) => j.id === jugadorId);
+              if (!jugador) return null;
+              const listo = armado.listos[jugadorId] ?? false;
+              return (
+                <li key={jugadorId} className={listo ? 'armado-listos-item--listo' : ''}>
+                  <span>
+                    {jugador.nombre}
+                    {jugadorId === miJugadorId ? ' (vos)' : ''}
+                  </span>
+                  <span className="armado-listos-check">{listo ? '✓' : '…'}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
 
-      <div className="armado-banco">
+      <div className="armado-banco" onDragOver={onDragOverDestino} onDrop={onDropBanco}>
         <h4>Mi Club — banco</h4>
         {banco.length === 0 ? (
           <p className="pista">No queda nada sin asignar.</p>
@@ -191,8 +272,11 @@ export function PantallaArmado({ estado, miJugadorId, enviarAccion }: Props) {
                 <button
                   key={clave}
                   type="button"
+                  draggable
                   className={`armado-slot${clave === seleccionada ? ' armado-slot--seleccionada' : ''}`}
                   onClick={() => onClickBanco(entrada)}
+                  onDragStart={onDragStartCarta(entrada, null)}
+                  onDragEnd={onDragEndCarta}
                 >
                   <MiniaturaEntrada entrada={entrada} />
                 </button>

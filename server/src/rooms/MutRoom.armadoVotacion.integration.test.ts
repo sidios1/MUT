@@ -348,4 +348,73 @@ describe('MutRoom — armado y votación (sección 7)', () => {
     await room1.leave(true);
     await room2.leave(true);
   }, 30_000);
+
+  it('privacidad: la carta real que j1 pone en un slot nunca sale por estadoRedJson (ni para j1 ni para j2) ni por el mensaje privado de j2', async () => {
+    const { room1, room2, salas, sonda1 } = await crearPartidaHastaArmado(3, 5);
+
+    const estadoArmado = sonda1.actual()!;
+    const miClubJ1 = estadoArmado.jugadores.find((j) => j.id === 'j1')!.miClub;
+    const primeraEntrada = miClubJ1.find(
+      (e): e is Extract<(typeof miClubJ1)[number], { tipo: 'jugador' }> => e.tipo === 'jugador',
+    );
+    if (!primeraEntrada) throw new Error('el catálogo de prueba no tiene jugadores de cancha');
+    const slot = SLOTS_ARMADO.find(
+      (s) => s !== 'TECNICO' && MAPEO_SLOT_POSICION[s] === primeraEntrada.posicionElegida,
+    );
+    if (!slot) throw new Error('sin slot compatible con la posición sorteada');
+
+    // j2 escucha su propio canal privado durante todo el intercambio — si
+    // alguna vez trajera la carta de j1, esta prueba lo detecta.
+    const mensajesPrivadosJ2: { asignaciones: Record<string, unknown> }[] = [];
+    const offJ2 = room2.onMessage(
+      'armado:misAsignaciones',
+      (msg: { asignaciones: Record<string, unknown> }) => {
+        mensajesPrivadosJ2.push(msg);
+      },
+    ) as () => void;
+
+    const referenciaReal = { tipo: 'jugador' as const, jugadorId: primeraEntrada.jugador.id };
+    const mensajePrivadoJ1 = new Promise<{ asignaciones: Record<string, unknown> }>((resolve) => {
+      const off = room1.onMessage(
+        'armado:misAsignaciones',
+        (msg: { asignaciones: Record<string, unknown> }) => {
+          if (msg.asignaciones[slot]) {
+            off();
+            resolve(msg);
+          }
+        },
+      ) as () => void;
+    });
+
+    const resultado = await enviarAccion(salas.j1, sonda1, {
+      tipo: 'asignarSlotArmado',
+      jugadorId: 'j1',
+      slot,
+      entrada: referenciaReal,
+    });
+    if (!resultado.ok) throw new Error(`asignación rechazada: ${resultado.error}`);
+
+    // 1. El propio socket de j1 SÍ recibe la carta real (mensaje privado).
+    const privadoJ1 = await mensajePrivadoJ1;
+    expect(privadoJ1.asignaciones[slot]).toEqual(referenciaReal);
+
+    // 2. El campo sincronizado (estadoRedJson, igual para todos los
+    //    clientes) nunca trae esa referencia real — server-verificado, no
+    //    un filtro de UI: cualquiera que lea `room.state` directo (p.ej.
+    //    devtools) tampoco puede reconstruirla.
+    const estadoTrasAsignar = sonda1.actual()!;
+    expect(estadoTrasAsignar.armado!.asignaciones.j1![slot]).not.toEqual(referenciaReal);
+    expect(JSON.stringify(estadoTrasAsignar.armado)).not.toContain(String(referenciaReal.jugadorId));
+
+    // 3. j2 nunca ve la carta de j1 por su propio canal privado — cada
+    //    mensaje que le llegó solo pudo reflejar SU miClub (vacío acá).
+    offJ2();
+    expect(mensajesPrivadosJ2.length).toBeGreaterThan(0);
+    for (const msg of mensajesPrivadosJ2) {
+      expect(JSON.stringify(msg)).not.toContain(String(referenciaReal.jugadorId));
+    }
+
+    await room1.leave(true);
+    await room2.leave(true);
+  }, 15_000);
 });

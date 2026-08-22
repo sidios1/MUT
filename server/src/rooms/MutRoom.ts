@@ -268,6 +268,26 @@ export class MutRoom extends Room<MutRoomState> {
   private sincronizarEstado(): void {
     if (!this.estado) return;
     this.state.estadoRedJson = JSON.stringify(proyectarEstadoRed(this.estado));
+    this.enviarAsignacionesPrivadasDeArmado();
+  }
+
+  /**
+   * `estadoRedJson` (arriba) llega igual a todos los clientes — un único
+   * campo Schema, ver "Estrategia de sincronización de red" en CLAUDE.md —
+   * así que `proyeccion.ts` vacía `armado.asignaciones` ahí a propósito. La
+   * formación real en construcción de cada jugador viaja acá, un mensaje
+   * dirigido solo a su propio socket (mismo patrón que `'identidad'` en
+   * `onJoin`), nunca por el campo sincronizado. Se llama en cada
+   * `sincronizarEstado()`; no-op fuera de la fase 'armado'.
+   */
+  private enviarAsignacionesPrivadasDeArmado(): void {
+    if (!this.estado || this.estado.faseGlobal !== 'armado' || !this.estado.armado) return;
+    const { asignaciones } = this.estado.armado;
+    for (const cliente of this.clients) {
+      const jugadorId = this.jugadorIdPorSession.get(cliente.sessionId);
+      if (!jugadorId) continue;
+      cliente.send('armado:misAsignaciones', { asignaciones: asignaciones[jugadorId] ?? {} });
+    }
   }
 
   /**
