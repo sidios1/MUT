@@ -204,7 +204,8 @@
 
 .hud-boton-mi-club {
   margin-top: auto;
-  align-self: flex-end;
+  align-self: stretch;
+  text-align: center;
   pointer-events: auto;
 }
 
@@ -273,10 +274,15 @@ html {
 
 .hud-sidebar {
   position: relative;
+  box-sizing: border-box;
   width: 300px;
   min-height: 1000px;
+  padding: 0.9rem;
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
+  background: rgba(13, 18, 24, 0.55);
+  border: 1px solid #2a3442;
+  border-radius: 10px;
   pointer-events: auto;
 }
