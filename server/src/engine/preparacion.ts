@@ -1,16 +1,16 @@
 import {
+  FORMACION_POSICIONES,
   LIGAS_PRINCIPALES,
   type ConfiguracionPartida,
   type GameState,
   type Jugador,
   type JugadorEnPartida,
-  type PosicionFormacion,
   type Tecnico,
 } from '@mut/shared';
 import { buscarJugador } from './bankruptcy.js';
 import { crearMazoInicial } from './cartasPrensa.js';
 import { marcarJugadorExtraido, poolLigaPosicion, sortearJugadorLiga } from './pools.js';
-import type { Rng } from './rng.js';
+import { indiceUniforme, type Rng } from './rng.js';
 
 export const SOBRES_INICIALES_POR_JUGADOR = 6;
 
@@ -70,24 +70,20 @@ export function crearEstadoInicial(
 }
 
 /**
- * 6 sobres gratuitos por jugador (sección 1): misma mecánica de elegibilidad
- * y elección de liga/posición que un sobre normal del tablero, pero sin
- * costo y restringido a las 8 ligas principales (paridad con las celdas de
- * liga reales — no hay concepto de "celda más cara" en preparación, así que
- * siempre sortea a las probabilidades regulares 25/50/25).
+ * 6 sobres gratuitos por jugador (sección 1): misma mecánica de
+ * elegibilidad que un sobre normal del tablero (pool por liga/posición,
+ * tiers por percentil), pero 100% aleatorios — el jugador no elige liga ni
+ * posición, las sortea el motor — sin costo y restringidos a las 8 ligas
+ * principales (paridad con las celdas de liga reales — no hay concepto de
+ * "celda más cara" en preparación, así que siempre sortea a las
+ * probabilidades regulares 25/50/25). Sin gateo de turno: cada jugador abre
+ * sus 6 en paralelo e independiente (decisión de UX — vista de "galería",
+ * no ceremonia secuencial), el tablero arranca recién cuando todos
+ * completaron los suyos.
  */
-export function abrirSobreInicial(
-  estado: GameState,
-  jugadorId: string,
-  ligaId: number,
-  posicion: PosicionFormacion,
-  rng: Rng,
-): string | null {
+export function abrirSobreInicial(estado: GameState, jugadorId: string, rng: Rng): string | null {
   if (estado.faseGlobal !== 'preparacion' || !estado.preparacion) {
     return 'No estamos en la fase de preparación';
-  }
-  if (!(LIGAS_PRINCIPALES as readonly number[]).includes(ligaId)) {
-    return 'Liga inválida para un sobre inicial';
   }
   const abiertos = estado.preparacion.sobresAbiertosPorJugador[jugadorId];
   if (abiertos === undefined) {
@@ -98,6 +94,8 @@ export function abrirSobreInicial(
   }
 
   const jugador = buscarJugador(estado, jugadorId);
+  const ligaId = LIGAS_PRINCIPALES[indiceUniforme(rng, LIGAS_PRINCIPALES.length)]!;
+  const posicion = FORMACION_POSICIONES[indiceUniforme(rng, FORMACION_POSICIONES.length)]!;
   const pool = poolLigaPosicion(
     estado.catalogo.jugadores,
     estado.pools.jugadoresExtraidos,
@@ -122,6 +120,7 @@ export function abrirSobreInicial(
   if (todosCompletaron) {
     estado.faseGlobal = 'tablero';
     estado.preparacion = null;
+    estado.turnoActualIndex = 0;
   }
   return null;
 }

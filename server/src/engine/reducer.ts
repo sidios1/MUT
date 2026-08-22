@@ -55,7 +55,7 @@ function despachar(estado: GameState, accion: Accion, rng: Rng): string | null {
 
   switch (accion.tipo) {
     case 'abrirSobreInicial':
-      return abrirSobreInicial(estado, accion.jugadorId, accion.ligaId, accion.posicion, rng);
+      return abrirSobreInicial(estado, accion.jugadorId, rng);
     case 'tirarDados':
       return tirarDados(estado, accion.jugadorId, rng);
     case 'comprarSobre':

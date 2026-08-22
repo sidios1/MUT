@@ -224,14 +224,13 @@ describe('MutRoom — integración end-to-end', () => {
       chequear();
     });
 
-    // Fase de preparación: 6 sobres gratis por jugador, sin gateo de turno.
+    // Fase de preparación: 6 sobres gratis por jugador, en paralelo y sin
+    // gateo de turno (cada jugador abre los suyos cuando quiere).
     for (const jugadorId of ['j1', 'j2'] as const) {
       for (let i = 0; i < 6; i++) {
         const resultado = await enviarAccion(salas[jugadorId], sonda1, {
           tipo: 'abrirSobreInicial',
           jugadorId,
-          ligaId: LIGA_ID.MLS,
-          posicion: 'ST',
         });
         if (!resultado.ok) {
           throw new Error(`Sobre inicial rechazado para ${jugadorId}: ${resultado.error}`);
@@ -334,8 +333,6 @@ describe('MutRoom — integración end-to-end', () => {
     const resultado = await enviarAccion(room2, sonda2, {
       tipo: 'abrirSobreInicial',
       jugadorId: 'j2',
-      ligaId: LIGA_ID.MLS,
-      posicion: 'ST',
     });
     expect(resultado.ok).toBe(true);
 

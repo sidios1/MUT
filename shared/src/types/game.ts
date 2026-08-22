@@ -230,7 +230,7 @@ export interface ResultadoAccion {
 }
 
 export type Accion =
-  | { tipo: 'abrirSobreInicial'; jugadorId: string; ligaId: number; posicion: PosicionFormacion }
+  | { tipo: 'abrirSobreInicial'; jugadorId: string }
   | { tipo: 'tirarDados'; jugadorId: string }
   | { tipo: 'comprarSobre'; jugadorId: string }
   | { tipo: 'declinarYSubastar'; jugadorId: string }

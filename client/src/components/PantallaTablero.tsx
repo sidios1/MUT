@@ -48,18 +48,25 @@ export function PantallaTablero({ room, miJugadorId }: Props) {
 
       setPasosPendientes(pasosPendientesPorJugador(anterior?.jugadores ?? null, nuevo.jugadores));
 
-      const revelacionesNuevas = revelacionesNuevasPorJugador(
-        anterior?.jugadores ?? null,
-        nuevo.jugadores,
-      );
-      if (Object.keys(revelacionesNuevas).length > 0) {
-        setColasPorJugador((colas) => {
-          const siguientes = { ...colas };
-          for (const [jugadorId, entradas] of Object.entries(revelacionesNuevas)) {
-            siguientes[jugadorId] = [...(siguientes[jugadorId] ?? []), ...entradas];
-          }
-          return siguientes;
-        });
+      // Los 6 sobres iniciales (fase 'preparacion') se abren en paralelo entre
+      // varios jugadores a la vez — la animación de apertura (RevelacionesActivas)
+      // está pensada para uno o dos sobres del tablero, no para varias
+      // aperturas simultáneas de todos los conectados, así que ahí la carta
+      // aparece directo en su slot (sin cola de animación). Se usa
+      // `anterior.faseGlobal`, no `nuevo.faseGlobal`, porque el sobre inicial
+      // #6 que cierra la preparación ya llega con `nuevo.faseGlobal:'tablero'`
+      // en el mismo patch.
+      if (anterior?.faseGlobal === 'tablero') {
+        const revelacionesNuevas = revelacionesNuevasPorJugador(anterior.jugadores, nuevo.jugadores);
+        if (Object.keys(revelacionesNuevas).length > 0) {
+          setColasPorJugador((colas) => {
+            const siguientes = { ...colas };
+            for (const [jugadorId, entradas] of Object.entries(revelacionesNuevas)) {
+              siguientes[jugadorId] = [...(siguientes[jugadorId] ?? []), ...entradas];
+            }
+            return siguientes;
+          });
+        }
       }
 
       const nuevosEventos = eventosNuevos(anterior?.eventos ?? [], nuevo.eventos);

@@ -213,24 +213,96 @@
   padding: 0.1rem 0.6rem;
 }
 
-/* ── Preparación (picker de liga/posición) ── */
+/* ── Preparación (galería de sobres, apertura en paralelo) ── */
 
-.preparacion-ligas,
-.preparacion-posiciones {
+.preparacion-mercado {
+  width: min(720px, 94vw);
+}
+
+.mercado-jugadores {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin: 0.6rem 0 1rem;
+}
+
+.mercado-fila {
+  border: 1px solid #2a3442;
+  border-radius: 10px;
+  padding: 0.5rem 0.6rem;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.mercado-fila--propia {
+  border-color: #2f8a57;
+  box-shadow: 0 0 0 1px rgba(47, 138, 87, 0.5) inset;
+}
+
+.mercado-fila-nombre {
+  display: block;
+  font-family: system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  margin-bottom: 0.35rem;
+  color: #d7dee6;
+}
+
+.mercado-slots {
+  display: flex;
   gap: 0.4rem;
-  margin: 0.4rem 0 0.8rem;
+  overflow-x: auto;
 }
 
-.preparacion-ligas button img {
-  width: 28px;
-  height: 28px;
+.mercado-slot {
+  flex: 0 0 84px;
+  width: 84px;
+  height: 118px;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mercado-slot--cerrado {
+  background: linear-gradient(160deg, #132824, #0b0f14 84%);
+  border: 1px solid #1e4a47;
+}
+
+.mercado-slot-numero {
+  font-family: system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: rgba(215, 222, 230, 0.4);
+}
+
+.mercado-slot-miniatura {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.mercado-slot-miniatura-marco {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
+  pointer-events: none;
 }
 
-.preparacion-seleccionada {
-  outline: 2px solid #2f8a57;
+.mercado-slot-miniatura-foto {
+  position: absolute;
+  left: 18%;
+  top: 12%;
+  width: 64%;
+  height: 52%;
+  object-fit: contain;
+  object-position: bottom center;
+}
+
+.mercado-picker {
+  margin-top: 0.4rem;
 }
 
 /* ── Mi Club ── */

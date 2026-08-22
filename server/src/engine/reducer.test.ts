@@ -187,11 +187,7 @@ describe('reducirEstado — partida de humo', () => {
     // Fase de preparación: 6 sobres gratis por jugador.
     for (const jugadorId of ['j1', 'j2']) {
       for (let i = 0; i < SOBRES_INICIALES_POR_JUGADOR; i++) {
-        const r = reducirEstado(
-          estado,
-          { tipo: 'abrirSobreInicial', jugadorId, ligaId: LIGA_ID.MLS, posicion: 'ST' },
-          rng,
-        );
+        const r = reducirEstado(estado, { tipo: 'abrirSobreInicial', jugadorId }, rng);
         expect(r.error).toBeNull();
         estado = r.estado;
       }
