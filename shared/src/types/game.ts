@@ -149,12 +149,7 @@ export interface ConfiguracionPartida {
 
 /** Motivo de pago/cobro dentro de un evento `'pago'` del log de actividad. */
 export type ConceptoPago =
-  | 'impuesto'
-  | 'palco'
-  | 'multaDescendido'
-  | 'cartaPrensa'
-  | 'pasoPorGo'
-  | 'renegociacion';
+  'impuesto' | 'palco' | 'multaDescendido' | 'cartaPrensa' | 'pasoPorGo' | 'renegociacion';
 
 /** Cómo entró un jugador a Descendido, dentro de un evento `'entroADescendido'`. */
 export type MotivoDescendido = 'celda' | 'dobles' | 'carta';
@@ -175,7 +170,7 @@ export type MotivoDescendido = 'celda' | 'dobles' | 'carta';
  * `posicionTablero`.
  */
 export type EventoLog =
-  | { tipo: 'tirada'; jugadorId: string }
+  | { tipo: 'tirada'; jugadorId: string; dado1: number; dado2: number }
   | { tipo: 'pago'; jugadorId: string; monto: number; concepto: ConceptoPago }
   | { tipo: 'compra'; jugadorId: string; celdaIndex: number; precio: number }
   | { tipo: 'subasta'; celdaIndex: number; ganadorId: string; monto: number }

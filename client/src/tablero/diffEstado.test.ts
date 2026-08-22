@@ -25,7 +25,7 @@ function jugador(overrides: Partial<JugadorEnPartida> = {}): JugadorEnPartida {
 
 describe('eventosNuevos', () => {
   it('sin solape (ventana completa reemplazada), devuelve todo lo nuevo', () => {
-    const anteriores: EventoLog[] = [{ tipo: 'tirada', jugadorId: 'j1' }];
+    const anteriores: EventoLog[] = [{ tipo: 'tirada', jugadorId: 'j1', dado1: 1, dado2: 2 }];
     const nuevos: EventoLog[] = [
       { tipo: 'pago', jugadorId: 'j1', monto: 10, concepto: 'palco' },
       { tipo: 'pago', jugadorId: 'j1', monto: -20, concepto: 'impuesto' },
@@ -35,14 +35,14 @@ describe('eventosNuevos', () => {
   });
 
   it('con solape parcial, devuelve solo la cola nueva', () => {
-    const a: EventoLog = { tipo: 'tirada', jugadorId: 'j1' };
+    const a: EventoLog = { tipo: 'tirada', jugadorId: 'j1', dado1: 1, dado2: 2 };
     const b: EventoLog = { tipo: 'compra', jugadorId: 'j1', celdaIndex: 1, precio: 10 };
     const c: EventoLog = { tipo: 'cartaPrensa', jugadorId: 'j1', carta: 5 };
     expect(eventosNuevos([a, b], [a, b, c])).toEqual([c]);
   });
 
   it('sin cambios, no hay eventos nuevos', () => {
-    const eventos: EventoLog[] = [{ tipo: 'tirada', jugadorId: 'j1' }];
+    const eventos: EventoLog[] = [{ tipo: 'tirada', jugadorId: 'j1', dado1: 1, dado2: 2 }];
     expect(eventosNuevos(eventos, eventos)).toEqual([]);
   });
 });

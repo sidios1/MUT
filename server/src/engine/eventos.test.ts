@@ -23,7 +23,14 @@ describe('evento "tirada"', () => {
   it('tirarDados siempre registra la tirada, incluso en ronda 1', () => {
     const estado = crearEstadoDePrueba({ rondaActual: 1 });
     tirarDados(estado, 'j1', crearRngSemilla(1));
-    expect(estado.eventos[0]).toEqual({ tipo: 'tirada', jugadorId: 'j1' });
+    const evento = estado.eventos[0];
+    expect(evento?.tipo).toBe('tirada');
+    if (evento?.tipo !== 'tirada') throw new Error('esperaba evento tirada');
+    expect(evento.jugadorId).toBe('j1');
+    expect(evento.dado1).toBeGreaterThanOrEqual(1);
+    expect(evento.dado1).toBeLessThanOrEqual(6);
+    expect(evento.dado2).toBeGreaterThanOrEqual(1);
+    expect(evento.dado2).toBeLessThanOrEqual(6);
   });
 });
 

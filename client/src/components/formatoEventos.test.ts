@@ -6,8 +6,16 @@ import { TEXTO_CARTA_PRENSA } from '../tablero/textoCartaPrensa.js';
 const ctx = { nombrePorJugador: { j1: 'Ana', j2: 'Beto' } };
 
 describe('formatoEvento', () => {
-  it('tirada', () => {
-    expect(formatoEvento({ tipo: 'tirada', jugadorId: 'j1' }, ctx)).toBe('Ana tiró los dados');
+  it('tirada sin dobles', () => {
+    expect(formatoEvento({ tipo: 'tirada', jugadorId: 'j1', dado1: 2, dado2: 5 }, ctx)).toBe(
+      'Ana tiró 2-5',
+    );
+  });
+
+  it('tirada con dobles', () => {
+    expect(formatoEvento({ tipo: 'tirada', jugadorId: 'j1', dado1: 4, dado2: 4 }, ctx)).toBe(
+      'Ana tiró 4-4 — ¡Dobles!',
+    );
   });
 
   it('pago positivo', () => {

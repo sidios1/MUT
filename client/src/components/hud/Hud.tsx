@@ -3,14 +3,16 @@ import { TurnoBanner } from './TurnoBanner.js';
 import { ListaJugadores } from './ListaJugadores.js';
 import { LogEventos } from './LogEventos.js';
 import { PanelEstado } from './PanelEstado.js';
+import { Dados } from './Dados.js';
 
 interface PropsSuperior {
   estado: EstadoRed;
   miJugadorId: string | null;
   onTirarDados: () => void;
+  ultimaTirada: { dado1: number; dado2: number } | null;
 }
 
-export function HudSuperior({ estado, miJugadorId, onTirarDados }: PropsSuperior) {
+export function HudSuperior({ estado, miJugadorId, onTirarDados, ultimaTirada }: PropsSuperior) {
   const jugadorEnTurnoId = estado.ordenAsientos[estado.turnoActualIndex];
   const jugadorEnTurno = estado.jugadores.find((j) => j.id === jugadorEnTurnoId);
   const esMiTurno = jugadorEnTurnoId !== undefined && jugadorEnTurnoId === miJugadorId;
@@ -25,6 +27,7 @@ export function HudSuperior({ estado, miJugadorId, onTirarDados }: PropsSuperior
           puedeTirar={puedeTirar}
           onTirarDados={onTirarDados}
         />
+        {ultimaTirada && <Dados dado1={ultimaTirada.dado1} dado2={ultimaTirada.dado2} />}
       </div>
       <ListaJugadores jugadores={estado.jugadores} jugadorEnTurnoId={jugadorEnTurnoId} />
     </div>

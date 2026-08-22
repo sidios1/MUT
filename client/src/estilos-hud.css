@@ -76,6 +76,54 @@
   }
 }
 
+.dados {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid #2a3442;
+}
+
+.dado-cara {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 2px;
+  padding: 4px;
+  box-sizing: border-box;
+  background: #f2efe7;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.dado-pip {
+  border-radius: 50%;
+  align-self: center;
+  justify-self: center;
+  width: 6px;
+  height: 6px;
+}
+
+.dado-pip.activo {
+  background: #101418;
+}
+
+.dados-etiqueta {
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: #d4af37;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.dados--dobles .dado-cara {
+  box-shadow: 0 0 8px rgba(212, 175, 55, 0.8);
+}
+
 .jugador {
   display: flex;
   align-items: center;

@@ -28,8 +28,10 @@ const TEXTO_MOTIVO: Record<MotivoDescendido, string> = {
 /** Traduce un `EventoLog` (el que viaja por red) a un string legible para el HUD/toasts. */
 export function formatoEvento(evento: EventoLog, ctx: ContextoFormatoEvento): string {
   switch (evento.tipo) {
-    case 'tirada':
-      return `${nombreDe(ctx, evento.jugadorId)} tiró los dados`;
+    case 'tirada': {
+      const dobles = evento.dado1 === evento.dado2 ? ' — ¡Dobles!' : '';
+      return `${nombreDe(ctx, evento.jugadorId)} tiró ${evento.dado1}-${evento.dado2}${dobles}`;
+    }
     case 'pago': {
       const signo = evento.monto >= 0 ? '+' : '-';
       const monto = Math.abs(evento.monto);

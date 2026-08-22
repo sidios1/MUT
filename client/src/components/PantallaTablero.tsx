@@ -37,6 +37,7 @@ export function PantallaTablero({ room, miJugadorId }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [colasPorJugador, setColasPorJugador] = useState<Record<string, EntradaMiClub[]>>({});
   const [mostrarMiClub, setMostrarMiClub] = useState(false);
+  const [ultimaTirada, setUltimaTirada] = useState<{ dado1: number; dado2: number } | null>(null);
   const estadoAnteriorRef = useRef<EstadoRed | null>(null);
   const { mostrarToast } = useToasts();
 
@@ -76,6 +77,9 @@ export function PantallaTablero({ room, miJugadorId }: Props) {
             nuevo.jugadores.find((j) => j.id === evento.jugadorId)?.nombre ?? evento.jugadorId;
           const texto = TEXTO_CARTA_PRENSA[evento.carta] ?? `carta desconocida (${evento.carta})`;
           mostrarToast(`${nombre}: ${texto}`);
+        }
+        if (evento.tipo === 'tirada') {
+          setUltimaTirada({ dado1: evento.dado1, dado2: evento.dado2 });
         }
       }
 
@@ -127,6 +131,7 @@ export function PantallaTablero({ room, miJugadorId }: Props) {
           estado={estado}
           miJugadorId={miJugadorId}
           onTirarDados={() => enviarAccion({ tipo: 'tirarDados', jugadorId: miJugadorId })}
+          ultimaTirada={ultimaTirada}
         />
       )}
 

@@ -8,20 +8,22 @@ describe('proyectarEstadoRed', () => {
     const eventos: EventoLog[] = Array.from({ length: 5 }, (_, i) => ({
       tipo: 'tirada',
       jugadorId: `j${i + 1}`,
+      dado1: 3,
+      dado2: 4,
     }));
     const estado = crearEstadoDePrueba({ eventos });
 
     const red = proyectarEstadoRed(estado);
 
     expect(red.eventos).toEqual([
-      { tipo: 'tirada', jugadorId: 'j3' },
-      { tipo: 'tirada', jugadorId: 'j4' },
-      { tipo: 'tirada', jugadorId: 'j5' },
+      { tipo: 'tirada', jugadorId: 'j3', dado1: 3, dado2: 4 },
+      { tipo: 'tirada', jugadorId: 'j4', dado1: 3, dado2: 4 },
+      { tipo: 'tirada', jugadorId: 'j5', dado1: 3, dado2: 4 },
     ]);
   });
 
   it('con 3 o menos eventos no recorta nada', () => {
-    const eventos: EventoLog[] = [{ tipo: 'tirada', jugadorId: 'j1' }];
+    const eventos: EventoLog[] = [{ tipo: 'tirada', jugadorId: 'j1', dado1: 2, dado2: 6 }];
     const estado = crearEstadoDePrueba({ eventos });
 
     const red = proyectarEstadoRed(estado);

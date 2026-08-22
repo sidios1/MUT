@@ -158,7 +158,7 @@ export function tirarDados(estado: GameState, jugadorId: string, rng: Rng): stri
   const d1 = tirarDado(rng);
   const d2 = tirarDado(rng);
   const esDoble = d1 === d2;
-  estado.eventos.push({ tipo: 'tirada', jugadorId });
+  estado.eventos.push({ tipo: 'tirada', jugadorId, dado1: d1, dado2: d2 });
 
   if (jugador.enDescendido) {
     procesarIntentoDescendido(estado, jugador, d1 + d2, esDoble, rng);
