@@ -40,7 +40,7 @@ export function crearEstadoDePrueba(overrides: Partial<GameState> = {}): GameSta
   ];
   return {
     configuracion: { totalRondas: 10 },
-    catalogo: { jugadores: [], tecnicos: [] },
+    catalogo: { jugadores: [], tecnicos: [], clubes: [] },
     faseGlobal: 'tablero',
     preparacion: null,
     armado: null,

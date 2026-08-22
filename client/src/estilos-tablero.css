@@ -609,4 +609,16 @@
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
   position: relative;
   z-index: 2;
+  overflow: hidden;
+  background: #12171e;
+}
+
+/* Escudo del club elegido en `faseGlobal:'seleccionClub'` — el anillo de
+   color (`border`, ver `color` en TableroGrid.tsx) sigue distinguiendo
+   jugadores de un vistazo cuando dos escudos lucen parecidos. */
+.tablero-ficha-escudo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
 }

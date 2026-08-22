@@ -4,6 +4,7 @@ import { Client, Room as ColyseusRoom } from 'colyseus.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startServer } from '../servidor.js';
 import {
+  crearClubDePrueba,
   crearPoolLigaDePrueba,
   crearTecnicoDePrueba,
   reiniciarContadorDePrueba,
@@ -23,6 +24,7 @@ function construirCatalogo(): CatalogoDatos {
       ...crearPoolLigaDePrueba(LIGA_ID.ARABIA_SAUDITA, POSICIONES_9, 5),
     ],
     tecnicos: Array.from({ length: 5 }, () => crearTecnicoDePrueba()),
+    clubes: Array.from({ length: 2 }, () => crearClubDePrueba()),
   };
 }
 
@@ -226,9 +228,7 @@ async function crearPartidaHastaArmado(
   room2: ColyseusRoom<MutRoomState>;
   salas: Record<'j1' | 'j2', ColyseusRoom<MutRoomState>>;
   sonda1: ReturnType<typeof crearSondaEstado>;
-  sondaMensajesJ2: ReturnType<
-    typeof crearSondaMensajes<{ asignaciones: Record<string, unknown> }>
-  >;
+  sondaMensajesJ2: ReturnType<typeof crearSondaMensajes<{ asignaciones: Record<string, unknown> }>>;
 }> {
   const catalogo = construirCatalogo();
   const cliente1 = new Client(`ws://localhost:${PUERTO}`);
@@ -263,6 +263,19 @@ async function crearPartidaHastaArmado(
     'armado:misAsignaciones',
   );
   await esperarEstadoQue(sonda1, (e) => Boolean(e.faseGlobal));
+
+  // Selección de club: en orden de turno, uno por jugador.
+  for (const [jugadorId, club] of [
+    ['j1', catalogo.clubes[0]!],
+    ['j2', catalogo.clubes[1]!],
+  ] as const) {
+    const r = await enviarAccion(salas[jugadorId], sonda1, {
+      tipo: 'elegirClub',
+      jugadorId,
+      clubId: club.id,
+    });
+    if (!r.ok) throw new Error(`selección de club rechazada para ${jugadorId}: ${r.error}`);
+  }
 
   // Preparación: 6 sobres gratis por jugador, en paralelo.
   for (const jugadorId of ['j1', 'j2'] as const) {
@@ -481,10 +494,7 @@ describe('MutRoom — armado y votación (sección 7)', () => {
     //    TODOS los clientes, no solo a j1) en vez de leer la lista de
     //    inmediato — confiar en que "ya debe haber llegado" es exactamente
     //    el patrón racy que este test tenía antes.
-    const mensajesPrivadosJ2 = await esperarCantidadDeMensajes(
-      sondaMensajesJ2,
-      cantidadPrevia + 1,
-    );
+    const mensajesPrivadosJ2 = await esperarCantidadDeMensajes(sondaMensajesJ2, cantidadPrevia + 1);
     expect(mensajesPrivadosJ2.length).toBeGreaterThan(0);
     for (const msg of mensajesPrivadosJ2) {
       expect(JSON.stringify(msg)).not.toContain(String(referenciaReal.jugadorId));

@@ -17,7 +17,8 @@
 
 .armado-panel,
 .votacion-panel,
-.resultado-final-panel {
+.resultado-final-panel,
+.seleccionclub-panel {
   width: 100%;
   box-sizing: border-box;
   background: rgba(16, 20, 26, 0.92);
@@ -265,6 +266,94 @@ button.armado-slot {
   flex-wrap: wrap;
   gap: 0.4rem;
   margin-top: 0.4rem;
+}
+
+/* ── Selección de club (sección 8 gap #1) ── */
+
+.seleccionclub-cuerpo {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.2rem;
+  margin: 0.8rem 0 1rem;
+}
+
+.seleccionclub-columna {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.seleccionclub-filtro {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem 0.7rem;
+  margin-bottom: 0.8rem;
+  border: 1px solid #2a3442;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  color: #e8ecf1;
+  font-family: system-ui, sans-serif;
+  font-size: 0.85rem;
+}
+
+.seleccionclub-grupos {
+  max-height: 520px;
+  overflow-y: auto;
+  padding-right: 0.4rem;
+}
+
+.seleccionclub-liga {
+  margin-bottom: 1rem;
+}
+
+.seleccionclub-liga h4 {
+  margin: 0 0 0.4rem;
+  font-family: system-ui, sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(215, 222, 230, 0.6);
+}
+
+.seleccionclub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 0.5rem;
+}
+
+.seleccionclub-club {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.5rem 0.4rem;
+  border: 1px solid #2a3442;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  cursor: pointer;
+}
+
+.seleccionclub-club:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.seleccionclub-club--tomado {
+  border-color: #5a2a2a;
+  background: rgba(224, 83, 58, 0.08);
+}
+
+.seleccionclub-escudo {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.seleccionclub-club-nombre {
+  font-family: system-ui, sans-serif;
+  font-size: 0.7rem;
+  color: #d7dee6;
+  text-align: center;
+  line-height: 1.2;
 }
 
 /* ── Votación ── */

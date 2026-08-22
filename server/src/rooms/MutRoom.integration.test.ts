@@ -4,6 +4,7 @@ import { Client, Room as ColyseusRoom } from 'colyseus.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startServer } from '../servidor.js';
 import {
+  crearClubDePrueba,
   crearPoolLigaDePrueba,
   crearTecnicoDePrueba,
   reiniciarContadorDePrueba,
@@ -39,6 +40,7 @@ function construirCatalogo(): CatalogoDatos {
       ...crearPoolLigaDePrueba(LIGA_ID.ARABIA_SAUDITA, POSICIONES_9, 5),
     ],
     tecnicos: Array.from({ length: 5 }, () => crearTecnicoDePrueba()),
+    clubes: Array.from({ length: 2 }, () => crearClubDePrueba()),
   };
 }
 
@@ -224,6 +226,22 @@ describe('MutRoom — integración end-to-end', () => {
       chequear();
     });
 
+    // Fase de selección de club: en orden de turno, uno por jugador.
+    for (const [jugadorId, club] of [
+      ['j1', catalogo.clubes[0]!],
+      ['j2', catalogo.clubes[1]!],
+    ] as const) {
+      const resultado = await enviarAccion(salas[jugadorId], sonda1, {
+        tipo: 'elegirClub',
+        jugadorId,
+        clubId: club.id,
+      });
+      if (!resultado.ok) {
+        throw new Error(`Selección de club rechazada para ${jugadorId}: ${resultado.error}`);
+      }
+    }
+    expect(sonda1.actual()?.faseGlobal).toBe('preparacion');
+
     // Fase de preparación: 6 sobres gratis por jugador, en paralelo y sin
     // gateo de turno (cada jugador abre los suyos cuando quiere).
     for (const jugadorId of ['j1', 'j2'] as const) {
@@ -308,6 +326,22 @@ describe('MutRoom — integración end-to-end', () => {
       room1.onStateChange(chequear);
       chequear();
     });
+
+    // Fase de selección de club: en orden de turno, uno por jugador —
+    // recién después arranca 'preparacion' (que el resto del test asume).
+    for (const [jugadorId, club] of [
+      ['j1', catalogo.clubes[0]!],
+      ['j2', catalogo.clubes[1]!],
+    ] as const) {
+      const resultado = await enviarAccion(jugadorId === 'j1' ? room1 : room2, sonda1, {
+        tipo: 'elegirClub',
+        jugadorId,
+        clubId: club.id,
+      });
+      if (!resultado.ok) {
+        throw new Error(`Selección de club rechazada para ${jugadorId}: ${resultado.error}`);
+      }
+    }
 
     const sessionIdOriginal = room2.sessionId;
     const reconnectionToken = room2.reconnectionToken;

@@ -1,5 +1,6 @@
 import { CELDAS } from '@mut/shared';
 import type { EstadoCelda, JugadorEnPartida } from '@mut/shared';
+import { escudoClubUrl } from '../../tablero/rutasImagenes.js';
 import { Celda } from './Celda.js';
 import { CampoCentral } from './CampoCentral.js';
 import { Ficha } from './Ficha.js';
@@ -43,6 +44,7 @@ export function TableroGrid({ celdas, jugadores, pasosPendientesPorJugador }: Pr
                 jugadorId={jugador.id}
                 nombre={jugador.nombre}
                 color={COLORES_FICHA[indiceGlobal % COLORES_FICHA.length] ?? '#e0e0e0'}
+                escudoUrl={jugador.clubTokenId != null ? escudoClubUrl(jugador.clubTokenId) : ''}
                 posicionTablero={jugador.posicionTablero}
                 pasosPendientes={pasosPendientesPorJugador[jugador.id] ?? 0}
                 offsetIndex={enLaMismaCelda.indexOf(jugador)}

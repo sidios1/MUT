@@ -1,4 +1,4 @@
-import type { EstadoArmado, GameState, ReferenciaEntrada, SlotArmado } from '@mut/shared';
+import type { Club, EstadoArmado, GameState, ReferenciaEntrada, SlotArmado } from '@mut/shared';
 
 /**
  * `GameState` sin `catalogo` (~4200 jugadores + técnicos — el cliente ya
@@ -13,6 +13,14 @@ export type EstadoRed = Omit<GameState, 'catalogo' | 'pools'> & {
     jugadoresExtraidos: number[];
     tecnicosExtraidos: number[];
   };
+  /**
+   * Copia de `catalogo.clubes` (207 objetos chicos, sin dato sensible ni
+   * privado) — a diferencia del resto de `catalogo`, que se omite por su
+   * tamaño (~4200 jugadores/técnicos ya empaquetados en el cliente), acá no
+   * hay motivo para no mandarlo completo: el cliente no tiene ningún otro
+   * mecanismo de carga de catálogo (ver CLAUDE.md, sin loader propio).
+   */
+  clubesDisponibles: Club[];
 };
 
 /**
@@ -71,7 +79,6 @@ function redactarArmado(armado: EstadoArmado): EstadoArmado {
 
 export function proyectarEstadoRed(estado: GameState): EstadoRed {
   const { catalogo, pools, eventos, armado, ...resto } = estado;
-  void catalogo;
   return {
     ...resto,
     armado: armado ? redactarArmado(armado) : null,
@@ -80,5 +87,6 @@ export function proyectarEstadoRed(estado: GameState): EstadoRed {
       jugadoresExtraidos: [...pools.jugadoresExtraidos],
       tecnicosExtraidos: [...pools.tecnicosExtraidos],
     },
+    clubesDisponibles: catalogo.clubes,
   };
 }

@@ -10,12 +10,14 @@ import { comprarSobre, elegirPosicionSobre } from './compras.js';
 import { abrirSobreInicial } from './preparacion.js';
 import type { Rng } from './rng.js';
 import { forzarRenegociacion } from './renegociacion.js';
+import { elegirClub } from './seleccionClub.js';
 import { declinarYSubastar, ofertarSubasta, pasarSubasta } from './subastas.js';
 import { avanzarTurno, pagarFianzaDescendido, tirarDados } from './turnos.js';
 import { votarCategoria, votarDesempateFinal } from './votacion.js';
 
 /** Fase requerida por cada tipo de acción — lo no listado exige `'tablero'` (default histórico). */
 const FASE_REQUERIDA: Partial<Record<Accion['tipo'], GameState['faseGlobal']>> = {
+  elegirClub: 'seleccionClub',
   abrirSobreInicial: 'preparacion',
   asignarSlotArmado: 'armado',
   marcarListoArmado: 'armado',
@@ -78,6 +80,8 @@ function despachar(estado: GameState, accion: Accion, rng: Rng): string | null {
   }
 
   switch (accion.tipo) {
+    case 'elegirClub':
+      return elegirClub(estado, accion.jugadorId, accion.clubId);
     case 'abrirSobreInicial':
       return abrirSobreInicial(estado, accion.jugadorId, rng);
     case 'tirarDados':

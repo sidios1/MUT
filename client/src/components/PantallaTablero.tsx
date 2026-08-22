@@ -22,6 +22,7 @@ import { useToasts } from './toasts/ToastProvider.js';
 import { PantallaArmado } from './armado/PantallaArmado.js';
 import { PantallaVotacion } from './votacion/PantallaVotacion.js';
 import { PantallaResultadoFinal } from './votacion/PantallaResultadoFinal.js';
+import { PantallaSeleccionClub } from './seleccionClub/PantallaSeleccionClub.js';
 
 interface Props {
   room: Room<EstadoSalaMut>;
@@ -128,6 +129,20 @@ export function PantallaTablero({ room, miJugadorId }: Props) {
   }
 
   const enviarAccion = (accion: Accion): void => room.send('accion', accion);
+
+  // Sección 8 gap #1: selección de club, secuencial y previa a 'preparacion'
+  // — pantalla propia, mismo criterio que armado/votación más abajo.
+  if (estado.faseGlobal === 'seleccionClub' && miJugadorId) {
+    return (
+      <div className="pantalla-tablero-cuerpo pantalla-tablero-cuerpo--centrado">
+        <PantallaSeleccionClub
+          estado={estado}
+          miJugadorId={miJugadorId}
+          enviarAccion={enviarAccion}
+        />
+      </div>
+    );
+  }
 
   // Sección 7: armado + votación son pantallas propias, no un overlay sobre
   // el tablero (a diferencia de 'preparacion', que sí lo muestra debajo en

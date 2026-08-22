@@ -15,6 +15,17 @@ export function fotoTecnicoUrl(id: number): string {
   return `/datos/imagenes/tecnicos/${id}.png`;
 }
 
+/**
+ * Igual criterio que `fotoJugadorUrl`/`logoLigaUrl`: nunca usar
+ * `Club.imagenClaraUrl`/`imagenOscuraUrl` del dataset directo (son URLs
+ * remotas de un CDN externo, mismo scrape original) — el archivo real ya
+ * está bajado a `datos/imagenes/logos-club/{id}-clara.png` /
+ * `{id}-oscura.png` (207 clubes × 2 variantes, verificado en disco).
+ */
+export function escudoClubUrl(id: number, tema: 'clara' | 'oscura' = 'clara'): string {
+  return `/datos/imagenes/logos-club/${id}-${tema}.png`;
+}
+
 const MARCO_ORO = '/datos/imagenes/cartas-fondo/rare-oro.png';
 const MARCO_PLATA = '/datos/imagenes/cartas-fondo/rare-plata.png';
 /**

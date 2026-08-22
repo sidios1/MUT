@@ -1,6 +1,7 @@
 import {
   FORMACION_POSICIONES,
   LIGAS_PRINCIPALES,
+  type Club,
   type ConfiguracionPartida,
   type GameState,
   type Jugador,
@@ -32,12 +33,15 @@ function crearJugadorEnPartida(id: string, nombre: string): JugadorEnPartida {
 }
 
 /**
- * Sección 1: presupuesto inicial de $1000M para todos, fase de preparación
- * con 6 sobres gratis por jugador antes de habilitar el tablero.
+ * Sección 1: presupuesto inicial de $1000M para todos. Arranca en
+ * `'seleccionClub'` (sección 8 gap #1) — recién al completarse esa fase
+ * `iniciarFasePreparacion` habilita los 6 sobres gratis por jugador antes
+ * de habilitar el tablero.
  */
 export function crearEstadoInicial(
   jugadores: readonly Jugador[],
   tecnicos: readonly Tecnico[],
+  clubes: readonly Club[],
   nombresJugadores: readonly string[],
   configuracion: ConfiguracionPartida,
   rng: Rng,
@@ -46,14 +50,12 @@ export function crearEstadoInicial(
     crearJugadorEnPartida(`j${i + 1}`, nombre),
   );
   const ordenAsientos = jugadoresEnPartida.map((j) => j.id);
-  const sobresAbiertosPorJugador: Record<string, number> = {};
-  for (const id of ordenAsientos) sobresAbiertosPorJugador[id] = 0;
 
   return {
     configuracion,
-    catalogo: { jugadores: [...jugadores], tecnicos: [...tecnicos] },
-    faseGlobal: 'preparacion',
-    preparacion: { sobresAbiertosPorJugador },
+    catalogo: { jugadores: [...jugadores], tecnicos: [...tecnicos], clubes: [...clubes] },
+    faseGlobal: 'seleccionClub',
+    preparacion: null,
     armado: null,
     votacion: null,
     jugadores: jugadoresEnPartida,
@@ -70,6 +72,18 @@ export function crearEstadoInicial(
     palcoDelClub: 0,
     eventos: [],
   };
+}
+
+/**
+ * Arranca la fase de apertura de sobres iniciales (llamada por
+ * `crearEstadoInicial`'s siguiente paso, `seleccionClub.ts`, al completarse
+ * la selección de club) — todos en 0, en paralelo.
+ */
+export function iniciarFasePreparacion(estado: GameState): void {
+  const sobresAbiertosPorJugador: Record<string, number> = {};
+  for (const id of estado.ordenAsientos) sobresAbiertosPorJugador[id] = 0;
+  estado.faseGlobal = 'preparacion';
+  estado.preparacion = { sobresAbiertosPorJugador };
 }
 
 /**

@@ -1,3 +1,4 @@
+import type { Club } from './club.js';
 import type { Jugador } from './jugador.js';
 import type { Tecnico } from './tecnico.js';
 
@@ -121,7 +122,7 @@ export interface JugadorEnPartida {
   presupuesto: number;
   posicionTablero: number; // 0-39
   miClub: EntradaMiClub[];
-  /** Inerte — sección 8 gap #1 del reglamento, sin lógica real todavía. */
+  /** Id de `Club` elegido en `faseGlobal === 'seleccionClub'` (sección 8 gap #1) — null hasta que le toque el turno. */
   clubTokenId: number | null;
   quebrado: boolean;
   enDescendido: boolean;
@@ -299,12 +300,13 @@ export type EventoLog =
 export interface CatalogoDatos {
   jugadores: Jugador[];
   tecnicos: Tecnico[];
+  clubes: Club[];
 }
 
 export interface GameState {
   configuracion: ConfiguracionPartida;
   catalogo: CatalogoDatos;
-  faseGlobal: 'preparacion' | 'tablero' | 'armado' | 'votacion' | 'finalizado';
+  faseGlobal: 'seleccionClub' | 'preparacion' | 'tablero' | 'armado' | 'votacion' | 'finalizado';
   preparacion: { sobresAbiertosPorJugador: Record<string, number> } | null;
   /** No-null solo durante `faseGlobal === 'armado'` (sección 7). */
   armado: EstadoArmado | null;
@@ -347,6 +349,7 @@ export interface ResultadoAccion {
 }
 
 export type Accion =
+  | { tipo: 'elegirClub'; jugadorId: string; clubId: number }
   | { tipo: 'abrirSobreInicial'; jugadorId: string }
   | { tipo: 'tirarDados'; jugadorId: string }
   | { tipo: 'comprarSobre'; jugadorId: string }

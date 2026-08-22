@@ -1,4 +1,4 @@
-import type { Jugador, Tecnico } from '@mut/shared';
+import type { Club, Jugador, Tecnico } from '@mut/shared';
 import { LIGA_ID } from '@mut/shared';
 
 let siguienteId = 1;
@@ -55,6 +55,21 @@ export function crearTecnicoDePrueba(overrides: Partial<Tecnico> = {}): Tecnico 
     ligaId: LIGA_ID.MLS,
     liga: 'Liga De Prueba',
     imagenUrl: '',
+    ...overrides,
+  };
+}
+
+export function crearClubDePrueba(overrides: Partial<Club> = {}): Club {
+  const id = overrides.id ?? siguienteId++;
+  return {
+    id,
+    nombre: `Club${id}`,
+    nombreOficial: `Club${id} De Prueba`,
+    ligaId: LIGA_ID.MLS,
+    liga: 'Liga De Prueba',
+    nacionId: 1,
+    imagenClaraUrl: '',
+    imagenOscuraUrl: '',
     ...overrides,
   };
 }

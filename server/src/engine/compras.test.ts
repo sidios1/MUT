@@ -17,7 +17,7 @@ describe('comprarSobre — celda de liga', () => {
   it('descuenta el precio de lista y pasa a esperandoEleccionPosicion', () => {
     const stJugador = crearJugadorDePrueba({ ligaId: LIGA_ID.MLS, posicion: 'ST' });
     const estado = crearEstadoDePrueba({
-      catalogo: { jugadores: [stJugador], tecnicos: [] },
+      catalogo: { jugadores: [stJugador], tecnicos: [], clubes: [] },
       faseTurno: { tipo: 'esperandoDecisionCompra', celdaIndex: 1 }, // MLS, $10M
     });
     const rng = crearRngSemilla(1);
@@ -36,7 +36,7 @@ describe('comprarSobre — celda de liga', () => {
 
   it('abre la ventana de renegociación con el precio pagado', () => {
     const estado = crearEstadoDePrueba({
-      catalogo: { jugadores: [], tecnicos: [] },
+      catalogo: { jugadores: [], tecnicos: [], clubes: [] },
       faseTurno: { tipo: 'esperandoDecisionCompra', celdaIndex: 1 },
     });
     comprarSobre(estado, 'j1', crearRngSemilla(1));
@@ -49,7 +49,7 @@ describe('comprarSobre — celda de liga', () => {
 
   it('con descuento de "Fichaje bomba" activo cobra la mitad y consume el flag', () => {
     const estado = crearEstadoDePrueba({
-      catalogo: { jugadores: [], tecnicos: [] },
+      catalogo: { jugadores: [], tecnicos: [], clubes: [] },
       jugadores: [crearJugadorEnPartidaDePrueba({ id: 'j1', descuentoProximaCompra: true })],
       ordenAsientos: ['j1'],
       faseTurno: { tipo: 'esperandoDecisionCompra', celdaIndex: 1 },
@@ -61,7 +61,7 @@ describe('comprarSobre — celda de liga', () => {
 
   it('se rechaza sin cambiar el estado si el presupuesto no alcanza', () => {
     const estado = crearEstadoDePrueba({
-      catalogo: { jugadores: [], tecnicos: [] },
+      catalogo: { jugadores: [], tecnicos: [], clubes: [] },
       jugadores: [crearJugadorEnPartidaDePrueba({ id: 'j1', presupuesto: 5 })],
       ordenAsientos: ['j1'],
       faseTurno: { tipo: 'esperandoDecisionCompra', celdaIndex: 1 }, // precio 10
@@ -75,7 +75,7 @@ describe('comprarSobre — celda de liga', () => {
 
   it('pool agotado para la posición elegida: sin sobre disponible, sin crash, ventana cancelada', () => {
     const estado = crearEstadoDePrueba({
-      catalogo: { jugadores: [], tecnicos: [] }, // ningún candidato ST en MLS
+      catalogo: { jugadores: [], tecnicos: [], clubes: [] }, // ningún candidato ST en MLS
       faseTurno: { tipo: 'esperandoDecisionCompra', celdaIndex: 1 },
     });
     const rng = crearRngSemilla(1);
@@ -92,7 +92,7 @@ describe('comprarSobre — Resto del Mundo', () => {
   it('resuelve el sorteo inmediatamente y agrega el jugador a Mi Club', () => {
     const icon = crearJugadorDePrueba({ ligaId: LIGA_ID.ICONS, posicion: 'ST' });
     const estado = crearEstadoDePrueba({
-      catalogo: { jugadores: [icon], tecnicos: [] },
+      catalogo: { jugadores: [icon], tecnicos: [], clubes: [] },
       faseTurno: { tipo: 'esperandoDecisionCompra', celdaIndex: 5 }, // Resto del Mundo, $100M
     });
     const error = comprarSobre(estado, 'j1', crearRngSemilla(1));
@@ -111,7 +111,7 @@ describe('comprarSobre — Técnicos', () => {
   it('resuelve el sorteo inmediatamente y agrega el técnico a Mi Club', () => {
     const tecnico = crearTecnicoDePrueba();
     const estado = crearEstadoDePrueba({
-      catalogo: { jugadores: [], tecnicos: [tecnico] },
+      catalogo: { jugadores: [], tecnicos: [tecnico], clubes: [] },
       faseTurno: { tipo: 'esperandoDecisionCompra', celdaIndex: 12 }, // Técnicos, $20M
     });
     const error = comprarSobre(estado, 'j1', crearRngSemilla(1));
@@ -126,7 +126,7 @@ describe('elegirPosicionSobre', () => {
   it('ejecuta el sorteo y agrega la entrada correcta a Mi Club', () => {
     const stJugador = crearJugadorDePrueba({ ligaId: LIGA_ID.MLS, posicion: 'ST' });
     const estado = crearEstadoDePrueba({
-      catalogo: { jugadores: [stJugador], tecnicos: [] },
+      catalogo: { jugadores: [stJugador], tecnicos: [], clubes: [] },
       faseTurno: {
         tipo: 'esperandoEleccionPosicion',
         celdaIndex: 1,
@@ -171,7 +171,7 @@ describe('elegirPosicionSobre', () => {
       rating: 60,
     });
     const estado = crearEstadoDePrueba({
-      catalogo: { jugadores: [stJugador, camJugador], tecnicos: [] },
+      catalogo: { jugadores: [stJugador, camJugador], tecnicos: [], clubes: [] },
       faseTurno: {
         tipo: 'esperandoEleccionPosicion',
         celdaIndex: 1,

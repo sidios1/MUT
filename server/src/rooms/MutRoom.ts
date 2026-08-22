@@ -25,6 +25,7 @@ type TimerDelayed = ReturnType<Room<MutRoomState>['clock']['setTimeout']>;
 
 /** Acciones atadas al turno global — ver `esTurnoDe` en engine/bankruptcy.ts. */
 const ACCIONES_TURNO_GATEADAS = new Set<Accion['tipo']>([
+  'elegirClub',
   'tirarDados',
   'comprarSobre',
   'declinarYSubastar',
@@ -120,6 +121,7 @@ export class MutRoom extends Room<MutRoomState> {
     this.estado = crearEstadoInicial(
       this.catalogo.jugadores,
       this.catalogo.tecnicos,
+      this.catalogo.clubes,
       nombresJugadores,
       this.configuracion,
       this.rng,

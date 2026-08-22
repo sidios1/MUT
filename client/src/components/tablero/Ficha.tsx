@@ -6,7 +6,10 @@ const MS_POR_CELDA = 300;
 interface Props {
   jugadorId: string;
   nombre: string;
+  /** Anillo de color — sigue distinguiendo jugadores de un vistazo cuando dos escudos lucen parecidos. */
   color: string;
+  /** `imagenClaraUrl` del club elegido en `faseGlobal:'seleccionClub'` (sección 8 gap #1). */
+  escudoUrl: string;
   /** Posición final real (la que ya tiene el GameState). */
   posicionTablero: number;
   /** Cuántas celdas animar antes de llegar a `posicionTablero` (0 = sin animación, salto directo). */
@@ -26,6 +29,7 @@ export function Ficha({
   jugadorId,
   nombre,
   color,
+  escudoUrl,
   posicionTablero,
   pasosPendientes,
   offsetIndex,
@@ -74,10 +78,12 @@ export function Ficha({
         position: 'absolute',
         left: x + dx - 8,
         top: y + dy - 8,
-        background: color,
+        borderColor: color,
       }}
       title={nombre}
       data-jugador-id={jugadorId}
-    />
+    >
+      <img className="tablero-ficha-escudo" src={escudoUrl} alt="" />
+    </div>
   );
 }

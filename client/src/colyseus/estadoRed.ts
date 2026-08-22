@@ -1,4 +1,4 @@
-import type { GameState } from '@mut/shared';
+import type { Club, GameState } from '@mut/shared';
 
 /**
  * Duplicado deliberado de `EstadoRed` (server/src/rooms/proyeccion.ts). El
@@ -12,4 +12,5 @@ export type EstadoRed = Omit<GameState, 'catalogo' | 'pools'> & {
     jugadoresExtraidos: number[];
     tecnicosExtraidos: number[];
   };
+  clubesDisponibles: Club[];
 };

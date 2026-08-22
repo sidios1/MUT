@@ -5,6 +5,7 @@ import { reducirEstado } from './reducer.js';
 import { crearEstadoInicial, SOBRES_INICIALES_POR_JUGADOR } from './preparacion.js';
 import { crearRngSemilla } from './rng.js';
 import {
+  crearClubDePrueba,
   crearJugadorDePrueba,
   crearPoolLigaDePrueba,
   crearTecnicoDePrueba,
@@ -65,8 +66,9 @@ describe('reducirEstado — validación', () => {
     expect(resultado.error).not.toBeNull();
   });
 
-  it('rechaza tirarDados durante la fase de preparación', () => {
+  it('rechaza tirarDados recién arrancada la partida (fase de selección de club)', () => {
     const estado = crearEstadoInicial(
+      [],
       [],
       [],
       ['Ana', 'Beto'],
@@ -82,6 +84,7 @@ describe('reducirEstado — validación', () => {
   });
 
   it.each([
+    ['elegirClub', { tipo: 'elegirClub', jugadorId: 'j1', clubId: 1 }],
     [
       'asignarSlotArmado',
       { tipo: 'asignarSlotArmado', jugadorId: 'j1', slot: 'DC', entrada: null },
@@ -247,15 +250,28 @@ describe('reducirEstado — partida de humo', () => {
       ...crearPoolLigaDePrueba(LIGA_ID.ICONS, ['ST'], 5),
     ];
     const tecnicosCatalogo = Array.from({ length: 5 }, () => crearTecnicoDePrueba());
+    const clubesCatalogo = [crearClubDePrueba(), crearClubDePrueba()];
 
     let estado: GameState = crearEstadoInicial(
       jugadoresCatalogo,
       tecnicosCatalogo,
+      clubesCatalogo,
       ['Ana', 'Beto'],
       { totalRondas: 3 },
       crearRngSemilla(1),
     );
     const rng = crearRngSemilla(42);
+
+    // Fase de selección de club: en orden de turno, uno por jugador.
+    for (const [jugadorId, club] of [
+      ['j1', clubesCatalogo[0]!],
+      ['j2', clubesCatalogo[1]!],
+    ] as const) {
+      const r = reducirEstado(estado, { tipo: 'elegirClub', jugadorId, clubId: club.id }, rng);
+      expect(r.error).toBeNull();
+      estado = r.estado;
+    }
+    expect(estado.faseGlobal).toBe('preparacion');
 
     // Fase de preparación: 6 sobres gratis por jugador.
     for (const jugadorId of ['j1', 'j2']) {

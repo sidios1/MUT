@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { JugadoresDataset, TecnicosDataset } from '@mut/shared';
+import type { ClubesDataset, JugadoresDataset, TecnicosDataset } from '@mut/shared';
 import { FORMACION_POSICIONES, LIGAS_PRINCIPALES } from '@mut/shared';
 import { describe, expect, it } from 'vitest';
 import { poolLigaPosicion, poolRestoDelMundo, poolTecnicos } from './pools.js';
@@ -31,13 +31,15 @@ function loadJson<T>(path: string): T {
 const datosDir = resolveDatosDir();
 const jugadoresDataset = loadJson<JugadoresDataset>(join(datosDir, 'jugadores_monopoly.json'));
 const tecnicosDataset = loadJson<TecnicosDataset>(join(datosDir, 'tecnicos_monopoly.json'));
+const clubesDataset = loadJson<ClubesDataset>(join(datosDir, 'clubes_monopoly.json'));
 
 describe('dataset real — crearEstadoInicial a escala completa', () => {
-  it('no explota con los 4200 jugadores y 27 técnicos reales', () => {
+  it('no explota con los 4200 jugadores, 27 técnicos y 207 clubes reales', () => {
     expect(() =>
       crearEstadoInicial(
         jugadoresDataset.jugadores,
         tecnicosDataset.tecnicos,
+        clubesDataset.clubes,
         ['Ana', 'Beto', 'Carlos'],
         { totalRondas: 10 },
         crearRngSemilla(1),

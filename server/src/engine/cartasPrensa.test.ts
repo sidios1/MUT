@@ -244,7 +244,7 @@ describe('carta 13 — Doble fichaje', () => {
     const stJugador = crearJugadorDePrueba({ ligaId: LIGA_ID.MLS, posicion: 'ST' });
     const camJugador = crearJugadorDePrueba({ ligaId: LIGA_ID.MLS, posicion: 'CAM' });
     const estado = estadoConCarta(13, {
-      catalogo: { jugadores: [stJugador, camJugador], tecnicos: [] },
+      catalogo: { jugadores: [stJugador, camJugador], tecnicos: [], clubes: [] },
       jugadores: [crearJugadorEnPartidaDePrueba({ id: 'j1', posicionTablero: 1 })], // MLS
     });
     robarYAplicarCarta(estado, 'j1', crearRngSemilla(1));
@@ -291,7 +291,7 @@ describe('carta 16 — Cambio de agente', () => {
     const viejo = crearJugadorDePrueba({ ligaId: LIGA_ID.MLS, posicion: 'ST' });
     const nuevo = crearJugadorDePrueba({ ligaId: LIGA_ID.MLS, posicion: 'ST' });
     const estado = estadoConCarta(16, {
-      catalogo: { jugadores: [nuevo], tecnicos: [] },
+      catalogo: { jugadores: [nuevo], tecnicos: [], clubes: [] },
       jugadores: [
         crearJugadorEnPartidaDePrueba({
           id: 'j1',
