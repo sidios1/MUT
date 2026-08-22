@@ -18,7 +18,7 @@ export function ListaJugadores({ jugadores, jugadorEnTurnoId }: Props) {
             {jugador.nombre}
             {jugador.quebrado ? ' (quebrado)' : jugador.enDescendido ? ' (Descendido)' : ''}
           </span>
-          <span>${jugador.presupuesto}M</span>
+          <span className="jugador-presupuesto">${jugador.presupuesto}M</span>
         </div>
       ))}
     </div>

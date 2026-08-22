@@ -115,86 +115,95 @@ export function PantallaTablero({ room, miJugadorId }: Props) {
 
   return (
     <div className="pantalla-tablero-cuerpo">
-      <div style={{ position: 'relative', width: 1000, height: 1000 }}>
-        <TableroGrid
-          celdas={estado.celdas}
-          jugadores={estado.jugadores}
-          pasosPendientesPorJugador={estado.faseGlobal === 'preparacion' ? {} : pasosPendientes}
-        />
-
-        {/* Depende de que App.tsx nunca desmonte <Tablero> al pasar de
-            'preparacion' a 'tablero' (solo monta una vez que estadoJuego no es
-            null) — por eso colasPorJugador y este carril sobreviven intactos
-            la transición de fase, incondicional a faseGlobal. */}
-        <RevelacionesActivas
-          colasPorJugador={colasPorJugador}
-          nombrePorJugador={nombrePorJugador}
-          miJugadorId={miJugadorId}
-          ligasPrincipales={LIGAS_PRINCIPALES}
-          onTerminada={onTerminadaRevelacion}
-        />
-
-        {estado.faseGlobal === 'preparacion' && miJugadorId && (
-          <PreparacionSobres
+      <div className="pantalla-tablero-columna">
+        {estado.faseGlobal === 'tablero' && miJugadorId && (
+          <HudSuperior
             estado={estado}
             miJugadorId={miJugadorId}
-            enviarAccion={enviarAccion}
-            bloqueado={bloqueadoPorRevelacion}
+            onTirarDados={() => enviarAccion({ tipo: 'tirarDados', jugadorId: miJugadorId })}
           />
         )}
 
-        {estado.faseGlobal === 'tablero' && miJugadorId && (
-          <>
-            <HudSuperior
+        {/* 1020 = los 1000px de .tablero-grid + el marco de .tablero-marco
+            (9px padding + 1px border por lado, ver estilos-tablero.css) —
+            si este wrapper se queda en 1000, el marco desborda su propia
+            caja y ese desborde termina forzando un scroll interno en #root
+            (ver estilos-hud.css). */}
+        <div style={{ position: 'relative', width: 1020, height: 1020 }}>
+          <TableroGrid
+            celdas={estado.celdas}
+            jugadores={estado.jugadores}
+            pasosPendientesPorJugador={estado.faseGlobal === 'preparacion' ? {} : pasosPendientes}
+          />
+
+          {/* Depende de que App.tsx nunca desmonte <Tablero> al pasar de
+              'preparacion' a 'tablero' (solo monta una vez que estadoJuego no es
+              null) — por eso colasPorJugador y este carril sobreviven intactos
+              la transición de fase, incondicional a faseGlobal. */}
+          <RevelacionesActivas
+            colasPorJugador={colasPorJugador}
+            nombrePorJugador={nombrePorJugador}
+            miJugadorId={miJugadorId}
+            ligasPrincipales={LIGAS_PRINCIPALES}
+            onTerminada={onTerminadaRevelacion}
+          />
+
+          {estado.faseGlobal === 'preparacion' && miJugadorId && (
+            <PreparacionSobres
               estado={estado}
               miJugadorId={miJugadorId}
-              onTirarDados={() => enviarAccion({ tipo: 'tirarDados', jugadorId: miJugadorId })}
+              enviarAccion={enviarAccion}
+              bloqueado={bloqueadoPorRevelacion}
             />
+          )}
 
-            {mostrarMiClub && miJugador && (
-              <MiClub jugador={miJugador} onCerrar={() => setMostrarMiClub(false)} />
-            )}
+          {estado.faseGlobal === 'tablero' && miJugadorId && (
+            <>
+              {mostrarMiClub && miJugador && (
+                <MiClub jugador={miJugador} onCerrar={() => setMostrarMiClub(false)} />
+              )}
 
-            {estado.faseTurno.tipo === 'esperandoDecisionCompra' && (
-              <ModalDecisionCompra
-                celdaIndex={estado.faseTurno.celdaIndex}
-                esMiTurno={esMiTurno}
-                jugadorId={miJugadorId}
-                nombreJugadorEnTurno={nombreJugadorEnTurno}
-                enviarAccion={enviarAccion}
-              />
-            )}
+              {estado.faseTurno.tipo === 'esperandoDecisionCompra' && (
+                <ModalDecisionCompra
+                  celdaIndex={estado.faseTurno.celdaIndex}
+                  esMiTurno={esMiTurno}
+                  jugadorId={miJugadorId}
+                  nombreJugadorEnTurno={nombreJugadorEnTurno}
+                  enviarAccion={enviarAccion}
+                />
+              )}
 
-            {estado.faseTurno.tipo === 'subastaEnCurso' && estado.faseSubasta && (
-              <ModalSubasta
-                subasta={estado.faseSubasta}
-                nombrePorJugador={nombrePorJugador}
-                miJugadorId={miJugadorId}
-                enviarAccion={enviarAccion}
-              />
-            )}
+              {estado.faseTurno.tipo === 'subastaEnCurso' && estado.faseSubasta && (
+                <ModalSubasta
+                  subasta={estado.faseSubasta}
+                  nombrePorJugador={nombrePorJugador}
+                  miJugadorId={miJugadorId}
+                  enviarAccion={enviarAccion}
+                />
+              )}
 
-            {estado.faseTurno.tipo === 'esperandoEleccionPosicion' && (
-              <ModalEleccionPosicion
-                esMiTurno={esMiTurno}
-                jugadorId={miJugadorId}
-                sobresPendientes={estado.faseTurno.sobresPendientes}
-                enviarAccion={enviarAccion}
-                bloqueado={bloqueadoPorRevelacion}
-              />
-            )}
+              {estado.faseTurno.tipo === 'esperandoEleccionPosicion' && (
+                <ModalEleccionPosicion
+                  esMiTurno={esMiTurno}
+                  jugadorId={miJugadorId}
+                  sobresPendientes={estado.faseTurno.sobresPendientes}
+                  enviarAccion={enviarAccion}
+                  bloqueado={bloqueadoPorRevelacion}
+                />
+              )}
 
-            {estado.faseTurno.tipo === 'esperandoEleccionCarta' && (
-              <ModalEleccionCarta
-                carta={estado.faseTurno.carta}
-                esMiTurno={esMiTurno}
-                jugadorId={miJugadorId}
-                jugadores={estado.jugadores}
-                enviarAccion={enviarAccion}
-              />
-            )}
-          </>
-        )}
+              {estado.faseTurno.tipo === 'esperandoEleccionCarta' && (
+                <ModalEleccionCarta
+                  carta={estado.faseTurno.carta}
+                  esMiTurno={esMiTurno}
+                  jugadorId={miJugadorId}
+                  jugadores={estado.jugadores}
+                  enviarAccion={enviarAccion}
+                />
+              )}
+            </>
+          )}
+        </div>
       </div>
 
       {estado.faseGlobal === 'tablero' && miJugadorId && (

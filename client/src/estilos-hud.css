@@ -8,15 +8,10 @@
  */
 
 .hud-top {
-  position: absolute;
-  top: 0.8rem;
-  left: 0;
-  right: 0;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   gap: 1rem;
   padding: 0 0.8rem;
-  pointer-events: none;
   font-family: system-ui, sans-serif;
   color: #e8ecf1;
 }
@@ -87,7 +82,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background: rgba(13, 18, 24, 0.8);
+  background: rgba(13, 18, 24, 0.96);
   border: 1px solid #2a3442;
   border-radius: 8px;
   padding: 0.3rem 0.6rem;
@@ -104,6 +99,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   flex: 1;
+}
+
+.jugador-presupuesto {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .avatar-mini {
@@ -228,12 +228,47 @@
   color: #c3cbd4;
 }
 
+/*
+ * Red de seguridad: .pantalla-tablero-cuerpo se centra con margin: 0 auto
+ * a su ancho de contenido real (~1340px). BrowserWindow fija un
+ * minWidth/minHeight mayor a eso (ver desktop/src/main/index.ts), así que
+ * en el caso normal esto nunca se activa — pero si la ventana igual queda
+ * más angosta (redimensionada, o el cliente corriendo suelto en un
+ * navegador angosto durante desarrollo), sin overflow-x el contenido
+ * recortado sería invisible e inalcanzable en vez de scrolleable.
+ *
+ * Deliberadamente SOLO en `html`, no repetido en `body`/`#root`: ese es el
+ * único elemento que siempre coincide con el viewport real (es la regla del
+ * "initial containing block"). Repetirlo en los 3 niveles crea 3
+ * contenedores de scroll independientes — cualquier desborde de un
+ * descendiente (ej. el marco del tablero, ver .tablero-marco) queda
+ * atrapado por el más cercano (#root) en vez de subir al único que importa,
+ * y ese scroll interno le resta ancho a la caja contenedora contra la que
+ * `.pantalla-tablero-cuerpo` centra con margin:auto — rompe el centrado Y
+ * agrega un segundo scrollbar redundante al mismo tiempo. Confirmado en una
+ * ventana de Electron real: con overflow-x:auto también en `#root`,
+ * `#root.scrollHeight` (1118px) > `#root.clientHeight` (1098px) por el
+ * desborde del marco, y esos ~17px de scrollbar interno se descontaban del
+ * ancho de centrado. `body`/`#root` se quedan en overflow:visible (default)
+ * y simplemente heredan el único scroll de `html`.
+ */
+html {
+  overflow-x: auto;
+}
+
 .pantalla-tablero-cuerpo {
   display: flex;
   align-items: flex-start;
   gap: 1.2rem;
   width: fit-content;
   margin: 0 auto;
+}
+
+.pantalla-tablero-columna {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  width: 1000px;
 }
 
 .hud-sidebar {

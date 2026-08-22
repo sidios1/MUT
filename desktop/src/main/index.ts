@@ -6,7 +6,7 @@ import { obtenerDireccionesIPv4Locales } from './red.js';
 import { detenerServidorEmbebido, iniciarServidorEmbebido } from './servidor-embebido.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const CLIENT_DEV_URL = process.env.MUT_CLIENT_DEV_URL ?? 'http://localhost:5173';
+const CLIENT_DEV_URL = process.env.MUT_CLIENT_DEV_URL ?? 'http://127.0.0.1:5173';
 
 // Permite correr host + invitado en la misma PC durante desarrollo sin que
 // se pisen el userData/lock de Electron (cada instancia con su propio sufijo).
@@ -16,8 +16,10 @@ if (process.env.MUT_USERDATA_SUFFIX) {
 
 function crearVentanaPrincipal(): BrowserWindow {
   const ventana = new BrowserWindow({
-    width: 1000,
-    height: 700,
+    width: 1400,
+    height: 900,
+    minWidth: 1400,
+    minHeight: 900,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,

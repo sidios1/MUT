@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import type { EntradaMiClub } from '@mut/shared';
 import { acentoEntrada } from '../../tablero/paletaLigas.js';
 import { AperturaSobre } from './AperturaSobre.js';
@@ -39,7 +40,14 @@ export function RevelacionesActivas({
 
   const escala = jugadoresActivos.length > 1 ? 0.55 : 1;
 
-  return (
+  // Portal directo a <body>: .sobre-carriles es position:fixed y necesita
+  // centrarse contra el viewport real. Si quedara anidado bajo el tablero,
+  // cualquier ancestro con transform/filter/perspective (varios ya existen
+  // más abajo en este mismo subárbol, ej. .sobre-carta-envoltorio con
+  // perspective) redefiniría su containing block y rompería el centrado —
+  // el portal lo saca de ese árbol por completo, sin depender de que ningún
+  // ancestro futuro se mantenga "limpio" de esas propiedades.
+  return createPortal(
     <div className="sobre-carriles">
       {jugadoresActivos.map((jugadorId) => {
         const cola = colasPorJugador[jugadorId] ?? [];
@@ -59,6 +67,7 @@ export function RevelacionesActivas({
           </div>
         );
       })}
-    </div>
+    </div>,
+    document.body,
   );
 }
