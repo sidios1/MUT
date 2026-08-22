@@ -51,5 +51,9 @@ export function formatoEvento(evento: EventoLog, ctx: ContextoFormatoEvento): st
       return `${nombreDe(ctx, evento.jugadorId)} entró a Descendido (${TEXTO_MOTIVO[evento.motivo]})`;
     case 'quiebra':
       return `${nombreDe(ctx, evento.jugadorId)} quebró`;
+    case 'categoriaResuelta':
+      return `${nombreDe(ctx, evento.ganadorId)} ganó la categoría ${evento.slot}`;
+    case 'resultadoFinal':
+      return `¡${nombreDe(ctx, evento.ganadorId)} ganó la partida!`;
   }
 }

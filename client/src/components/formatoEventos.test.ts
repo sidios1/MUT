@@ -74,4 +74,15 @@ describe('formatoEvento', () => {
       expect(texto).toContain(TEXTO_CARTA_PRENSA[carta]);
     }
   });
+
+  it('categoriaResuelta', () => {
+    const texto = formatoEvento({ tipo: 'categoriaResuelta', slot: 'DC', ganadorId: 'j1' }, ctx);
+    expect(texto).toContain('Ana');
+    expect(texto).toContain('DC');
+  });
+
+  it('resultadoFinal', () => {
+    const texto = formatoEvento({ tipo: 'resultadoFinal', ganadorId: 'j2' }, ctx);
+    expect(texto).toContain('Beto');
+  });
 });

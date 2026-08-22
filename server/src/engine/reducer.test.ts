@@ -80,6 +80,79 @@ describe('reducirEstado — validación', () => {
     );
     expect(resultado.error).not.toBeNull();
   });
+
+  it.each([
+    [
+      'asignarSlotArmado',
+      { tipo: 'asignarSlotArmado', jugadorId: 'j1', slot: 'DC', entrada: null },
+    ],
+    ['marcarListoArmado', { tipo: 'marcarListoArmado', jugadorId: 'j1' }],
+    ['votarCategoria', { tipo: 'votarCategoria', jugadorId: 'j1', slot: 'DC', candidatoId: 'j1' }],
+    ['votarDesempateFinal', { tipo: 'votarDesempateFinal', jugadorId: 'j1', candidatoId: 'j1' }],
+  ] as const)('rechaza %s fuera de su fase (gate por FASE_REQUERIDA)', (_nombre, accion) => {
+    const estado = crearEstadoDePrueba(); // faseGlobal: 'tablero'
+    const resultado = reducirEstado(estado, accion, crearRngSemilla(1));
+    expect(resultado.error).not.toBeNull();
+    expect(resultado.estado).toBe(estado);
+  });
+
+  it('red de seguridad: una acción de votación llegada después del deadline de armado fuerza la transición antes de evaluarse', () => {
+    const estado = crearEstadoDePrueba({
+      faseGlobal: 'armado',
+      armado: {
+        deadline: 1_000,
+        asignaciones: {
+          j1: { DC: { tipo: 'jugador', jugadorId: 1 } },
+          j2: { DC: { tipo: 'jugador', jugadorId: 2 } },
+        },
+        listos: { j1: false, j2: false },
+      },
+      jugadores: [
+        crearJugadorEnPartidaDePrueba({ id: 'j1' }),
+        crearJugadorEnPartidaDePrueba({ id: 'j2' }),
+      ],
+      ordenAsientos: ['j1', 'j2'],
+    });
+
+    const resultado = reducirEstado(
+      estado,
+      { tipo: 'votarCategoria', jugadorId: 'j1', slot: 'DC', candidatoId: 'j1' },
+      crearRngSemilla(1),
+      2_000, // "ahora" posterior al deadline (1_000)
+    );
+
+    expect(resultado.error).toBeNull();
+    expect(resultado.estado.faseGlobal).toBe('votacion');
+    expect(resultado.estado.armado).toBeNull();
+    const categoriaDC = resultado.estado.votacion!.categorias.find((c) => c.slot === 'DC')!;
+    expect(categoriaDC.votos).toEqual({ j1: 'j1' });
+  });
+
+  it('el safety net no dispara si el deadline todavía no venció', () => {
+    const estado = crearEstadoDePrueba({
+      faseGlobal: 'armado',
+      armado: {
+        deadline: 10_000,
+        asignaciones: { j1: {}, j2: {} },
+        listos: { j1: false, j2: false },
+      },
+      jugadores: [
+        crearJugadorEnPartidaDePrueba({ id: 'j1' }),
+        crearJugadorEnPartidaDePrueba({ id: 'j2' }),
+      ],
+      ordenAsientos: ['j1', 'j2'],
+    });
+    // Solo j1 confirma "Listo" — falta j2, así que la fase no debería
+    // completarse todavía (ni por "todos listos" ni por el safety net).
+    const resultado = reducirEstado(
+      estado,
+      { tipo: 'marcarListoArmado', jugadorId: 'j1' },
+      crearRngSemilla(1),
+      2_000,
+    );
+    expect(resultado.error).toBeNull();
+    expect(resultado.estado.faseGlobal).toBe('armado');
+  });
 });
 
 function celdasCon(indice: number, celda: EstadoCelda): EstadoCelda[] {
@@ -211,6 +284,32 @@ describe('reducirEstado — partida de humo', () => {
 
 /** Conductor determinístico simple: siempre la opción más "conservadora" disponible, para ejercitar el reducer de punta a punta sin trabarse. */
 function elegirAccionAutomatica(estado: GameState): Accion {
+  if (estado.faseGlobal === 'armado') {
+    // Nadie asigna ninguna carta: ejercita el camino de armado 100% vacío
+    // (empate global 0-0 entre todos, resuelto por desempate final).
+    const jugadorId = estado.ordenAsientos.find((id) => !estado.armado!.listos[id])!;
+    return { tipo: 'marcarListoArmado', jugadorId };
+  }
+
+  if (estado.faseGlobal === 'votacion') {
+    const votacion = estado.votacion!;
+    if (votacion.desempateFinal) {
+      const desempate = votacion.desempateFinal;
+      const jugadorId = estado.ordenAsientos.find((id) => desempate.votos[id] === undefined)!;
+      return { tipo: 'votarDesempateFinal', jugadorId, candidatoId: desempate.empatados[0]! };
+    }
+    const categoria = votacion.categorias.find(
+      (c) => c.ganadorId === null && c.candidatos.length > 0,
+    )!;
+    const jugadorId = estado.ordenAsientos.find((id) => categoria.votos[id] === undefined)!;
+    return {
+      tipo: 'votarCategoria',
+      jugadorId,
+      slot: categoria.slot,
+      candidatoId: categoria.candidatos[0]!,
+    };
+  }
+
   const jugadorId = estado.ordenAsientos[estado.turnoActualIndex]!;
 
   switch (estado.faseTurno.tipo) {

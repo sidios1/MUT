@@ -1,4 +1,5 @@
 import type { Accion, GameState, ResultadoAccion } from '@mut/shared';
+import { asignarSlotArmado, marcarListoArmado, venceFaseArmado } from './armado.js';
 import {
   activarDobleFichaje,
   declinarEleccionCarta,
@@ -11,16 +12,42 @@ import type { Rng } from './rng.js';
 import { forzarRenegociacion } from './renegociacion.js';
 import { declinarYSubastar, ofertarSubasta, pasarSubasta } from './subastas.js';
 import { avanzarTurno, pagarFianzaDescendido, tirarDados } from './turnos.js';
+import { votarCategoria, votarDesempateFinal } from './votacion.js';
+
+/** Fase requerida por cada tipo de acción — lo no listado exige `'tablero'` (default histórico). */
+const FASE_REQUERIDA: Partial<Record<Accion['tipo'], GameState['faseGlobal']>> = {
+  abrirSobreInicial: 'preparacion',
+  asignarSlotArmado: 'armado',
+  marcarListoArmado: 'armado',
+  votarCategoria: 'votacion',
+  votarDesempateFinal: 'votacion',
+};
 
 /**
- * Único punto de entrada del motor: `(GameState, Accion) → GameState`, sin
- * red, sin I/O, sin `Math.random` directo (todo el azar pasa por `rng`).
- * Clona el estado una vez (copy-on-write vía `structuredClone`, soporta
- * `Set` nativamente en Node 22) y despacha a cada módulo, que muta el clon
- * imperativamente — la referencia `estado` recibida nunca se toca.
+ * Único punto de entrada del motor: `(GameState, Accion, Rng, ahora?) →
+ * GameState`. `ahora` es un 4º parámetro opcional (default `Date.now()`,
+ * compatible con todos los call sites existentes) que solo se usa como red
+ * de seguridad de la fase de armado (ver más abajo) — sin red, sin I/O, sin
+ * `Math.random` directo (todo el azar pasa por `rng`). Clona el estado una
+ * vez (copy-on-write vía `structuredClone`, soporta `Set` nativamente en
+ * Node 22) y despacha a cada módulo, que muta el clon imperativamente — la
+ * referencia `estado` recibida nunca se toca.
  */
-export function reducirEstado(estado: GameState, accion: Accion, rng: Rng): ResultadoAccion {
+export function reducirEstado(
+  estado: GameState,
+  accion: Accion,
+  rng: Rng,
+  ahora: number = Date.now(),
+): ResultadoAccion {
   const clon = structuredClone(estado);
+
+  // Red de seguridad: si el timer de la Room no llegó a disparar por algún
+  // motivo, cualquier acción que llegue después del deadline de armado
+  // fuerza la transición a votación ANTES de evaluarse contra esa acción.
+  if (clon.faseGlobal === 'armado' && clon.armado && ahora >= clon.armado.deadline) {
+    venceFaseArmado(clon);
+  }
+
   const error = despachar(clon, accion, rng);
   if (error) {
     return { estado, error };
@@ -35,7 +62,7 @@ export function reducirEstado(estado: GameState, accion: Accion, rng: Rng): Resu
     clon.pendienteAvanzarTurno
   ) {
     clon.pendienteAvanzarTurno = false;
-    avanzarTurno(clon);
+    avanzarTurno(clon, ahora);
   }
 
   return { estado: clon, error: null };
@@ -45,12 +72,9 @@ function despachar(estado: GameState, accion: Accion, rng: Rng): string | null {
   if (estado.faseGlobal === 'finalizado') {
     return 'La partida ya terminó';
   }
-  if (accion.tipo === 'abrirSobreInicial') {
-    if (estado.faseGlobal !== 'preparacion') {
-      return 'No estamos en la fase de preparación';
-    }
-  } else if (estado.faseGlobal !== 'tablero') {
-    return 'Todavía estamos en la fase de preparación';
+  const faseRequerida = FASE_REQUERIDA[accion.tipo] ?? 'tablero';
+  if (estado.faseGlobal !== faseRequerida) {
+    return `Esta acción no corresponde a la fase actual (${estado.faseGlobal})`;
   }
 
   switch (accion.tipo) {
@@ -80,5 +104,13 @@ function despachar(estado: GameState, accion: Accion, rng: Rng): string | null {
       return elegirCambioDeAgente(estado, accion.jugadorId, accion.jugadorObjetivoId, rng);
     case 'declinarEleccionCarta':
       return declinarEleccionCarta(estado, accion.jugadorId);
+    case 'asignarSlotArmado':
+      return asignarSlotArmado(estado, accion.jugadorId, accion.slot, accion.entrada);
+    case 'marcarListoArmado':
+      return marcarListoArmado(estado, accion.jugadorId);
+    case 'votarCategoria':
+      return votarCategoria(estado, accion.jugadorId, accion.slot, accion.candidatoId);
+    case 'votarDesempateFinal':
+      return votarDesempateFinal(estado, accion.jugadorId, accion.candidatoId);
   }
 }

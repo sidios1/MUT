@@ -1,6 +1,7 @@
 import type { Client } from '@colyseus/core';
 import { Room } from '@colyseus/core';
 import type { Accion, CatalogoDatos, ConfiguracionPartida, GameState } from '@mut/shared';
+import { venceFaseArmado } from '../engine/armado.js';
 import { esTurnoDe } from '../engine/bankruptcy.js';
 import { crearEstadoInicial } from '../engine/preparacion.js';
 import { reducirEstado } from '../engine/reducer.js';
@@ -10,6 +11,17 @@ import { MutRoomState } from './MutRoomState.js';
 import { proyectarEstadoRed } from './proyeccion.js';
 
 export const MUT_ROOM_NAME = 'mut';
+
+/**
+ * Tipo del objeto que devuelve `this.clock.setTimeout` — derivado por
+ * indexed access en vez de `import ... from '@colyseus/timer'` directo:
+ * ese paquete es una dependencia transitiva de `@colyseus/core` (0.16.x),
+ * no una dependencia directa de `server/package.json`, así que no es
+ * resoluble como módulo propio bajo pnpm estricto. TypeScript sí lo
+ * resuelve igual porque `Room.d.ts` (dentro de `@colyseus/core`) lo
+ * importa desde su propio `node_modules` anidado.
+ */
+type TimerDelayed = ReturnType<Room<MutRoomState>['clock']['setTimeout']>;
 
 /** Acciones atadas al turno global — ver `esTurnoDe` en engine/bankruptcy.ts. */
 const ACCIONES_TURNO_GATEADAS = new Set<Accion['tipo']>([
@@ -54,6 +66,7 @@ export class MutRoom extends Room<MutRoomState> {
   private cantidadJugadores = 0;
   private jugadoresPendientes: { sessionId: string; nombre: string }[] = [];
   private jugadorIdPorSession = new Map<string, string>();
+  private timerArmado: TimerDelayed | null = null;
 
   onCreate(options: OpcionesCreacion): void {
     if (!options.catalogo || !options.configuracion || !options.cantidadJugadores) {
@@ -191,6 +204,7 @@ export class MutRoom extends Room<MutRoomState> {
       return;
     }
 
+    const faseAnterior = this.estado.faseGlobal;
     const resultado = reducirEstado(this.estado, mensaje, this.rng);
     if (resultado.error) {
       this.logger.info('acción rechazada: motor', {
@@ -204,6 +218,7 @@ export class MutRoom extends Room<MutRoomState> {
     }
 
     this.estado = resultado.estado;
+    this.sincronizarTimerArmado(faseAnterior);
     this.logger.info('acción aplicada', {
       roomId: this.roomId,
       sessionId: client.sessionId,
@@ -211,6 +226,42 @@ export class MutRoom extends Room<MutRoomState> {
       faseGlobal: this.estado.faseGlobal,
       rondaActual: this.estado.rondaActual,
     });
+    this.sincronizarEstado();
+  }
+
+  /**
+   * Programa (o cancela) el timer real de los 5 minutos de armado (sección
+   * 7) según la transición de fase que acaba de aplicar el reducer. Es
+   * solo una conveniencia de UX — el reducer ya trae su propia red de
+   * seguridad (`reducirEstado` fuerza el vencimiento igual si una acción
+   * llega tarde), así que si este timer no llegara a disparar por algún
+   * motivo, la partida no queda trabada.
+   */
+  private sincronizarTimerArmado(faseAnterior: GameState['faseGlobal']): void {
+    if (!this.estado) return;
+    if (faseAnterior !== 'armado' && this.estado.faseGlobal === 'armado') {
+      const msRestantes = Math.max(this.estado.armado!.deadline - Date.now(), 0);
+      this.timerArmado = this.clock.setTimeout(() => this.venceArmado(), msRestantes);
+    } else if (faseAnterior === 'armado' && this.estado.faseGlobal !== 'armado') {
+      this.timerArmado?.clear();
+      this.timerArmado = null;
+    }
+  }
+
+  /**
+   * Única transición que no pasa por `reducirEstado`/`despachar`: es de
+   * sistema (dispara el timer de la Room, no una `Accion` de un cliente),
+   * así que no tiene sentido pasar por la validación de identidad/forma de
+   * `manejarAccion`. Sigue el mismo patrón de clonado que el reducer — el
+   * `estado` interno nunca se muta in-place fuera de un clon.
+   */
+  private venceArmado(): void {
+    this.timerArmado = null;
+    if (!this.estado || this.estado.faseGlobal !== 'armado') return; // ya transicionó por otra vía
+    const clon = structuredClone(this.estado);
+    venceFaseArmado(clon);
+    this.estado = clon;
+    this.logger.info('armado vencido por timer', { roomId: this.roomId });
     this.sincronizarEstado();
   }
 

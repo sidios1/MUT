@@ -208,7 +208,15 @@ Termina cuando se cumplen las rondas fijas definidas por el host antes de empeza
 - Un slot vacío pierde automáticamente esa categoría (no compite; los demás votan igual).
 - **Ganador:** quien se lleve más categorías.
 - **Empate (categoría individual o resultado final):** se revota solo entre los empatados,
-  repitiendo hasta que quede un ganador claro. Sin límite de rondas de revotación.
+  repitiendo hasta que quede un ganador claro. Sin límite de rondas de revotación. El empate de
+  **resultado final** (categorías ganadas, no una categoría puntual) se resuelve con una
+  votación directa entre los equipos empatados — mismo mecanismo de angostar candidatos y
+  repetir, aplicado al resultado global en vez de a un slot.
+- **Fin anticipado del armado:** si todos los jugadores confirman su formación como lista
+  antes de que se agoten los 5 minutos, se pasa a votación de inmediato, sin esperar el resto
+  del timer.
+- Los jugadores en quiebra (sección 3.3) participan en armado y votación con normalidad, igual
+  que cualquier otro.
 
 ## 8. Limitaciones conocidas
 
@@ -217,8 +225,6 @@ cualquier sesión nueva debería tener presente antes de asumir que están resue
 
 - **Selección de club (sección 1):** no existe como acción real de motor — hoy se deriva por
   hash determinista en el cliente, sin que el jugador la elija de verdad.
-- **Fase de armado + votación final (sección 7):** es una lógica separada, sin conexión
-  formal al motor principal del tablero.
 - **"Turno turbo" o reloj de turno:** mencionado como concepto pendiente, sin definir qué es.
 - **Intercambio (sección 3):** las reglas lo permiten libremente, pero no hay interfaz para
   negociarlo.

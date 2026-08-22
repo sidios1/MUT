@@ -43,6 +43,8 @@ export function crearEstadoDePrueba(overrides: Partial<GameState> = {}): GameSta
     catalogo: { jugadores: [], tecnicos: [] },
     faseGlobal: 'tablero',
     preparacion: null,
+    armado: null,
+    votacion: null,
     jugadores,
     ordenAsientos: jugadores.map((j) => j.id),
     turnoActualIndex: 0,

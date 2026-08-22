@@ -1,0 +1,301 @@
+/*
+ * Sección 7 — armado + votación. Pantallas propias (no overlays sobre el
+ * tablero, a diferencia de los modales de `estilos-hud.css`), así que no
+ * reusan `.hud-panel` (position:absolute + centrado fijo a 520px, pensado
+ * para popups chicos) — viven en flujo normal dentro de
+ * `.pantalla-tablero-cuerpo--centrado`. Sí reusan `.hud-boton`/
+ * `.hud-boton-secundario`/`.pista` (solo tipografía/color, sin posición) y
+ * la geometría por porcentaje de `.carta-mut-foto`/`.mercado-slot-*`
+ * (`estilos-sobres.css`) para las miniaturas de carta.
+ */
+
+.pantalla-tablero-cuerpo--centrado {
+  width: min(1020px, 94vw);
+  margin: 0 auto;
+  display: block;
+}
+
+.armado-panel,
+.votacion-panel,
+.resultado-final-panel {
+  width: 100%;
+  box-sizing: border-box;
+  background: rgba(16, 20, 26, 0.92);
+  border: 1px solid #2a3442;
+  border-radius: 12px;
+  padding: 1.1rem 1.3rem 1.4rem;
+  color: #e8ecf1;
+}
+
+/* ── Armado ── */
+
+.armado-encabezado {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.armado-contador {
+  font-family: system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 1.3rem;
+  color: #f0c14b;
+  font-variant-numeric: tabular-nums;
+}
+
+.armado-jugadores {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin: 0.8rem 0 1rem;
+}
+
+.armado-fila {
+  border: 1px solid #2a3442;
+  border-radius: 10px;
+  padding: 0.5rem 0.6rem;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.armado-fila--propia {
+  border-color: #2f8a57;
+  box-shadow: 0 0 0 1px rgba(47, 138, 87, 0.5) inset;
+}
+
+.armado-fila-nombre {
+  display: block;
+  font-family: system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  margin-bottom: 0.35rem;
+  color: #d7dee6;
+}
+
+.armado-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.armado-slot {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 90px;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(160deg, #132824, #0b0f14 84%);
+  border: 1px solid #1e4a47;
+  padding: 0;
+  cursor: default;
+}
+
+.armado-slot:disabled {
+  cursor: default;
+}
+
+button.armado-slot {
+  cursor: pointer;
+}
+
+.armado-slot--seleccionable {
+  border-color: #f0c14b;
+  box-shadow: 0 0 0 1px rgba(240, 193, 75, 0.6) inset;
+}
+
+.armado-slot--seleccionada {
+  border-color: #2f8a57;
+  box-shadow: 0 0 0 2px rgba(47, 138, 87, 0.8) inset;
+}
+
+.armado-slot-codigo {
+  font-family: system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 0.65rem;
+  color: rgba(215, 222, 230, 0.5);
+  letter-spacing: 0.02em;
+}
+
+.armado-slot-miniatura {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.armado-slot-miniatura-marco {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.armado-slot-miniatura-foto {
+  position: absolute;
+  left: 18%;
+  top: 12%;
+  width: 64%;
+  height: 52%;
+  object-fit: contain;
+  object-position: bottom center;
+}
+
+.armado-banco {
+  margin-top: 0.6rem;
+}
+
+.armado-banco-cartas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+/* ── Votación ── */
+
+.votacion-marcador {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.6rem 0 1rem;
+  font-family: system-ui, sans-serif;
+  font-weight: 700;
+}
+
+.votacion-marcador-item {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid #2a3442;
+  border-radius: 999px;
+  padding: 0.25rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+.votacion-desempate {
+  margin-bottom: 1rem;
+  padding: 0.9rem 1rem;
+  background: rgba(240, 193, 75, 0.08);
+  border: 1px solid #f0c14b;
+  border-radius: 10px;
+}
+
+.votacion-categorias {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.8rem;
+}
+
+.votacion-categoria {
+  border: 1px solid #2a3442;
+  border-radius: 10px;
+  padding: 0.6rem 0.7rem;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.votacion-categoria--resuelta {
+  opacity: 0.75;
+}
+
+.votacion-categoria-titulo {
+  margin: 0 0 0.4rem;
+  font-family: system-ui, sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  color: rgba(215, 222, 230, 0.6);
+}
+
+.votacion-candidatos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.votacion-candidato {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.votacion-candidato-miniatura {
+  position: relative;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 56px;
+}
+
+.votacion-candidato-miniatura-marco {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.votacion-candidato-miniatura-foto {
+  position: absolute;
+  left: 18%;
+  top: 12%;
+  width: 64%;
+  height: 52%;
+  object-fit: contain;
+  object-position: bottom center;
+}
+
+.votacion-candidato--ganador {
+  outline: 1px solid #f0c14b;
+  border-radius: 8px;
+}
+
+.votacion-candidato-nombre {
+  font-family: system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 0.8rem;
+  flex: 1;
+}
+
+.votacion-candidato-votos {
+  font-family: system-ui, sans-serif;
+  font-size: 0.75rem;
+  color: rgba(215, 222, 230, 0.6);
+}
+
+.votacion-categoria-resultado {
+  margin: 0.4rem 0 0;
+  font-family: system-ui, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #f0c14b;
+}
+
+/* ── Resultado final ── */
+
+.resultado-final-panel h2 {
+  margin-top: 0;
+}
+
+.resultado-final-categorias {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+}
+
+.resultado-final-fila {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  border: 1px solid #2a3442;
+  border-radius: 8px;
+  padding: 0.4rem 0.7rem;
+  font-family: system-ui, sans-serif;
+  font-size: 0.85rem;
+}
+
+.resultado-final-slot {
+  font-weight: 800;
+  color: rgba(215, 222, 230, 0.6);
+}

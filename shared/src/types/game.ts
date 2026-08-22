@@ -16,6 +16,50 @@ export const FORMACION_POSICIONES = [
 export type PosicionFormacion = (typeof FORMACION_POSICIONES)[number];
 
 /**
+ * Los 12 slots de la formación fija 4-3-3 de la sección 7, en el orden
+ * textual del reglamento (POR-LD-DFC-DFC-LI-MC-MCO-MC-ED-DC-EI + técnico).
+ * DFC1/DFC2 y MC1/MC2 distinguen los dos slots repetidos por su posición
+ * en esa lista (DFC1/MC1 son los que aparecen primero).
+ */
+export const SLOTS_ARMADO = [
+  'POR',
+  'LD',
+  'DFC1',
+  'DFC2',
+  'LI',
+  'MC1',
+  'MCO',
+  'MC2',
+  'ED',
+  'DC',
+  'EI',
+  'TECNICO',
+] as const;
+export type SlotArmado = (typeof SLOTS_ARMADO)[number];
+export type SlotCancha = Exclude<SlotArmado, 'TECNICO'>;
+
+/**
+ * Mapeo slot → posición, cita textual de la sección 7: "POR→GK, LD→RB,
+ * DFC→CB (ambos slots), LI→LB, MC→CM (ambos slots), MCO→CAM, ED→RW,
+ * DC→ST, EI→LW". TECNICO queda afuera a propósito: no mapea a
+ * `PosicionFormacion`, es su propia categoría
+ * (`EntradaMiClub.tipo === 'tecnico'`).
+ */
+export const MAPEO_SLOT_POSICION: Record<SlotCancha, PosicionFormacion> = {
+  POR: 'GK',
+  LD: 'RB',
+  DFC1: 'CB',
+  DFC2: 'CB',
+  LI: 'LB',
+  MC1: 'CM',
+  MCO: 'CAM',
+  MC2: 'CM',
+  ED: 'RW',
+  DC: 'ST',
+  EI: 'LW',
+};
+
+/**
  * ligaId reales de las 8 ligas principales + Icons, verificados contra
  * datos/jugadores_monopoly.json (no son un invento — join siempre por id,
  * nunca por el string `liga`, que difiere entre datasets).
@@ -111,6 +155,55 @@ export interface VentanaRenegociacion {
 }
 
 /**
+ * Sección 7 — fase de armado: 5 minutos (configurables,
+ * `ConfiguracionPartida.minutosArmado`) para que cada jugador arme su
+ * formación desde su propio `miClub`. `asignaciones` es por jugadorId →
+ * por slot → qué carta de SU `miClub` está puesta ahí (slot ausente =
+ * vacío, queda en banca). `listos` trackea el botón "Listo" (fin
+ * anticipado si todos confirman antes del timer).
+ */
+export interface EstadoArmado {
+  /** epoch ms absoluto — el cliente solo lo resta contra su propio reloj. */
+  deadline: number;
+  asignaciones: Record<string, Partial<Record<SlotArmado, ReferenciaEntrada>>>;
+  listos: Record<string, boolean>;
+}
+
+/**
+ * Una de las 12 categorías de votación (sección 7): "todos contra todos,
+ * voto libre, autovoto permitido". `candidatos` son los jugadorId con ese
+ * slot ocupado (un slot vacío "pierde automáticamente, no compite") — se
+ * angosta a los empatados en cada ronda de revotación, sin límite de
+ * rondas. `votos` se resetea en cada ronda nueva.
+ */
+export interface CategoriaVotacion {
+  slot: SlotArmado;
+  candidatos: string[];
+  /**
+   * jugadorId → qué carta de SU `miClub` tenía puesta en este slot,
+   * capturado una sola vez al crear la votación (desde
+   * `EstadoArmado.asignaciones`, que ya no existe en esta fase). Solo para
+   * que el cliente pueda mostrar la carta real de cada candidato — la
+   * votación en sí siempre es por jugadorId, nunca por carta.
+   */
+  entradas: Record<string, ReferenciaEntrada>;
+  votos: Record<string, string>;
+  ganadorId: string | null;
+}
+
+/**
+ * `desempateFinal` solo existe mientras el resultado global (categorías
+ * ganadas) está empatado: un runoff directo entre los empatados, mismo
+ * mecanismo de angostar+resetear que una categoría, sin límite de rondas.
+ */
+export interface EstadoVotacion {
+  /** longitud 12, en el orden de `SLOTS_ARMADO`. */
+  categorias: CategoriaVotacion[];
+  desempateFinal: { empatados: string[]; votos: Record<string, string> } | null;
+  ganadorFinalId: string | null;
+}
+
+/**
  * Ninguna celda se posee de forma permanente (sección 3): la carta vive solo
  * en el `miClub` del comprador, la celda únicamente trackea la ventana
  * transitoria de renegociación forzada.
@@ -153,6 +246,15 @@ export interface EstadoMazoPrensa {
 
 export interface ConfiguracionPartida {
   totalRondas: number;
+  /**
+   * Minutos de la fase de armado (sección 7: "5 minutos configurables").
+   * Opcional con default 5 en el engine (`MINUTOS_ARMADO_POR_DEFECTO`,
+   * `server/src/engine/armado.ts`) — mismo patrón sin UI todavía que
+   * `totalRondas` (Fase 9 pendiente). Opcional en vez de obligatorio para
+   * no tener que tocar los call sites existentes que ya construyen
+   * `{totalRondas}` sin este campo.
+   */
+  minutosArmado?: number;
 }
 
 /** Motivo de pago/cobro dentro de un evento `'pago'` del log de actividad. */
@@ -184,7 +286,9 @@ export type EventoLog =
   | { tipo: 'subasta'; celdaIndex: number; ganadorId: string; monto: number }
   | { tipo: 'cartaPrensa'; jugadorId: string; carta: number } // 1-16
   | { tipo: 'entroADescendido'; jugadorId: string; motivo: MotivoDescendido }
-  | { tipo: 'quiebra'; jugadorId: string };
+  | { tipo: 'quiebra'; jugadorId: string }
+  | { tipo: 'categoriaResuelta'; slot: SlotArmado; ganadorId: string }
+  | { tipo: 'resultadoFinal'; ganadorId: string };
 
 /**
  * Catálogo estático de datos (equivalente a `/datos/*.json` cargado por
@@ -200,8 +304,18 @@ export interface CatalogoDatos {
 export interface GameState {
   configuracion: ConfiguracionPartida;
   catalogo: CatalogoDatos;
-  faseGlobal: 'preparacion' | 'tablero' | 'finalizado';
+  faseGlobal: 'preparacion' | 'tablero' | 'armado' | 'votacion' | 'finalizado';
   preparacion: { sobresAbiertosPorJugador: Record<string, number> } | null;
+  /** No-null solo durante `faseGlobal === 'armado'` (sección 7). */
+  armado: EstadoArmado | null;
+  /**
+   * No-null desde que termina el armado hasta el final de la partida —
+   * deliberadamente no se limpia en `faseGlobal === 'finalizado'`, para
+   * que la pantalla de resultado final pueda leer el detalle completo de
+   * las 12 categorías sin depender del recorte de `eventos` en
+   * `proyectarEstadoRed`.
+   */
+  votacion: EstadoVotacion | null;
   jugadores: JugadorEnPartida[];
   ordenAsientos: string[];
   turnoActualIndex: number;
@@ -245,4 +359,13 @@ export type Accion =
   | { tipo: 'activarDobleFichaje'; jugadorId: string }
   | { tipo: 'elegirRoboJugador'; jugadorId: string; rivalId: string; jugadorObjetivoId: number }
   | { tipo: 'elegirCambioDeAgente'; jugadorId: string; jugadorObjetivoId: number }
-  | { tipo: 'declinarEleccionCarta'; jugadorId: string };
+  | { tipo: 'declinarEleccionCarta'; jugadorId: string }
+  | {
+      tipo: 'asignarSlotArmado';
+      jugadorId: string;
+      slot: SlotArmado;
+      entrada: ReferenciaEntrada | null;
+    }
+  | { tipo: 'marcarListoArmado'; jugadorId: string }
+  | { tipo: 'votarCategoria'; jugadorId: string; slot: SlotArmado; candidatoId: string }
+  | { tipo: 'votarDesempateFinal'; jugadorId: string; candidatoId: string };

@@ -300,8 +300,203 @@ Tracker manual — actualizar al cerrar cada fase (ver
       extremo con 2 instancias reales de Electron (host + invitado) contra
       un servidor embebido real: Hostear → Lobby → Tablero renderizando las
       40 celdas reales, sin errores de consola.
-- [ ] Fase 5 — Sistema de sobres
-- [ ] Fase 6 — Armado final + votación
+      **Corrección post-cierre:** la primera versión visual no reflejaba
+      la referencia real (`Tablero.dc.html`) — cada celda solo tenía una
+      franja de color de 10px y el centro era texto dorado sobre fondo
+      liso, muy por debajo de "paleta de color por liga" y "marco dorado
+      central" que documenta `INVENTARIO.md`. Se corrigió portando
+      paleta/gradientes/tipografía verbatim de `Tablero.dc.html`:
+      `client/src/tablero/bordeCelda.ts` (detección de borde para
+      degradés direccionales), `contrasteTexto.ts` (contraste WCAG real,
+      no un umbral naive — documentado inline con el caso del verde MLS
+      que un atajo simple falla), `components/tablero/CampoCentral.tsx`
+      (campo central decorativo — sin número de `palcoDelClub`, ver
+      decisión abajo). Geometría/paleta base/lógica de nombres-precios
+      quedaron intactas. **Confirmado con captura real por el usuario**:
+      "se ve bien, salvo detalles estéticos menores" — quedan pendientes
+      para una pasada de pulido posterior (no bloqueante, no fase
+      numerada todavía).
+      **Segunda ronda de correcciones visuales (post-cierre, varias
+      sesiones):** verificación real con 2 instancias de Electron destapó
+      una cadena de bugs de layout no cubiertos por tests/typecheck:
+      - `HudSuperior` era overlay encima del tablero (tapaba fila
+        superior) → pasó a fila real del layout con su propio alto
+        reservado.
+      - Sobre de apertura mal centrado (`position:fixed` roto por un
+        ancestro con `transform`) → resuelto con `createPortal` a
+        `document.body`, inmune a toda esa categoría de bug.
+      - Chip de dinero de un jugador con texto superpuesto → causado por
+        el overlay del HUD dejando pasar el fondo del tablero por
+        transparencia; se resolvió solo al arreglar el overlay, más
+        hardening defensivo (`flex-shrink:0`, `white-space:nowrap`).
+      - `.tablero-marco` desbordaba su wrapper 20px (padding+border sin
+        `box-sizing:border-box`) y `overflow-x:auto` duplicado en
+        `html`/`body`/`#root` creaba 3 contenedores de scroll
+        independientes, rompiendo el centrado y agregando un scroll
+        interno redundante — resuelto dejando `overflow-x` solo en
+        `html` (único punto que coincide con el viewport real) y
+        ajustando el wrapper a 1020×1020.
+      - `.hud-sidebar` se veía como caja gris sólida sin contenido —
+        causa real: `html`/`body`/`#root` nunca tuvieron
+        `background-color` propio (el export de Claude Design sí lo
+        tenía, pero `body{}` no estaba en los prefijos portados en Fase
+        3.5) — con nada detrás, el alpha 0.55 del sidebar se mezclaba
+        con el blanco default de Chromium en vez del fondo oscuro para
+        el que fue calibrado. Fix: `background-color: #101418` en
+        `html`.
+      - Ventana con `minWidth/minHeight: 1400x900` estimados a ojo,
+        nunca medidos — el contenido real superaba el work area de un
+        monitor 1080p típico, forzando scroll en uso normal. **Causa
+        raíz real:** el HUD apilado arriba del tablero inflaba el alto
+        necesario. Se resolvió con un rediseño a 3 columnas (turno+dados+
+        plata a la izquierda, tablero al centro sin nada arriba, log a
+        la derecha) — bajó el alto necesario a básicamente el del
+        tablero solo, más un clamp a `screen.getPrimaryDisplay().
+        workAreaSize` en runtime como red de seguridad para pantallas
+        chicas. **Confirmado con captura real:** sin scroll, tablero
+        completo visible.
+- [ ] Fase 5 — Sistema de sobres (verificación visual de sobres
+      encadenados y "todos ven todo" con 3+ jugadores todavía pendiente —
+      quedó pausada por la ronda de correcciones de layout de Fase 4)
+
+## Ceremonia de sobres iniciales (fuera de la numeración de fases —
+## corrección a los ítems #2/#3 del feedback original)
+
+Rediseño del modal de sobres iniciales a "mercado" (galería de 6 slots
+por jugador). Implementado con **3 simplificaciones respecto al pedido
+original, todas decisiones de diseño confirmadas explícitamente por el
+usuario en vivo** — no son gaps ni bugs, no reabrir sin confirmar de
+nuevo con él:
+
+- **Sin gate de turno.** Cada jugador abre sus 6 sobres cuando quiera,
+  en paralelo e independiente de los demás — no hay secuencia global
+  "Usuario 1 termina, recién pasa a Usuario 2".
+- **Sobres iniciales 100% aleatorios.** El jugador ya NO elige liga ni
+  posición para estos 6 sobres (el motor los sortea con
+  `indiceUniforme`) — a diferencia de un sobre normal del tablero, donde
+  sigue eligiendo ambas. Reglamento actualizado (sección 1) para
+  reflejarlo.
+- **Sin animación de reveal.** Las cartas aparecen directo en su slot,
+  sin pasar por `RevelacionesActivas` — esa fue construida pensando en
+  un revelador a la vez, no varios simultáneos.
+
+Verificado: 132/132 tests server reales, 32/32 client, typecheck/lint
+limpios en los 5 paquetes. Confirmado visualmente por el usuario en 3
+rondas de rebuild/relaunch.
+
+## Dados visibles (#11 del feedback original)
+
+`shared/src/types/game.ts`: evento `'tirada'` ahora lleva `dado1`/`dado2`
+(ya se calculaban en `turnos.ts`, solo se exponían). Cliente:
+`components/hud/Dados.tsx` (2 caras con pips + badge "¡Dobles!" si
+`dado1 === dado2`), alimentado por un `ultimaTirada` en
+`PantallaTablero.tsx` con el mismo mecanismo de diffing que ya usan
+toasts/animaciones. Verificado: 132/132 server, 33/33 client, 14/14
+shared, typecheck/lint limpios. **Confirmado visualmente por el usuario**
+con captura real: valores coinciden con el movimiento de la ficha.
+
+## Baneo de compra por vuelta individual (#6/#8 del feedback original)
+
+Reglamento (sección 1) reescrito: "primera vuelta" **por jugador**, no
+"primera ronda" compartida — cada uno se desbanea al completar su propia
+vuelta (pasar/caer en Salida). El gate ahora solo bloquea comprar sobres;
+impuestos y Prensa Deportiva siempre aplican, sin importar la vuelta.
+
+Engine: nuevo campo `primeraVueltaCompletada: boolean` por jugador
+(`shared/src/types/game.ts`). Se marca `true` en dos lugares — al
+pasar/caer en GO normal (`turnos.ts`) y en la carta 11 "Portada de
+revista" (`cartasPrensa.ts`, que también manda a GO), por consistencia.
+El viejo chequeo compartido `rondaActual === 1` se eliminó de
+`moverYResolver`; el gate se movió específicamente a la rama
+liga/RestoDelMundo/Técnicos de `resolverEfectoDeCelda` — impuesto y
+Prensa Deportiva son ramas separadas del mismo switch y nunca pasan por
+ahí. `rondaActual`/`totalRondas`/fin de partida y los 6 sobres iniciales
+quedaron intactos (confirmado en el diff).
+
+Verificado: 137 tests corridos en este sandbox (sin `/datos`) + los de
+`datosReales.integration.test.ts` que no corren acá = 141/141 real
+reportado por la sesión, 33/33 client, 14/14 shared, typecheck/lint
+limpios. **Confirmado visualmente por el usuario** con las 2 instancias
+de Electron: compra bloqueada antes de la vuelta, impuesto/prensa
+aplicando igual, un jugador completando su vuelta no desbanea al otro.
+
+## Recalibración de tiers (#5 del feedback original — target >83)
+
+Análisis real del dataset (4200 jugadores, filtrados a las 9 posiciones de
+formación) por liga, candidatos con rating≥84: PL 43/254, La Liga 34/236,
+Serie A 24/280, Arabia Saudita 11/129, Bundesliga 18/226, Ligue 1 13/201,
+MLS 3/189, Liga Portugal 1/136, RDM 118/2547 (115 vía Icons).
+
+Mecanismo elegido: **piso absoluto de rating** (`RATING_MINIMO_RARO = 84`
+en `server/src/engine/pools.ts`) para el tier Raro, activo cuando el pool
+sostiene `MIN_CANDIDATOS_RARO_ABSOLUTO = 5` candidatos así — en ese modo
+"Raro" significa 100% >83 por construcción, no percentil relativo de un
+pool que puede ser débil. Pesos de sorteo en modo híbrido: **5/20/75**
+liga regular, **5/15/80** celda más cara, **10/20/70** Resto del Mundo.
+MLS (3 candidatos) y Liga Portugal (1 candidato) no alcanzan el umbral —
+quedan en modo **fallback** (percentil puro, como antes: 20/35/45 liga
+regular, documentado como limitación real del dataset en
+`REGLAS_MONOPOLY_ULTIMATE_TEAM.md` sección 3.2, no maquillado forzando un
+piso que vaciaría el pool Raro de esas ligas en la primera partida).
+
+Verificado: 188 tests corridos en este sandbox (141 server + 33 client +
+14 shared, sin `/datos`) + los de `datosReales.integration.test.ts` que
+no corren acá = 196/196 real reportado por la sesión, typecheck/lint
+limpios.
+- [x] Fase 6 — Armado final + votación. Cierra el hueco #2 de la sección 8:
+      la fase de armado/votación ahora vive dentro del mismo `GameState`/
+      reducer/`MutRoom` que el tablero (no una Room de Colyseus aparte, ni
+      lógica separada) — `faseGlobal` pasa a `'preparacion' | 'tablero' |
+      'armado' | 'votacion' | 'finalizado'`, y `avanzarTurno` dispara
+      `iniciarFaseArmado` (nuevo `server/src/engine/armado.ts`) en vez de
+      ir directo a `'finalizado'`. Armado: paralelo (patrón de
+      `preparacion.ts`, sin `esTurnoDe`), `SLOTS_ARMADO`/
+      `MAPEO_SLOT_POSICION` nuevos en `shared/src/types/game.ts` (DFC1/
+      DFC2 y MC1/MC2 distinguen los slots repetidos), `asignarSlotArmado`
+      valida `EntradaMiClub.posicionElegida` contra el slot y que la misma
+      carta no ocupe dos slots. Timer real de 5 minutos (configurables via
+      `configuracion.minutosArmado`, default 5, mismo patrón sin UI que
+      `totalRondas`) con `this.clock.setTimeout` de Colyseus en
+      `MutRoom.ts` (tipo `Delayed` derivado por indexed-access en vez de
+      importar `@colyseus/timer` directo, que es dependencia transitiva
+      de `@colyseus/core` no expuesta bajo pnpm estricto) + un safety net
+      en `reducirEstado` (4to parámetro opcional `ahora`, default
+      `Date.now()`) que fuerza el vencimiento si una acción llega después
+      del deadline. Botón "Listo" (`marcarListoArmado`) para terminar
+      antes de tiempo si todos confirman — decisión de conveniencia
+      confirmada con el usuario, no es del reglamento. Votación
+      (`server/src/engine/votacion.ts`): 12 categorías, todos contra
+      todos, autovoto permitido; 0 candidatos = sin ganador (slot vacío
+      para todos); 1 candidato = gana automático sin votar; empate angosta
+      `candidatos` a los empatados y resetea `votos`, sin límite de
+      rondas. `CategoriaVotacion.entradas` (jugadorId → `ReferenciaEntrada`)
+      guarda qué carta tenía cada candidato en ese slot — capturado al
+      crear la votación porque `EstadoArmado.asignaciones` ya no existe en
+      esa fase, solo para que el cliente pueda mostrar la carta real, la
+      votación en sí siempre es por jugadorId. Resultado final: empate en
+      categorías ganadas abre un runoff directo entre empatados
+      (`votacion.desempateFinal`) — única lectura sensata de "revotar el
+      resultado final" ya que no hay una categoría concreta que revotar;
+      resuelto únicamente por voto, nunca por rating/heurística.
+      `estado.votacion` no se limpia al llegar a `'finalizado'` (a
+      diferencia de `armado`), para que la pantalla de resultado lea el
+      detalle completo sin depender del recorte a 3 eventos de
+      `proyectarEstadoRed`. Cliente:
+      `client/src/components/armado/PantallaArmado.tsx` (grilla paralela
+      + banco de cartas, interacción por click sin drag&drop, reusa el
+      patrón de `PreparacionSobres.tsx`), `ContadorArmado.tsx`,
+      `client/src/components/votacion/PantallaVotacion.tsx` (12
+      categorías + bloque de desempate) y `PantallaResultadoFinal.tsx`
+      (gap real detectado: `faseGlobal:'finalizado'` no tenía ninguna
+      pantalla hasta ahora). Verificado: 231 tests (14 shared, 182 server
+      incl. 2 tests de integración nuevos con el timer real de Colyseus
+      disparando la transición sin ninguna acción de cliente, 35 client),
+      typecheck/lint/format limpios en los 4 paquetes, `vite build` sin
+      errores. **Confirmado con 2 instancias reales de Electron** (host +
+      invitado): partida completa preparación→tablero→armado→votación,
+      incluida una categoría real con 2 candidatos votada por ambos
+      jugadores y resuelta sin errores — sin ninguna acción rechazada en
+      todo el log de la Room.
 - [ ] Fase 7 — Selección real de club
 - [ ] Fase 8 — Intercambio entre jugadores
 - [ ] Fase 9 — Configuración de host
@@ -493,3 +688,9 @@ motor — cualquier fase nueva las hereda, no las reabre:
   la fuente de verdad, no el código.
 - No commitear cambios a `/datos` — es de solo lectura, ya scrapeada, con
   licencia de uso privado/no comercial (ver nota de licencia en su README).
+- **Ninguna fase con componentes visuales se cierra solo con tests/
+  typecheck/lint.** Esos verifican que el código funciona, no que se vea
+  como la referencia de diseño (`/client/src/design`). Hace falta una
+  captura o verificación visual real (2 instancias de Electron, como en
+  fases 3-5) antes de marcar `[x]` en el tracker. Ya pasó una vez en Fase
+  4 que se cerró sin esto y hubo que reabrirla — no repetir.

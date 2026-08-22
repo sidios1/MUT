@@ -207,7 +207,7 @@ describe('avanzarTurno', () => {
     expect(estado.rondaActual).toBe(4);
   });
 
-  it('marca fin de partida al superar totalRondas', () => {
+  it('dispara la fase de armado (sección 7) al superar totalRondas', () => {
     const estado = crearEstadoDePrueba({
       configuracion: { totalRondas: 2 },
       jugadores: [
@@ -218,11 +218,16 @@ describe('avanzarTurno', () => {
       turnoActualIndex: 1,
       rondaActual: 2,
     });
-    avanzarTurno(estado);
-    expect(estado.faseGlobal).toBe('finalizado');
+    avanzarTurno(estado, 1_000);
+    expect(estado.faseGlobal).toBe('armado');
+    expect(estado.armado).toEqual({
+      deadline: 1_000 + 5 * 60_000,
+      asignaciones: { j1: {}, j2: {} },
+      listos: { j1: false, j2: false },
+    });
   });
 
-  it('marca fin de partida si queda ≤1 jugador activo', () => {
+  it('dispara la fase de armado (sección 7) si queda ≤1 jugador activo', () => {
     const estado = crearEstadoDePrueba({
       jugadores: [
         crearJugadorEnPartidaDePrueba({ id: 'j1' }),
@@ -230,7 +235,9 @@ describe('avanzarTurno', () => {
       ],
       ordenAsientos: ['j1', 'j2'],
     });
-    avanzarTurno(estado);
-    expect(estado.faseGlobal).toBe('finalizado');
+    avanzarTurno(estado, 1_000);
+    expect(estado.faseGlobal).toBe('armado');
+    // El jugador en quiebra participa igual (sección 3.3): sigue en ordenAsientos.
+    expect(Object.keys(estado.armado!.asignaciones)).toEqual(['j1', 'j2']);
   });
 });

@@ -1,4 +1,5 @@
 import type { GameState, JugadorEnPartida } from '@mut/shared';
+import { iniciarFaseArmado } from './armado.js';
 import { aplicarPagoObligatorio, buscarJugador, contarJugadoresActivos } from './bankruptcy.js';
 import { celdaEn, MULTA_DESCENSO, PRECIO_GO } from './board.js';
 import { robarYAplicarCarta } from './cartasPrensa.js';
@@ -226,13 +227,14 @@ function estaQuebrado(estado: GameState, indice: number): boolean {
 
 /**
  * Avanza `turnoActualIndex` al siguiente jugador activo, saltando a los
- * quebrados, cuenta rondas al dar la vuelta a la mesa, y marca fin de
- * partida al superar `totalRondas` o si queda ≤1 jugador activo.
+ * quebrados, cuenta rondas al dar la vuelta a la mesa, y dispara la fase de
+ * armado (sección 7) al superar `totalRondas` o si queda ≤1 jugador activo
+ * — la partida ya no salta directo a `'finalizado'`, primero arma y vota.
  */
-export function avanzarTurno(estado: GameState): void {
+export function avanzarTurno(estado: GameState, ahora: number = Date.now()): void {
   if (contarJugadoresActivos(estado) <= 1) {
-    estado.faseGlobal = 'finalizado';
     estado.faseTurno = { tipo: 'esperandoTirada' };
+    iniciarFaseArmado(estado, ahora);
     return;
   }
 
@@ -250,6 +252,6 @@ export function avanzarTurno(estado: GameState): void {
   estado.faseTurno = { tipo: 'esperandoTirada' };
 
   if (estado.rondaActual > estado.configuracion.totalRondas) {
-    estado.faseGlobal = 'finalizado';
+    iniciarFaseArmado(estado, ahora);
   }
 }

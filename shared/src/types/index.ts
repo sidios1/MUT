@@ -5,6 +5,8 @@ export type { Club } from './club.js';
 export type { JugadoresDataset, TecnicosDataset, ClubesDataset } from './dataset.js';
 export type {
   PosicionFormacion,
+  SlotArmado,
+  SlotCancha,
   TipoCelda,
   CeldaConfig,
   PoolOrigen,
@@ -12,6 +14,9 @@ export type {
   JugadorEnPartida,
   ReferenciaEntrada,
   VentanaRenegociacion,
+  EstadoArmado,
+  CategoriaVotacion,
+  EstadoVotacion,
   EstadoCelda,
   EstadoSubasta,
   FaseTurno,
@@ -25,4 +30,10 @@ export type {
   ResultadoAccion,
   Accion,
 } from './game.js';
-export { FORMACION_POSICIONES, LIGA_ID, LIGAS_PRINCIPALES } from './game.js';
+export {
+  FORMACION_POSICIONES,
+  LIGA_ID,
+  LIGAS_PRINCIPALES,
+  SLOTS_ARMADO,
+  MAPEO_SLOT_POSICION,
+} from './game.js';

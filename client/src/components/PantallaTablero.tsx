@@ -19,6 +19,9 @@ import { ModalEleccionCarta } from './modales/ModalEleccionCarta.js';
 import { PreparacionSobres } from './modales/PreparacionSobres.js';
 import { RevelacionesActivas } from './sobres/RevelacionesActivas.js';
 import { useToasts } from './toasts/ToastProvider.js';
+import { PantallaArmado } from './armado/PantallaArmado.js';
+import { PantallaVotacion } from './votacion/PantallaVotacion.js';
+import { PantallaResultadoFinal } from './votacion/PantallaResultadoFinal.js';
 
 interface Props {
   room: Room<EstadoSalaMut>;
@@ -111,6 +114,32 @@ export function PantallaTablero({ room, miJugadorId }: Props) {
   }
 
   const enviarAccion = (accion: Accion): void => room.send('accion', accion);
+
+  // Sección 7: armado + votación son pantallas propias, no un overlay sobre
+  // el tablero (a diferencia de 'preparacion', que sí lo muestra debajo en
+  // modo solo-lectura) — no hay ficha/turno que mostrar en estas fases.
+  if (estado.faseGlobal === 'armado' && miJugadorId) {
+    return (
+      <div className="pantalla-tablero-cuerpo pantalla-tablero-cuerpo--centrado">
+        <PantallaArmado estado={estado} miJugadorId={miJugadorId} enviarAccion={enviarAccion} />
+      </div>
+    );
+  }
+  if (estado.faseGlobal === 'votacion' && miJugadorId) {
+    return (
+      <div className="pantalla-tablero-cuerpo pantalla-tablero-cuerpo--centrado">
+        <PantallaVotacion estado={estado} miJugadorId={miJugadorId} enviarAccion={enviarAccion} />
+      </div>
+    );
+  }
+  if (estado.faseGlobal === 'finalizado') {
+    return (
+      <div className="pantalla-tablero-cuerpo pantalla-tablero-cuerpo--centrado">
+        <PantallaResultadoFinal estado={estado} />
+      </div>
+    );
+  }
+
   const jugadorEnTurnoId = estado.ordenAsientos[estado.turnoActualIndex];
   const esMiTurno = jugadorEnTurnoId !== undefined && jugadorEnTurnoId === miJugadorId;
   const nombreJugadorEnTurno =

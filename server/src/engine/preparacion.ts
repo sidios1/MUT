@@ -54,6 +54,8 @@ export function crearEstadoInicial(
     catalogo: { jugadores: [...jugadores], tecnicos: [...tecnicos] },
     faseGlobal: 'preparacion',
     preparacion: { sobresAbiertosPorJugador },
+    armado: null,
+    votacion: null,
     jugadores: jugadoresEnPartida,
     ordenAsientos,
     turnoActualIndex: 0,
