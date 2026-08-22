@@ -80,6 +80,57 @@ async function esperarEstadoQue(
   });
 }
 
+/**
+ * Mismo patrón de sondas basadas en predicado que `crearSondaEstado`/
+ * `esperarEstadoQue` arriba, pero para mensajes dirigidos (`room.onMessage`)
+ * en vez de cambios de estado — necesario para no depender de en qué
+ * momento se engancha `onMessage` respecto a cuándo el servidor ya mandó
+ * el mensaje (ver comentario en `crearPartidaHastaArmado` sobre por qué
+ * esta sonda se crea ahí, apenas se une el jugador, y no en el test).
+ */
+function crearSondaMensajes<T>(room: ColyseusRoom<MutRoomState>, tipo: string) {
+  const mensajes: T[] = [];
+  const listeners = new Set<() => void>();
+  room.onMessage(tipo, (msg: T) => {
+    mensajes.push(msg);
+    for (const l of [...listeners]) l();
+  });
+  return {
+    todos: (): T[] => mensajes,
+    esperarProximoMensaje(): Promise<void> {
+      return new Promise((resolve) => {
+        const l = (): void => {
+          listeners.delete(l);
+          resolve();
+        };
+        listeners.add(l);
+      });
+    },
+  };
+}
+
+async function esperarCantidadDeMensajes<T>(
+  sonda: ReturnType<typeof crearSondaMensajes<T>>,
+  cantidadMinima: number,
+  timeoutMs = 5000,
+): Promise<T[]> {
+  if (sonda.todos().length >= cantidadMinima) return sonda.todos();
+  return new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => {
+      reject(new Error(`timeout esperando ${cantidadMinima} mensaje(s) de tipo esperado`));
+    }, timeoutMs);
+    const intentar = (): void => {
+      if (sonda.todos().length >= cantidadMinima) {
+        clearTimeout(timeout);
+        resolve(sonda.todos());
+        return;
+      }
+      void sonda.esperarProximoMensaje().then(intentar);
+    };
+    intentar();
+  });
+}
+
 async function enviarAccion(
   room: ColyseusRoom<MutRoomState>,
   sonda: ReturnType<typeof crearSondaEstado>,
@@ -175,6 +226,9 @@ async function crearPartidaHastaArmado(
   room2: ColyseusRoom<MutRoomState>;
   salas: Record<'j1' | 'j2', ColyseusRoom<MutRoomState>>;
   sonda1: ReturnType<typeof crearSondaEstado>;
+  sondaMensajesJ2: ReturnType<
+    typeof crearSondaMensajes<{ asignaciones: Record<string, unknown> }>
+  >;
 }> {
   const catalogo = construirCatalogo();
   const cliente1 = new Client(`ws://localhost:${PUERTO}`);
@@ -199,6 +253,15 @@ async function crearPartidaHastaArmado(
 
   const salas: Record<'j1' | 'j2', ColyseusRoom<MutRoomState>> = { j1: room1, j2: room2 };
   const sonda1 = crearSondaEstado(room1);
+  // Enganchada acá, apenas se une j2 y antes de cualquier avance de fase —
+  // el servidor manda 'armado:misAsignaciones' a TODOS los clientes en cada
+  // sincronizarEstado() (incluida la transición inicial a 'armado'), así que
+  // engancharla más tarde (p.ej. recién en el test que la necesita) es racy:
+  // ese mensaje inicial puede llegar antes de que el test tenga listener.
+  const sondaMensajesJ2 = crearSondaMensajes<{ asignaciones: Record<string, unknown> }>(
+    room2,
+    'armado:misAsignaciones',
+  );
   await esperarEstadoQue(sonda1, (e) => Boolean(e.faseGlobal));
 
   // Preparación: 6 sobres gratis por jugador, en paralelo.
@@ -234,7 +297,7 @@ async function crearPartidaHastaArmado(
   }
 
   expect(sonda1.actual()?.faseGlobal).toBe('armado');
-  return { room1, room2, salas, sonda1 };
+  return { room1, room2, salas, sonda1, sondaMensajesJ2 };
 }
 
 describe('MutRoom — armado y votación (sección 7)', () => {
@@ -350,7 +413,7 @@ describe('MutRoom — armado y votación (sección 7)', () => {
   }, 30_000);
 
   it('privacidad: la carta real que j1 pone en un slot nunca sale por estadoRedJson (ni para j1 ni para j2) ni por el mensaje privado de j2', async () => {
-    const { room1, room2, salas, sonda1 } = await crearPartidaHastaArmado(3, 5);
+    const { room1, room2, salas, sonda1, sondaMensajesJ2 } = await crearPartidaHastaArmado(3, 5);
 
     const estadoArmado = sonda1.actual()!;
     const miClubJ1 = estadoArmado.jugadores.find((j) => j.id === 'j1')!.miClub;
@@ -363,15 +426,13 @@ describe('MutRoom — armado y votación (sección 7)', () => {
     );
     if (!slot) throw new Error('sin slot compatible con la posición sorteada');
 
-    // j2 escucha su propio canal privado durante todo el intercambio — si
-    // alguna vez trajera la carta de j1, esta prueba lo detecta.
-    const mensajesPrivadosJ2: { asignaciones: Record<string, unknown> }[] = [];
-    const offJ2 = room2.onMessage(
-      'armado:misAsignaciones',
-      (msg: { asignaciones: Record<string, unknown> }) => {
-        mensajesPrivadosJ2.push(msg);
-      },
-    ) as () => void;
+    // j2 escucha su propio canal privado desde que se une (sondaMensajesJ2,
+    // enganchada dentro de crearPartidaHastaArmado) — si alguna vez trajera
+    // la carta de j1, esta prueba lo detecta. Se toma la cuenta ya recibida
+    // hasta acá (al menos el mensaje inicial de la transición a 'armado')
+    // como base para esperar, después, el mensaje puntual que dispara la
+    // asignación de j1.
+    const cantidadPrevia = sondaMensajesJ2.todos().length;
 
     const referenciaReal = { tipo: 'jugador' as const, jugadorId: primeraEntrada.jugador.id };
     const mensajePrivadoJ1 = new Promise<{ asignaciones: Record<string, unknown> }>((resolve) => {
@@ -404,11 +465,26 @@ describe('MutRoom — armado y votación (sección 7)', () => {
     //    devtools) tampoco puede reconstruirla.
     const estadoTrasAsignar = sonda1.actual()!;
     expect(estadoTrasAsignar.armado!.asignaciones.j1![slot]).not.toEqual(referenciaReal);
-    expect(JSON.stringify(estadoTrasAsignar.armado)).not.toContain(String(referenciaReal.jugadorId));
+    // Acotado a `asignaciones` (no a todo `armado`): `armado.deadline` es un
+    // epoch ms crudo (`shared/src/types/game.ts`) y un `toContain` de string
+    // sobre el objeto completo puede matchear por casualidad contra sus
+    // dígitos — falso positivo sin relación con una fuga real, ya que
+    // `asignaciones` es la única parte que podría llevar la referencia real.
+    expect(JSON.stringify(estadoTrasAsignar.armado!.asignaciones)).not.toContain(
+      String(referenciaReal.jugadorId),
+    );
 
     // 3. j2 nunca ve la carta de j1 por su propio canal privado — cada
     //    mensaje que le llegó solo pudo reflejar SU miClub (vacío acá).
-    offJ2();
+    //    Se espera explícitamente el mensaje que la asignación de j1 acaba
+    //    de disparar (sincronizarEstado() manda 'armado:misAsignaciones' a
+    //    TODOS los clientes, no solo a j1) en vez de leer la lista de
+    //    inmediato — confiar en que "ya debe haber llegado" es exactamente
+    //    el patrón racy que este test tenía antes.
+    const mensajesPrivadosJ2 = await esperarCantidadDeMensajes(
+      sondaMensajesJ2,
+      cantidadPrevia + 1,
+    );
     expect(mensajesPrivadosJ2.length).toBeGreaterThan(0);
     for (const msg of mensajesPrivadosJ2) {
       expect(JSON.stringify(msg)).not.toContain(String(referenciaReal.jugadorId));
