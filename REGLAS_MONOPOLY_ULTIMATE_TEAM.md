@@ -8,12 +8,12 @@ social al final.
 ## 1. Preparación inicial
 
 - Presupuesto inicial: **1000M** para todos.
-- Cada jugador abre **6 sobres iniciales gratuitos**, cada uno 100% aleatorio (liga y
-  posición las sortea el juego, a diferencia de un sobre normal del tablero donde el jugador
-  elige ambas) — no descuentan del presupuesto.
 - Cada jugador elige gratis un **club como ficha** (`datos/clubes_monopoly.json`, 207 clubes)
   — sin costo, sin efecto de juego más allá de lo visual. Conflictos por el mismo club se
   resuelven por orden de turno.
+- Cada jugador abre **6 sobres iniciales gratuitos**, cada uno 100% aleatorio (liga y
+  posición las sortea el juego, a diferencia de un sobre normal del tablero donde el jugador
+  elige ambas) — no descuentan del presupuesto.
 - **Primera vuelta (por jugador):** hasta que un jugador complete su propia primera vuelta al
   tablero (pase o caiga en Salida al menos una vez), **comprar sobres queda deshabilitado para
   él** al caer en una celda de liga, Resto del Mundo o Técnicos — no hay decisión de compra, el
