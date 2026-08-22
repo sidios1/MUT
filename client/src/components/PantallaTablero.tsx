@@ -18,7 +18,6 @@ import { ModalEleccionPosicion } from './modales/ModalEleccionPosicion.js';
 import { ModalEleccionCarta } from './modales/ModalEleccionCarta.js';
 import { PreparacionSobres } from './modales/PreparacionSobres.js';
 import { RevelacionesActivas } from './sobres/RevelacionesActivas.js';
-import { MiClub } from './sobres/MiClub.js';
 import { useToasts } from './toasts/ToastProvider.js';
 
 interface Props {
@@ -36,7 +35,6 @@ export function PantallaTablero({ room, miJugadorId }: Props) {
   const [pasosPendientes, setPasosPendientes] = useState<Record<string, number>>({});
   const [error, setError] = useState<string | null>(null);
   const [colasPorJugador, setColasPorJugador] = useState<Record<string, EntradaMiClub[]>>({});
-  const [mostrarMiClub, setMostrarMiClub] = useState(false);
   const [ultimaTirada, setUltimaTirada] = useState<{ dado1: number; dado2: number } | null>(null);
   const estadoAnteriorRef = useRef<EstadoRed | null>(null);
   const { mostrarToast } = useToasts();
@@ -58,7 +56,10 @@ export function PantallaTablero({ room, miJugadorId }: Props) {
       // #6 que cierra la preparación ya llega con `nuevo.faseGlobal:'tablero'`
       // en el mismo patch.
       if (anterior?.faseGlobal === 'tablero') {
-        const revelacionesNuevas = revelacionesNuevasPorJugador(anterior.jugadores, nuevo.jugadores);
+        const revelacionesNuevas = revelacionesNuevasPorJugador(
+          anterior.jugadores,
+          nuevo.jugadores,
+        );
         if (Object.keys(revelacionesNuevas).length > 0) {
           setColasPorJugador((colas) => {
             const siguientes = { ...colas };
@@ -115,7 +116,6 @@ export function PantallaTablero({ room, miJugadorId }: Props) {
   const nombreJugadorEnTurno =
     estado.jugadores.find((j) => j.id === jugadorEnTurnoId)?.nombre ?? '—';
   const nombrePorJugador = Object.fromEntries(estado.jugadores.map((j) => [j.id, j.nombre]));
-  const miJugador = estado.jugadores.find((j) => j.id === miJugadorId);
   const bloqueadoPorRevelacion = Boolean(
     miJugadorId && (colasPorJugador[miJugadorId]?.length ?? 0) > 0,
   );
@@ -171,10 +171,6 @@ export function PantallaTablero({ room, miJugadorId }: Props) {
 
         {estado.faseGlobal === 'tablero' && miJugadorId && (
           <>
-            {mostrarMiClub && miJugador && (
-              <MiClub jugador={miJugador} onCerrar={() => setMostrarMiClub(false)} />
-            )}
-
             {estado.faseTurno.tipo === 'esperandoDecisionCompra' && (
               <ModalDecisionCompra
                 celdaIndex={estado.faseTurno.celdaIndex}
@@ -218,12 +214,7 @@ export function PantallaTablero({ room, miJugadorId }: Props) {
       </div>
 
       {estado.faseGlobal === 'tablero' && miJugadorId && (
-        <HudLateral
-          estado={estado}
-          mensajeEstado={null}
-          error={error}
-          onAbrirMiClub={() => setMostrarMiClub(true)}
-        />
+        <HudLateral estado={estado} mensajeEstado={null} error={error} miJugadorId={miJugadorId} />
       )}
     </div>
   );

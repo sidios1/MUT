@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import type { EstadoRed } from '../../colyseus/estadoRed.js';
 import { TurnoBanner } from './TurnoBanner.js';
 import { ListaJugadores } from './ListaJugadores.js';
 import { LogEventos } from './LogEventos.js';
 import { PanelEstado } from './PanelEstado.js';
 import { Dados } from './Dados.js';
+import { MiClub } from '../sobres/MiClub.js';
 
 interface PropsSuperior {
   estado: EstadoRed;
@@ -34,27 +36,99 @@ export function HudSuperior({ estado, miJugadorId, onTirarDados, ultimaTirada }:
   );
 }
 
+type TabSidebar = 'log' | 'plantillas';
+
+/**
+ * .hud-sidebar (300px, box-sizing:border-box) menos su padding/borde
+ * (2×0.9rem + 2×1px) y el padding-right de .hud-plantilla-scroll (0.2rem)
+ * deja ~266px de ancho real de contenido — la Carta base mide 256px, así
+ * que esta escala la deja casi al ancho completo del panel sin desbordar
+ * ni dejar el hueco lateral que tenía el 0.7 pensado para el grid
+ * multi-columna del viejo modal overlay (ver ESCALA_GRID_POR_DEFECTO en
+ * MiClub.tsx).
+ */
+const ESCALA_MI_CLUB_SIDEBAR = 0.95;
+
 interface PropsLateral {
   estado: EstadoRed;
   mensajeEstado: string | null;
   error: string | null;
-  onAbrirMiClub: () => void;
+  miJugadorId: string | null;
 }
 
-export function HudLateral({ estado, mensajeEstado, error, onAbrirMiClub }: PropsLateral) {
+/**
+ * "Plantillas" muestra `MiClub` en su modo inline (sin `onCerrar`) para el
+ * jugador elegido en el selector — reemplaza al viejo modal overlay de "Mi
+ * Club": ahora cualquier plantilla (propia o rival) se ve sin tapar el
+ * tablero, compartiendo el mismo panel de 300px con el log vía tabs.
+ */
+export function HudLateral({ estado, mensajeEstado, error, miJugadorId }: PropsLateral) {
+  const [tab, setTab] = useState<TabSidebar>('log');
+  const [jugadorSeleccionadoId, setJugadorSeleccionadoId] = useState<string | null>(miJugadorId);
+
   const nombrePorJugador = Object.fromEntries(estado.jugadores.map((j) => [j.id, j.nombre]));
+  const jugadorSeleccionado =
+    estado.jugadores.find((j) => j.id === jugadorSeleccionadoId) ??
+    estado.jugadores.find((j) => j.id === miJugadorId) ??
+    estado.jugadores[0];
 
   return (
     <div className="hud-sidebar">
       <PanelEstado mensaje={mensajeEstado} error={error} />
-      <LogEventos eventos={estado.eventos} nombrePorJugador={nombrePorJugador} />
-      <button
-        type="button"
-        className="hud-boton-secundario hud-boton-mi-club"
-        onClick={onAbrirMiClub}
-      >
-        Mi Club
-      </button>
+
+      <div className="hud-sidebar-tabs" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'log'}
+          className={`hud-sidebar-tab${tab === 'log' ? ' activa' : ''}`}
+          onClick={() => setTab('log')}
+        >
+          Log
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'plantillas'}
+          className={`hud-sidebar-tab${tab === 'plantillas' ? ' activa' : ''}`}
+          onClick={() => setTab('plantillas')}
+        >
+          Plantillas
+        </button>
+      </div>
+
+      {tab === 'log' && <LogEventos eventos={estado.eventos} nombrePorJugador={nombrePorJugador} />}
+
+      {tab === 'plantillas' && (
+        <div className="hud-plantillas">
+          <div className="hud-selector-jugadores" role="tablist" aria-label="Elegir plantilla">
+            {estado.jugadores.map((jugador) => (
+              <button
+                key={jugador.id}
+                type="button"
+                role="tab"
+                aria-selected={jugador.id === jugadorSeleccionado?.id}
+                className={`jugador seleccionable${
+                  jugador.id === jugadorSeleccionado?.id ? ' seleccionado' : ''
+                }`}
+                onClick={() => setJugadorSeleccionadoId(jugador.id)}
+              >
+                <span className="avatar-mini">{jugador.nombre.charAt(0).toUpperCase()}</span>
+                <span className="jugador-texto">
+                  {jugador.nombre}
+                  {jugador.id === miJugadorId ? ' (vos)' : ''}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          {jugadorSeleccionado && (
+            <div className="hud-plantilla-scroll">
+              <MiClub jugador={jugadorSeleccionado} escala={ESCALA_MI_CLUB_SIDEBAR} />
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

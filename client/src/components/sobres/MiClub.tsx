@@ -5,11 +5,13 @@ interface Props {
   jugador: JugadorEnPartida;
   /** Presente -> variante overlay con botón cerrar. Ausente -> inline de solo lectura. */
   onCerrar?: () => void;
+  /** Escala de cada `Carta` en el grid — el caller la ajusta al ancho real de su contenedor. */
+  escala?: number;
 }
 
-const ESCALA_GRID = 0.7;
+const ESCALA_GRID_POR_DEFECTO = 0.7;
 
-export function MiClub({ jugador, onCerrar }: Props) {
+export function MiClub({ jugador, onCerrar, escala = ESCALA_GRID_POR_DEFECTO }: Props) {
   const contenido = (
     <>
       <h3>Mi Club — {jugador.nombre}</h3>
@@ -22,7 +24,7 @@ export function MiClub({ jugador, onCerrar }: Props) {
               entrada.tipo === 'jugador'
                 ? `jugador:${entrada.jugador.id}`
                 : `tecnico:${entrada.tecnico.id}`;
-            return <Carta key={clave} entrada={entrada} escala={ESCALA_GRID} />;
+            return <Carta key={clave} entrada={entrada} escala={escala} />;
           })}
         </div>
       )}

@@ -322,6 +322,19 @@
   margin-top: 0.8rem;
 }
 
+/*
+ * El sidebar de 300px (ver ESCALA_MI_CLUB_SIDEBAR en Hud.tsx) nunca entra
+ * una segunda columna real bajo el `minmax(140px, 1fr)` de arriba, pero
+ * dejarlo implícito hacía que auto-fill calculara el ancho de columna con
+ * el mismo criterio que el modal de 760px (multi-columna) — de ahí el
+ * hueco lateral reportado (la carta escalada a 0.7 quedaba centrada en una
+ * columna pensada para ese contexto, no para este). Fijar 1 columna acá la
+ * hace previsible y ajustada al ancho real del panel.
+ */
+.mi-club-inline .mi-club-grid {
+  grid-template-columns: 1fr;
+}
+
 .mi-club-overlay {
   width: min(760px, 94vw);
 }

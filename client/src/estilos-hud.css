@@ -132,6 +132,12 @@
   border: 1px solid #2a3442;
   border-radius: 8px;
   padding: 0.3rem 0.6rem;
+  /* Explícito porque .jugador.seleccionable se aplica sobre un <button> (el
+     selector de plantillas de HudLateral) — a diferencia de un <div>, un
+     <button> no hereda el color de texto del contenedor padre, así que sin
+     esto cae al negro por default del user-agent sobre el fondo oscuro del
+     sidebar. */
+  color: #e8ecf1;
 }
 
 .jugador.en-turno {
@@ -248,11 +254,72 @@
   cursor: pointer;
 }
 
-.hud-boton-mi-club {
-  margin-top: auto;
-  align-self: stretch;
-  text-align: center;
+.hud-sidebar-tabs {
+  display: flex;
+  gap: 0.4rem;
   pointer-events: auto;
+}
+
+.hud-sidebar-tab {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid #3a4656;
+  color: #9aa5b1;
+  border-radius: 8px;
+  padding: 0.4rem 0.6rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.hud-sidebar-tab.activa {
+  background: rgba(47, 138, 87, 0.28);
+  border-color: #2f8a57;
+  color: #e8ecf1;
+}
+
+.hud-plantillas {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 0.6rem;
+  min-height: 0;
+  pointer-events: auto;
+}
+
+.hud-selector-jugadores {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.jugador.seleccionable {
+  width: 100%;
+  border: 1px solid #2a3442;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  appearance: none;
+}
+
+.jugador.seleccionado {
+  border-color: #d4af37;
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.5);
+}
+
+.hud-plantilla-scroll {
+  /* flex:1 (en vez del max-height fijo anterior) para que la lista ocupe
+     todo el alto real disponible del sidebar (el mismo mecanismo que ya
+     usaba el viejo .hud-boton-mi-club con margin-top:auto: .hud-sidebar
+     resuelve su altura al piso de min-height:1000px cuando el contenido es
+     más corto, y este flex hijo reclama ese sobrante en vez de dejarlo
+     como hueco vacío debajo de las cartas). */
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 0.2rem;
 }
 
 .hud-log-panel {
@@ -331,7 +398,15 @@ html {
   position: relative;
   box-sizing: border-box;
   width: 300px;
-  min-height: 1000px;
+  /* `height` fija (no `min-height`, que es solo un piso sin techo): con
+     apenas un piso, el auto-height del box crece sin límite en cuanto
+     "Plantillas" acumula más cartas de las que entran en 1020px, y el
+     .hud-plantilla-scroll flex:1/min-height:0 de más abajo nunca llega a
+     recortar/scrollear porque no tiene un padre de altura definida contra
+     la cual acotarse — 1020px matea la columna del tablero (ver el
+     comentario en PantallaTablero.tsx), el techo real de toda la
+     pantalla. */
+  height: 1020px;
   padding: 0.9rem;
   display: flex;
   flex-direction: column;
@@ -339,5 +414,10 @@ html {
   background: rgba(13, 18, 24, 0.55);
   border: 1px solid #2a3442;
   border-radius: 10px;
+  /* El viejo modal overlay de Mi Club traía su propio color vía .hud-panel;
+     el contenido inline de la tab "Plantillas" (h3/p sin clase propia en
+     MiClub.tsx) no tenía de dónde heredarlo y caía al negro por default del
+     user-agent — mismo bug que .jugador.seleccionable más arriba. */
+  color: #e8ecf1;
   pointer-events: auto;
 }
