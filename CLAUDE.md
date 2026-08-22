@@ -694,3 +694,63 @@ motor — cualquier fase nueva las hereda, no las reabre:
   captura o verificación visual real (2 instancias de Electron, como en
   fases 3-5) antes de marcar `[x]` en el tracker. Ya pasó una vez en Fase
   4 que se cerró sin esto y hubo que reabrirla — no repetir.
+
+## Armado privado + layout FIFA + drag&drop, votación por rondas
+## (feedback post-Fase 6)
+
+**Privacidad del armado, server-verificada.** `EstadoArmado.asignaciones`
+viajaba completo por `estadoRedJson` a todos los clientes sin filtrar —
+confirmado con captura real, cualquiera veía la formación de los demás.
+Fix en `server/src/rooms/proyeccion.ts` (`redactarArmado`): cada carta
+real se reemplaza por un marcador constante (`MARCADOR_OCUPADO`) en el
+campo sincronizado — se ve qué slots están ocupados, nunca qué carta hay
+en cada uno, ni para uno mismo. La formación real de cada jugador viaja
+por un **mensaje privado aparte** dirigido solo a su propio socket
+(`MutRoom.enviarAsignacionesPrivadasDeArmado`, mismo patrón que
+`identidad`). Gotcha real encontrado: como el marcador es constante,
+`@colyseus/schema` no detecta cambio si dos asignaciones distintas
+producen el mismo JSON redactado — por eso el mensaje privado es el canal
+real de confirmación, no `estadoRedJson`. Al pasar a `'votacion'`,
+`armado` es `null` en el propio `GameState`, así que la visibilidad
+completa vuelve sola sin caso especial.
+
+**Layout tipo FIFA/EA FC.** `client/src/tablero/formacionArmado.ts`
+(nuevo): posiciones porcentuales de cada slot en una cancha vertical
+4-3-3 (arco propio abajo, ataque arriba), referencia libre de distancias
+de EA FC, no coordenadas copiadas. Técnico queda afuera de la línea de
+campo a propósito (banca aparte).
+
+**Drag and drop.** API nativa de HTML5, sin dependencia nueva — con
+fallback de click-seleccionar-luego-click-slot intacto como alternativa.
+
+**Votación por rondas.** `PantallaVotacion.tsx` rediseñada: una categoría
+visible a la vez en vez de las 12 en grilla, avanza cuando todos
+conectados votaron esa categoría (mismo criterio de avance que
+`preparacion`/`armado`, no un mecanismo nuevo). Orden de categorías:
+textual del reglamento (`SLOTS_ARMADO`), confirmado explícitamente en vez
+de asumido. Revotación por empate se muestra como una ronda más de la
+misma secuencia. Lógica de `votacion.ts` (conteo, empates, ganador solo
+por voto) intacta — esto fue puramente de presentación.
+
+**Flakiness real encontrada y corregida en el test de privacidad.** El
+test que verifica que la carta de j1 nunca sale por red enganchaba su
+listener de mensaje privado DESPUÉS de que la partida ya había entrado en
+armado (broadcast ya podía haber salido) — mismo patrón de bug ya
+documentado en Fase 2 ("esperar el próximo mensaje" es racy). Se
+resolvió con `crearSondaMensajes`/`esperarCantidadDeMensajes`, reusando
+el patrón de predicado ya establecido (`crearSondaEstado`/
+`esperarEstadoQue`), enganchando la sonda de j2 dentro de
+`crearPartidaHastaArmado`, antes de que la fase avance. De paso encontraron
+un segundo bug real del propio test: `JSON.stringify(armado completo)`
+podía dar falso positivo porque `armado.deadline` (timestamp epoch-ms)
+puede contener por casualidad los dígitos de un `jugadorId` chico — la
+aserción se acotó a `armado.asignaciones`, el único campo que
+efectivamente podría filtrar la referencia real.
+
+Verificado: 5 corridas limpias seguidas de la suite completa de server
+en este sandbox (182/182 tests reales cada vez, el único "failed" es
+siempre `datosReales.integration.test.ts` por `/datos` ausente acá),
+35/35 client, typecheck/lint/build limpios en los 5 paquetes.
+**Confirmado visualmente por el usuario** con 2 instancias de Electron:
+privacidad real (un jugador no ve la formación del otro), drag&drop
+funcionando, fallback de click intacto.
