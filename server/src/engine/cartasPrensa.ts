@@ -110,6 +110,7 @@ function aplicarCarta(estado: GameState, jugadorId: string, carta: number, rng: 
     case 11: // Portada de revista — ambos efectos: mover Y cobrar el paso.
       jugador.posicionTablero = 0;
       jugador.presupuesto += PRECIO_GO;
+      jugador.primeraVueltaCompletada = true;
       estado.eventos.push({ tipo: 'pago', jugadorId, monto: PRECIO_GO, concepto: 'pasoPorGo' });
       break;
     case 12: {

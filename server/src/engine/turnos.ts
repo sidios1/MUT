@@ -71,6 +71,14 @@ export function resolverEfectoDeCelda(
         estado.faseTurno = { tipo: 'esperandoTirada' };
         return;
       }
+      // Sección 1: mientras este jugador no haya completado su propia
+      // primera vuelta, comprar sobres queda deshabilitado para él — el
+      // resto de los efectos de celda (impuestos, Prensa Deportiva) no pasan
+      // por esta rama y no están gateados por este flag.
+      if (!jugador.primeraVueltaCompletada) {
+        estado.faseTurno = { tipo: 'esperandoTirada' };
+        return;
+      }
       estado.faseTurno = { tipo: 'esperandoDecisionCompra', celdaIndex };
       return;
     }
@@ -87,16 +95,12 @@ function moverYResolver(
   const nuevaPosicion = (posicionAnterior + pasos) % 40;
   jugador.posicionTablero = nuevaPosicion;
 
-  // Primera ronda: los sobres del tablero no están habilitados, caer en
-  // cualquier celda no tiene efecto — incluido el pago de "Nueva Temporada".
-  if (estado.rondaActual === 1) {
-    estado.faseTurno = { tipo: 'esperandoTirada' };
-    return;
-  }
-
   if (nuevaPosicion < posicionAnterior) {
-    // Dio la vuelta completa al tablero (pasó o cayó en GO).
+    // Dio la vuelta completa al tablero (pasó o cayó en GO) — sección 1:
+    // esto es lo que marca, para ESTE jugador, que completó su primera
+    // vuelta y ya puede comprar sobres (ver gate en resolverEfectoDeCelda).
     jugador.presupuesto += PRECIO_GO;
+    jugador.primeraVueltaCompletada = true;
     estado.eventos.push({
       tipo: 'pago',
       jugadorId: jugador.id,

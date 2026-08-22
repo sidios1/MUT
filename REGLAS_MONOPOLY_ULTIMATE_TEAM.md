@@ -14,8 +14,14 @@ social al final.
 - Cada jugador elige gratis un **club como ficha** (`datos/clubes_monopoly.json`, 207 clubes)
   — sin costo, sin efecto de juego más allá de lo visual. Conflictos por el mismo club se
   resuelven por orden de turno.
-- **Primera ronda:** los sobres del tablero no están habilitados. Caer en una celda no tiene
-  efecto — el tablero se activa en la ronda 2.
+- **Primera vuelta (por jugador):** hasta que un jugador complete su propia primera vuelta al
+  tablero (pase o caiga en Salida al menos una vez), **comprar sobres queda deshabilitado para
+  él** al caer en una celda de liga, Resto del Mundo o Técnicos — no hay decisión de compra, el
+  turno sigue su curso. Es un estado individual, no un contador compartido: cada jugador se
+  desbanea cuando *él* completa su vuelta, sin importar el orden de turno ni cuántas vueltas ya
+  dieron los demás. El resto de los efectos de celda no está afectado por este gate y funciona
+  con normalidad para cualquier jugador desde el primer turno: impuestos se cobran igual, y las
+  cartas de Prensa Deportiva se roban y aplican igual (incluida la que manda directo a Salida).
 
 ## 2. Tablero
 

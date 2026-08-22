@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { avanzarTurno, tirarDados } from './turnos.js';
+import { avanzarTurno, resolverEfectoDeCelda, tirarDados } from './turnos.js';
 import { crearRngSemilla } from './rng.js';
 import { reiniciarContadorDePrueba } from './testing/fixtures.js';
 import { crearEstadoDePrueba, crearJugadorEnPartidaDePrueba } from './testing/estado.js';
@@ -90,18 +90,90 @@ describe('tirarDados — dobles', () => {
   });
 });
 
-describe('ronda 1 — sin efectos de celda', () => {
-  it('caer en cualquier celda no tiene efecto, incluido el pago de GO', () => {
+describe('primera vuelta — gate por jugador, solo sobre la compra de sobres', () => {
+  it('un jugador que no completó su primera vuelta no puede comprar sobres: cae en celda de liga y no hay decisión de compra', () => {
     const estado = crearEstadoDePrueba({
-      rondaActual: 1,
+      jugadores: [crearJugadorEnPartidaDePrueba({ id: 'j1', primeraVueltaCompletada: false })],
+      ordenAsientos: ['j1'],
+    });
+    resolverEfectoDeCelda(estado, 'j1', 1, crearRngSemilla(1)); // índice 1 = celda de liga (MLS)
+    expect(estado.faseTurno).toEqual({ tipo: 'esperandoTirada' });
+  });
+
+  it('un jugador que ya completó su primera vuelta sí puede comprar sobres', () => {
+    const estado = crearEstadoDePrueba({
+      jugadores: [crearJugadorEnPartidaDePrueba({ id: 'j1', primeraVueltaCompletada: true })],
+      ordenAsientos: ['j1'],
+    });
+    resolverEfectoDeCelda(estado, 'j1', 1, crearRngSemilla(1));
+    expect(estado.faseTurno).toEqual({ tipo: 'esperandoDecisionCompra', celdaIndex: 1 });
+  });
+
+  it('impuesto se cobra igual aunque el jugador no haya completado su primera vuelta', () => {
+    const estado = crearEstadoDePrueba({
       jugadores: [
-        crearJugadorEnPartidaDePrueba({ id: 'j1', posicionTablero: 38, presupuesto: 1000 }),
+        crearJugadorEnPartidaDePrueba({
+          id: 'j1',
+          primeraVueltaCompletada: false,
+          presupuesto: 1000,
+        }),
       ],
       ordenAsientos: ['j1'],
     });
-    tirarDados(estado, 'j1', crearRngSemilla(1));
-    expect(estado.jugadores[0]?.presupuesto).toBe(1000); // sin pago de GO ni de nada más
+    resolverEfectoDeCelda(estado, 'j1', 4, crearRngSemilla(1)); // índice 4 = impuesto (Multa por Doping, 100)
+    expect(estado.jugadores[0]?.presupuesto).toBe(900);
+    expect(estado.palcoDelClub).toBe(100);
     expect(estado.faseTurno).toEqual({ tipo: 'esperandoTirada' });
+  });
+
+  it('Prensa Deportiva se roba y aplica igual aunque el jugador no haya completado su primera vuelta', () => {
+    const estado = crearEstadoDePrueba({
+      jugadores: [
+        crearJugadorEnPartidaDePrueba({
+          id: 'j1',
+          primeraVueltaCompletada: false,
+          presupuesto: 1000,
+        }),
+      ],
+      ordenAsientos: ['j1'],
+      // robarCarta hace pop() del final del mazo: carta 2 = "Viral en redes", +50.
+      mazoPrensa: { mazo: [2], descarte: [] },
+    });
+    resolverEfectoDeCelda(estado, 'j1', 7, crearRngSemilla(1)); // índice 7 = Prensa Deportiva
+    expect(estado.jugadores[0]?.presupuesto).toBe(1050);
+    expect(estado.eventos.some((e) => e.tipo === 'cartaPrensa')).toBe(true);
+  });
+
+  it('que un jugador complete su vuelta no desbanea a otro que todavía no completó la suya', () => {
+    const estado = crearEstadoDePrueba({
+      jugadores: [
+        crearJugadorEnPartidaDePrueba({ id: 'j1', primeraVueltaCompletada: true }),
+        crearJugadorEnPartidaDePrueba({ id: 'j2', primeraVueltaCompletada: false }),
+      ],
+      ordenAsientos: ['j1', 'j2'],
+    });
+
+    resolverEfectoDeCelda(estado, 'j1', 1, crearRngSemilla(1));
+    expect(estado.faseTurno).toEqual({ tipo: 'esperandoDecisionCompra', celdaIndex: 1 });
+
+    resolverEfectoDeCelda(estado, 'j2', 1, crearRngSemilla(1));
+    expect(estado.faseTurno).toEqual({ tipo: 'esperandoTirada' });
+  });
+
+  it('tirarDados marca primeraVueltaCompletada al pasar o caer en GO, y a partir de ahí ese jugador puede comprar', () => {
+    const estado = crearEstadoDePrueba({
+      jugadores: [
+        crearJugadorEnPartidaDePrueba({
+          id: 'j1',
+          posicionTablero: 38,
+          primeraVueltaCompletada: false,
+        }),
+      ],
+      ordenAsientos: ['j1'],
+    });
+    // Con posicionTablero=38, cualquier tirada de 2 a 12 cruza o cae en GO.
+    tirarDados(estado, 'j1', crearRngSemilla(1));
+    expect(estado.jugadores[0]?.primeraVueltaCompletada).toBe(true);
   });
 });
 

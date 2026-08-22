@@ -84,6 +84,14 @@ export interface JugadorEnPartida {
   intentosDescendidoUsados: number; // 0..3, válido solo si enDescendido
   saltarProximoTurno: boolean; // carta "Escándalo de vestuario"
   descuentoProximaCompra: boolean; // carta "Fichaje bomba"
+  /**
+   * true una vez que este jugador, individualmente, completó su primera
+   * vuelta al tablero (pasó o cayó en GO al menos una vez) — sección 1.
+   * Gatea únicamente la compra de sobres (`resolverEfectoDeCelda` en
+   * `turnos.ts`); no afecta impuestos, Prensa Deportiva, ni `rondaActual`/
+   * `totalRondas` (que son un concepto distinto, de fin de partida).
+   */
+  primeraVueltaCompletada: boolean;
 }
 
 /**

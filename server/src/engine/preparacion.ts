@@ -27,6 +27,7 @@ function crearJugadorEnPartida(id: string, nombre: string): JugadorEnPartida {
     intentosDescendidoUsados: 0,
     saltarProximoTurno: false,
     descuentoProximaCompra: false,
+    primeraVueltaCompletada: false,
   };
 }
 

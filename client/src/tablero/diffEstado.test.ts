@@ -19,6 +19,7 @@ function jugador(overrides: Partial<JugadorEnPartida> = {}): JugadorEnPartida {
     intentosDescendidoUsados: 0,
     saltarProximoTurno: false,
     descuentoProximaCompra: false,
+    primeraVueltaCompletada: false,
     ...overrides,
   };
 }

@@ -18,6 +18,7 @@ export function crearJugadorEnPartidaDePrueba(
     intentosDescendidoUsados: 0,
     saltarProximoTurno: false,
     descuentoProximaCompra: false,
+    primeraVueltaCompletada: false,
     ...overrides,
   };
 }
