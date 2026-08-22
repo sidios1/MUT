@@ -77,7 +77,39 @@ export function marcarTecnicoExtraido(extraidos: Set<number>, id: number): void 
 /** Contexto de tier: la celda regular de liga, la más cara de su liga, o Resto del Mundo. */
 export type ContextoTier = 'ligaRegular' | 'ligaMasCara' | 'restoDelMundo';
 
-interface BandaTier {
+/**
+ * Sección 3.2: piso absoluto de rating para el tier Raro. Análisis de
+ * distribución real (2026-08-22, `datos/jugadores_monopoly.json`, filtrado
+ * a las 9 posiciones de formación) mostró que el percentil puro no puede
+ * garantizar "rating > 83" — el percentil 75 de MLS es 73 y el de Liga
+ * Portugal es 74, muy por debajo del piso. `RATING_MINIMO_RARO` es el
+ * mecanismo elegido: cuando el pool tiene candidatos suficientes con
+ * `rating >= RATING_MINIMO_RARO`, el tier Raro pasa a ser exactamente ese
+ * subconjunto (piso absoluto, no percentil) para garantizar que "Raro"
+ * signifique realmente >83, no solo "top relativo de un pool débil".
+ */
+const RATING_MINIMO_RARO = 84;
+
+/**
+ * Tamaño mínimo del subconjunto `rating >= RATING_MINIMO_RARO` para activar
+ * el piso absoluto en un pool dado. Por debajo de esto el pool no puede
+ * sostener sorteos repetidos del tier Raro durante una partida completa sin
+ * vaciarse (la unicidad global retira cada jugador tras salir una vez) —
+ * MLS (3 candidatos) y Liga Portugal (1 candidato) están por debajo de este
+ * piso con los datos reales; ver sección 3.2 del reglamento para el detalle
+ * completo por liga.
+ */
+const MIN_CANDIDATOS_RARO_ABSOLUTO = 5;
+
+interface BandaHibrida {
+  /** Percentil de corte Malo/Normal dentro del sub-pool que queda debajo del piso absoluto de Raro. */
+  corte1RestoMaloNormal: number;
+  probMalo: number;
+  probNormal: number;
+  probRaro: number;
+}
+
+interface BandaFallback {
   /** Percentil de corte entre Malo y Normal. */
   corte1: number;
   /** Percentil de corte entre Normal y Raro. */
@@ -88,14 +120,29 @@ interface BandaTier {
 }
 
 /**
- * Sección 3.2: cortes de percentil fijos por contexto (0-25/25-75/75-100 en
- * liga, 0-40/40-60/60-100 en Resto del Mundo); la celda más cara de cada
- * liga usa los MISMOS cortes que una celda regular, solo cambia el peso de
- * sorteo (5/50/45 en vez de 25/50/25) — decisión confirmada con el usuario.
+ * Modo "híbrido" (sección 3.2): activo cuando el pool sostiene el piso
+ * absoluto de Raro (`RATING_MINIMO_RARO`, ver arriba). El peso de sorteo se
+ * empuja fuerte hacia Raro porque, en este modo, Raro = 100% jugadores >83
+ * por construcción — el peso de probabilidad se traduce directo en
+ * probabilidad de resultado >83. La celda más cara mantiene el mismo
+ * concepto de "mejores odds" que antes, ahora todavía más extremo.
  */
-const BANDAS: Record<ContextoTier, BandaTier> = {
-  ligaRegular: { corte1: 25, corte2: 75, probMalo: 25, probNormal: 50, probRaro: 25 },
-  ligaMasCara: { corte1: 25, corte2: 75, probMalo: 5, probNormal: 50, probRaro: 45 },
+const BANDAS_HIBRIDO: Record<ContextoTier, BandaHibrida> = {
+  ligaRegular: { corte1RestoMaloNormal: 25, probMalo: 5, probNormal: 20, probRaro: 75 },
+  ligaMasCara: { corte1RestoMaloNormal: 25, probMalo: 5, probNormal: 15, probRaro: 80 },
+  restoDelMundo: { corte1RestoMaloNormal: 40, probMalo: 10, probNormal: 20, probRaro: 70 },
+};
+
+/**
+ * Modo "fallback" (sección 3.2): percentil puro, igual mecanismo que antes
+ * de este cambio. Activo solo cuando el pool NO sostiene el piso absoluto
+ * (MLS y Liga Portugal con los datos reales de hoy) — ahí no hay forma de
+ * que la mayoría de resultados sea >83 sin vaciar el pool Raro, así que se
+ * documenta como limitación conocida en vez de forzarlo.
+ */
+const BANDAS_FALLBACK: Record<ContextoTier, BandaFallback> = {
+  ligaRegular: { corte1: 25, corte2: 75, probMalo: 20, probNormal: 35, probRaro: 45 },
+  ligaMasCara: { corte1: 25, corte2: 75, probMalo: 5, probNormal: 35, probRaro: 60 },
   restoDelMundo: { corte1: 40, corte2: 60, probMalo: 40, probNormal: 20, probRaro: 40 },
 };
 
@@ -105,10 +152,17 @@ interface PoolPorTier<T> {
   raro: T[];
 }
 
+interface ResolucionTier<T> extends PoolPorTier<T> {
+  probMalo: number;
+  probNormal: number;
+  probRaro: number;
+}
+
 /**
  * Divide el pool en 3 tiers por percentil de `rating` relativo a ESE pool
  * específico (nunca un valor global). Percentil del i-ésimo jugador
- * (ordenado ascendente, 0-indexado) = i/n * 100.
+ * (ordenado ascendente, 0-indexado) = i/n * 100. Usado tal cual en modo
+ * fallback, y (sin el tercer tier) para partir Malo/Normal en modo híbrido.
  */
 function dividirPorTier<T extends { rating: number }>(
   pool: readonly T[],
@@ -130,17 +184,55 @@ function dividirPorTier<T extends { rating: number }>(
 }
 
 /**
- * Divide el pool en Malo/Normal/Raro según los cortes de percentil del
- * contexto dado — expuesto también para verificación en tests, ya que el
- * percentil siempre es relativo a ESE pool específico, nunca a un valor
- * global (sección 3.2).
+ * Punto único de clasificación (sección 3.2): decide modo híbrido vs.
+ * fallback según si el pool sostiene `MIN_CANDIDATOS_RARO_ABSOLUTO`
+ * candidatos con `rating >= RATING_MINIMO_RARO`, y devuelve tanto los 3
+ * tiers como las probabilidades de sorteo que corresponden a ese modo (las
+ * probabilidades dependen del modo, no solo del contexto).
+ */
+function resolverTier<T extends { rating: number }>(
+  pool: readonly T[],
+  contexto: ContextoTier,
+): ResolucionTier<T> {
+  const raroAbsoluto = pool.filter((j) => j.rating >= RATING_MINIMO_RARO);
+  if (raroAbsoluto.length >= MIN_CANDIDATOS_RARO_ABSOLUTO) {
+    const banda = BANDAS_HIBRIDO[contexto];
+    const resto = pool.filter((j) => j.rating < RATING_MINIMO_RARO);
+    const { malo, normal } = dividirPorTier(resto, banda.corte1RestoMaloNormal, 100);
+    return {
+      malo,
+      normal,
+      raro: raroAbsoluto,
+      probMalo: banda.probMalo,
+      probNormal: banda.probNormal,
+      probRaro: banda.probRaro,
+    };
+  }
+  const banda = BANDAS_FALLBACK[contexto];
+  const { malo, normal, raro } = dividirPorTier(pool, banda.corte1, banda.corte2);
+  return {
+    malo,
+    normal,
+    raro,
+    probMalo: banda.probMalo,
+    probNormal: banda.probNormal,
+    probRaro: banda.probRaro,
+  };
+}
+
+/**
+ * Divide el pool en Malo/Normal/Raro según el modo que le corresponda
+ * (híbrido o fallback, sección 3.2) — expuesto también para verificación en
+ * tests. El piso absoluto de Raro en modo híbrido no es percentil, pero
+ * Malo/Normal siguen siendo percentil relativo a ESE pool específico, nunca
+ * un valor global.
  */
 export function clasificarPorTier<T extends { rating: number }>(
   pool: readonly T[],
   contexto: ContextoTier,
 ): PoolPorTier<T> {
-  const banda = BANDAS[contexto];
-  return dividirPorTier(pool, banda.corte1, banda.corte2);
+  const { malo, normal, raro } = resolverTier(pool, contexto);
+  return { malo, normal, raro };
 }
 
 /**
@@ -155,12 +247,11 @@ function sortearPorTier<T extends { rating: number }>(
   rng: Rng,
 ): T | null {
   if (pool.length === 0) return null;
-  const banda = BANDAS[contexto];
-  const { malo, normal, raro } = clasificarPorTier(pool, contexto);
+  const { malo, normal, raro, probMalo, probNormal } = resolverTier(pool, contexto);
   const r = rng() * 100;
   let tierElegido: readonly T[];
-  if (r < banda.probMalo) tierElegido = malo;
-  else if (r < banda.probMalo + banda.probNormal) tierElegido = normal;
+  if (r < probMalo) tierElegido = malo;
+  else if (r < probMalo + probNormal) tierElegido = normal;
   else tierElegido = raro;
 
   const poolDeSorteo = tierElegido.length > 0 ? tierElegido : pool;

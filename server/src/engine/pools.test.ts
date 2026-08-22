@@ -154,7 +154,10 @@ describe('pool agotado — no rompe el motor', () => {
   });
 });
 
-describe('percentil relativo al pool específico (nunca global)', () => {
+describe('percentil relativo al pool específico (nunca global) — modo fallback', () => {
+  // Ambos pools tienen rating máximo muy por debajo del piso absoluto de
+  // Raro (84), así que ninguno sostiene modo híbrido y cae en fallback
+  // percentil puro — el mismo mecanismo que existía antes de este cambio.
   it('el mismo rating cae en tiers distintos según el pool en el que se evalúe', () => {
     const poolBajo = Array.from({ length: 20 }, (_, i) => crearJugadorDePrueba({ rating: 30 + i }));
     const poolAlto = Array.from({ length: 20 }, (_, i) => crearJugadorDePrueba({ rating: 60 + i }));
@@ -174,9 +177,30 @@ describe('percentil relativo al pool específico (nunca global)', () => {
   });
 });
 
-describe('sorteo por tier — proporciones estadísticas', () => {
+describe('sección 3.2 — piso absoluto de Raro (modo híbrido) vs. fallback percentil', () => {
+  it('con candidatos suficientes ≥84, el tier Raro es exactamente ese subconjunto (100% >83)', () => {
+    // 100 jugadores, ratings en bloques de 10 de 50 a 95 -> 30 con rating >= 84.
+    const pool = crearPoolLigaDePrueba(LIGA_ID.MLS, ['ST'], 100);
+    const { raro } = clasificarPorTier(pool, 'ligaRegular');
+    expect(raro.length).toBe(30);
+    expect(raro.every((j) => j.rating >= 84)).toBe(true);
+  });
+
+  it('con menos de 5 candidatos ≥84, degrada a fallback percentil (Raro puede incluir rating ≤83)', () => {
+    const pool = [
+      ...Array.from({ length: 96 }, () => crearJugadorDePrueba({ rating: 70 })),
+      ...Array.from({ length: 4 }, () => crearJugadorDePrueba({ rating: 90 })),
+    ];
+    const { raro } = clasificarPorTier(pool, 'ligaRegular');
+    // Fallback percentil puro (top 25%): 25 jugadores, mezcla de rating 70 y 90.
+    expect(raro.length).toBe(25);
+    expect(raro.some((j) => j.rating === 70)).toBe(true);
+  });
+});
+
+describe('sorteo por tier — proporciones estadísticas (modo híbrido, piso absoluto activo)', () => {
   const pool = crearPoolLigaDePrueba(LIGA_ID.MLS, ['ST'], 100);
-  const poolSt = pool; // 100 jugadores, ratings distribuidos en bloques parejos de a 10
+  const poolSt = pool; // 100 jugadores, ratings distribuidos en bloques parejos de a 10 (30 con rating >= 84)
 
   function tallyTiers(contexto: 'ligaRegular' | 'ligaMasCara' | 'restoDelMundo', n: number) {
     const rng = crearRngSemilla(2024);
@@ -199,28 +223,65 @@ describe('sorteo por tier — proporciones estadísticas', () => {
     return conteo;
   }
 
-  it('celda regular de liga sortea ~25/50/25 Malo/Normal/Raro', () => {
+  it('celda regular de liga sortea ~5/20/75 Malo/Normal/Raro', () => {
     const n = 4000;
     const conteo = tallyTiers('ligaRegular', n);
-    expect(conteo.malo / n).toBeCloseTo(0.25, 1);
-    expect(conteo.normal / n).toBeCloseTo(0.5, 1);
-    expect(conteo.raro / n).toBeCloseTo(0.25, 1);
+    expect(conteo.malo / n).toBeCloseTo(0.05, 1);
+    expect(conteo.normal / n).toBeCloseTo(0.2, 1);
+    expect(conteo.raro / n).toBeCloseTo(0.75, 1);
   });
 
-  it('la celda más cara de la liga sortea ~5/50/45 Malo/Normal/Raro', () => {
+  it('la celda más cara de la liga sortea ~5/15/80 Malo/Normal/Raro', () => {
     const n = 4000;
     const conteo = tallyTiers('ligaMasCara', n);
     expect(conteo.malo / n).toBeCloseTo(0.05, 1);
-    expect(conteo.normal / n).toBeCloseTo(0.5, 1);
-    expect(conteo.raro / n).toBeCloseTo(0.45, 1);
+    expect(conteo.normal / n).toBeCloseTo(0.15, 1);
+    expect(conteo.raro / n).toBeCloseTo(0.8, 1);
   });
 
-  it('Resto del Mundo sortea ~40/20/40 sobre bandas 0-40/40-60/60-100', () => {
+  it('Resto del Mundo sortea ~10/20/70 Malo/Normal/Raro', () => {
     const n = 4000;
     const conteo = tallyTiers('restoDelMundo', n);
-    expect(conteo.malo / n).toBeCloseTo(0.4, 1);
+    expect(conteo.malo / n).toBeCloseTo(0.1, 1);
     expect(conteo.normal / n).toBeCloseTo(0.2, 1);
-    expect(conteo.raro / n).toBeCloseTo(0.4, 1);
+    expect(conteo.raro / n).toBeCloseTo(0.7, 1);
+  });
+
+  it('en modo híbrido, la mayoría de los resultados de celda regular tienen rating >83', () => {
+    const rng = crearRngSemilla(999);
+    const n = 2000;
+    let gt83 = 0;
+    for (let i = 0; i < n; i++) {
+      const extraido = sortearJugadorLiga(poolSt, false, rng);
+      expect(extraido).not.toBeNull();
+      if (extraido!.rating > 83) gt83++;
+    }
+    expect(gt83 / n).toBeGreaterThan(0.5);
+  });
+});
+
+describe('sorteo por tier — modo fallback (pool sin candidatos ≥84 suficientes)', () => {
+  it('celda regular de liga con pool débil sortea ~20/35/45 Malo/Normal/Raro', () => {
+    const pool = crearPoolLigaDePrueba(LIGA_ID.MLS, ['ST'], 8); // ratings 50..95, solo 1 por banda -> < 5 candidatos ≥84
+    const rng = crearRngSemilla(2024);
+    const { malo, normal, raro } = clasificarPorTier(pool, 'ligaRegular');
+    expect(raro.length).toBeLessThan(5);
+    const idsMalo = new Set(malo.map((j) => j.id));
+    const idsNormal = new Set(normal.map((j) => j.id));
+    const idsRaro = new Set(raro.map((j) => j.id));
+    const conteo = { malo: 0, normal: 0, raro: 0 };
+    const n = 4000;
+    for (let i = 0; i < n; i++) {
+      const extraido = sortearJugadorLiga(pool, false, rng);
+      expect(extraido).not.toBeNull();
+      const id = extraido!.id;
+      if (idsMalo.has(id)) conteo.malo++;
+      else if (idsNormal.has(id)) conteo.normal++;
+      else if (idsRaro.has(id)) conteo.raro++;
+    }
+    expect(conteo.malo / n).toBeCloseTo(0.2, 1);
+    expect(conteo.normal / n).toBeCloseTo(0.35, 1);
+    expect(conteo.raro / n).toBeCloseTo(0.45, 1);
   });
 });
 

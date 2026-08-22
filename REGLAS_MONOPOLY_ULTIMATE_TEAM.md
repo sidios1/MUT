@@ -92,13 +92,65 @@ social al final.
 
 ### 3.2 Tiers y probabilidades del sobre
 
-Tiers (Malo/Normal/Raro) por percentil de `rating`, **relativo al pool específico** de cada
-liga o de Resto del Mundo por separado — nunca un valor de rating fijo global.
+**Objetivo de diseño:** la gran mayoría de jugadores que salgan de un sobre deben tener
+`rating > 83`. Un percentil puro (top-X% del pool) no garantiza esto: el percentil 75 de
+un pool débil puede seguir estando muy por debajo de 83. Análisis de distribución real
+corrido el 2026-08-22 contra `datos/jugadores_monopoly.json` (4200 jugadores, filtrados a
+los elegibles para las 9 posiciones de formación — GK/RB/CB/LB/CM/CAM/RW/ST/LW) mostró:
 
-- **Celdas de liga:** 25% Malo / 50% Normal / 25% Raro (percentil 0-25 / 25-75 / 75-100).
-  - **Celda más cara de cada liga:** 5% Malo / 50% Normal / 45% Raro.
-- **Resto del Mundo:** 40% Malo / 20% Normal / 40% Raro (percentil 0-40 / 40-60 / 60-100),
-  sin variación por celda.
+| Liga | Elegibles | Rating máx | Percentil 75 actual | Jugadores con rating > 83 |
+|---|---:|---:|---:|---:|
+| Premier League | 254 | 91 | 83 | 43 (16.9%) |
+| La Liga | 236 | 91 | 82 | 34 (14.4%) |
+| Serie A | 280 | 88 | 78 | 24 (8.6%) |
+| Arabia Saudita | 129 | 85 | 80 | 11 (8.5%) |
+| Bundesliga | 226 | 89 | 79 | 18 (8.0%) |
+| Ligue 1 | 201 | 90 | 77 | 13 (6.5%) |
+| MLS | 189 | 86 | 73 | **3 (1.6%)** |
+| Liga Portugal | 136 | 84 | 74 | **1 (0.7%)** |
+| Resto del Mundo (incl. Icons) | 2547 | 95 | 73 | 118 (4.6%) — de los cuales 115 son Icons (100% del subgrupo Icons tiene rating ≥ 86) |
+| Resto del Mundo (sin Icons) | 2432 | 87 | 73 | 3 (0.1%) |
+
+**Conclusión del análisis:** empujar el percentil al extremo (ej. 2/8/90) no alcanza —
+en MLS y Liga Portugal el problema no es la probabilidad de sorteo, es que casi no existen
+candidatos con `rating > 83` en esas ligas dentro del dataset real (3 y 1 jugador
+respectivamente). Ningún ajuste de porcentaje cambia eso sin vaciar el pool "Raro" de esas
+ligas tras un puñado de sorteos (la unicidad global retira cada jugador que sale, sección 3).
+En Resto del Mundo, en cambio, el subconjunto de Icons (115 jugadores, todos ≥86) es
+suficiente para sostener un tier Raro de alta calidad de forma consistente durante toda una
+partida.
+
+**Mecanismo elegido — híbrido de piso absoluto con fallback a percentil:**
+
+1. En cada sorteo, sobre el pool específico de esa celda (liga+posición, o Resto del Mundo),
+   se cuentan los candidatos con `rating >= 84` (el piso absoluto de "más de 83").
+2. **Si hay al menos 5 candidatos** con `rating >= 84` (umbral elegido porque es el punto real
+   donde MLS (3) y Liga Portugal (1) quedan del lado "no alcanza" y el resto de las ligas +
+   Resto del Mundo quedan del lado "sí alcanza" — ver tabla arriba): el tier **Raro pasa a ser
+   exactamente ese subconjunto** (piso absoluto, ya no percentil) — por construcción, 100% de
+   los resultados de tier Raro tienen `rating > 83`. Malo/Normal siguen dividiéndose por
+   percentil (25/75 en liga, 40/100 en Resto del Mundo) pero sobre el resto del pool (los
+   candidatos con `rating < 84`), para no perder la variedad de calidad debajo del piso.
+   - Celda regular de liga: 5% Malo / 20% Normal / **75% Raro**.
+   - Celda más cara de cada liga: 5% Malo / 15% Normal / **80% Raro** (mantiene el concepto de
+     "mejores odds en la celda más cara", ahora más extremo, apenas por encima de la regular).
+   - Resto del Mundo: 10% Malo / 20% Normal / **70% Raro** (el tier Raro aquí es, en la
+     práctica, casi enteramente Icons).
+3. **Si hay menos de 5 candidatos** con `rating >= 84` (hoy: **MLS y Liga Portugal** —
+   limitación reportada explícitamente, no forzada): se degrada al mecanismo de percentil puro
+   que ya existía, sin piso absoluto, para no dejar el tier Raro vacío ni agotarlo en los
+   primeros sorteos de la partida.
+   - Celda regular de liga: 20% Malo / 35% Normal / 45% Raro (percentil 0-25 / 25-75 / 75-100).
+   - Celda más cara: 5% Malo / 35% Normal / 60% Raro (mismos cortes de percentil, más peso a
+     Raro).
+   - En MLS y Liga Portugal, el objetivo de "mayoría > 83" **no se cumple** — es una limitación
+     real del dataset, no un bug: son las dos ligas con menor profundidad de plantel de alto
+     rating en los datos reales, y forzar el piso ahí vaciaría su pool Raro tras 1-3 sorteos en
+     toda la partida.
+
+El corte de percentil de Resto del Mundo (0-40/40-60/60-100 para partir Malo/Normal cuando
+está en modo fallback) no cambia — nunca se activa en la práctica porque Resto del Mundo
+siempre sostiene el piso absoluto gracias a Icons.
 
 ### 3.3 Quiebra
 
