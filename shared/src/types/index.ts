@@ -14,6 +14,7 @@ export type {
   JugadorEnPartida,
   ReferenciaEntrada,
   VentanaRenegociacion,
+  PropuestaIntercambio,
   EstadoArmado,
   CategoriaVotacion,
   EstadoVotacion,

@@ -234,6 +234,100 @@ describe('reducirEstado — renegociación forzada completa', () => {
   });
 });
 
+describe('reducirEstado — intercambio', () => {
+  it('propone y acepta un intercambio completo vía el reducer', () => {
+    const estado: GameState = crearEstadoDePrueba({
+      jugadores: [
+        crearJugadorEnPartidaDePrueba({ id: 'j1', presupuesto: 1000 }),
+        crearJugadorEnPartidaDePrueba({ id: 'j2', presupuesto: 1000 }),
+      ],
+      ordenAsientos: ['j1', 'j2'],
+    });
+
+    const r1 = reducirEstado(
+      estado,
+      {
+        tipo: 'proponerIntercambio',
+        jugadorId: 'j1',
+        paraId: 'j2',
+        ofreceDinero: 100,
+        ofreceEntradas: [],
+        pideDinero: 0,
+        pideEntradas: [],
+      },
+      crearRngSemilla(1),
+    );
+    expect(r1.error).toBeNull();
+    const propuestaId = r1.estado.intercambios[0]!.id;
+
+    const r2 = reducirEstado(
+      r1.estado,
+      { tipo: 'aceptarIntercambio', jugadorId: 'j2', propuestaId },
+      crearRngSemilla(1),
+    );
+    expect(r2.error).toBeNull();
+    expect(r2.estado.intercambios).toHaveLength(0);
+    expect(r2.estado.jugadores.find((j) => j.id === 'j1')!.presupuesto).toBe(900);
+    expect(r2.estado.jugadores.find((j) => j.id === 'j2')!.presupuesto).toBe(1100);
+  });
+
+  it('funciona sin que sea el turno de ninguno de los dos', () => {
+    const estado = crearEstadoDePrueba({
+      jugadores: [
+        crearJugadorEnPartidaDePrueba({ id: 'j1' }),
+        crearJugadorEnPartidaDePrueba({ id: 'j2' }),
+        crearJugadorEnPartidaDePrueba({ id: 'j3' }),
+      ],
+      ordenAsientos: ['j1', 'j2', 'j3'],
+      turnoActualIndex: 2, // le toca a j3, no a j1 ni j2
+    });
+    const resultado = reducirEstado(
+      estado,
+      {
+        tipo: 'proponerIntercambio',
+        jugadorId: 'j1',
+        paraId: 'j2',
+        ofreceDinero: 0,
+        ofreceEntradas: [],
+        pideDinero: 0,
+        pideEntradas: [],
+      },
+      crearRngSemilla(1),
+    );
+    expect(resultado.error).toBeNull();
+  });
+
+  it('bloquea las 4 acciones de intercambio durante la fase de armado', () => {
+    const estado = crearEstadoDePrueba({
+      faseGlobal: 'armado',
+      armado: {
+        deadline: Date.now() + 1_000_000,
+        asignaciones: { j1: {}, j2: {} },
+        listos: { j1: false, j2: false },
+      },
+      jugadores: [
+        crearJugadorEnPartidaDePrueba({ id: 'j1' }),
+        crearJugadorEnPartidaDePrueba({ id: 'j2' }),
+      ],
+      ordenAsientos: ['j1', 'j2'],
+    });
+    const resultado = reducirEstado(
+      estado,
+      {
+        tipo: 'proponerIntercambio',
+        jugadorId: 'j1',
+        paraId: 'j2',
+        ofreceDinero: 0,
+        ofreceEntradas: [],
+        pideDinero: 0,
+        pideEntradas: [],
+      },
+      crearRngSemilla(1),
+    );
+    expect(resultado.error).not.toBeNull();
+  });
+});
+
 describe('reducirEstado — partida de humo', () => {
   it('preparación completa, varias vueltas de tablero, y fin de partida al agotar totalRondas, sin excepciones', () => {
     const jugadoresCatalogo = [

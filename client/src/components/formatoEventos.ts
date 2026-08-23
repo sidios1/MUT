@@ -55,5 +55,14 @@ export function formatoEvento(evento: EventoLog, ctx: ContextoFormatoEvento): st
       return `${nombreDe(ctx, evento.ganadorId)} ganó la categoría ${evento.slot}`;
     case 'resultadoFinal':
       return `¡${nombreDe(ctx, evento.ganadorId)} ganó la partida!`;
+    case 'intercambio': {
+      const partes: string[] = [];
+      if (evento.dineroDeId > 0) partes.push(`$${evento.dineroDeId}M`);
+      if (evento.entradasDeId > 0) partes.push(`${evento.entradasDeId} carta(s)`);
+      const partesVuelta: string[] = [];
+      if (evento.dineroParaId > 0) partesVuelta.push(`$${evento.dineroParaId}M`);
+      if (evento.entradasParaId > 0) partesVuelta.push(`${evento.entradasParaId} carta(s)`);
+      return `${nombreDe(ctx, evento.deId)} le dio ${partes.join(' + ') || 'nada'} a ${nombreDe(ctx, evento.paraId)} a cambio de ${partesVuelta.join(' + ') || 'nada'}`;
+    }
   }
 }

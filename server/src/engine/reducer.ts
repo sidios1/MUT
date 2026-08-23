@@ -7,6 +7,12 @@ import {
   elegirRoboJugador,
 } from './cartasPrensa.js';
 import { comprarSobre, elegirPosicionSobre } from './compras.js';
+import {
+  aceptarIntercambio,
+  cancelarIntercambio,
+  proponerIntercambio,
+  rechazarIntercambio,
+} from './intercambio.js';
 import { abrirSobreInicial } from './preparacion.js';
 import type { Rng } from './rng.js';
 import { forzarRenegociacion } from './renegociacion.js';
@@ -24,6 +30,20 @@ const FASE_REQUERIDA: Partial<Record<Accion['tipo'], GameState['faseGlobal']>> =
   votarCategoria: 'votacion',
   votarDesempateFinal: 'votacion',
 };
+
+/**
+ * Intercambio (sección 3, "libre en cualquier momento"): no encaja en
+ * `FASE_REQUERIDA` porque no exige una única fase fija, sino "cualquiera
+ * menos armado" (ahí las cartas quedan referenciadas por
+ * `armado.asignaciones` — moverlas dejaría una referencia colgante).
+ * `'finalizado'` ya está bloqueado más abajo para toda acción.
+ */
+const ACCIONES_INTERCAMBIO = new Set<Accion['tipo']>([
+  'proponerIntercambio',
+  'aceptarIntercambio',
+  'rechazarIntercambio',
+  'cancelarIntercambio',
+]);
 
 /**
  * Único punto de entrada del motor: `(GameState, Accion, Rng, ahora?) →
@@ -74,9 +94,15 @@ function despachar(estado: GameState, accion: Accion, rng: Rng): string | null {
   if (estado.faseGlobal === 'finalizado') {
     return 'La partida ya terminó';
   }
-  const faseRequerida = FASE_REQUERIDA[accion.tipo] ?? 'tablero';
-  if (estado.faseGlobal !== faseRequerida) {
-    return `Esta acción no corresponde a la fase actual (${estado.faseGlobal})`;
+  if (ACCIONES_INTERCAMBIO.has(accion.tipo)) {
+    if (estado.faseGlobal === 'armado') {
+      return 'No se puede intercambiar durante la fase de armado';
+    }
+  } else {
+    const faseRequerida = FASE_REQUERIDA[accion.tipo] ?? 'tablero';
+    if (estado.faseGlobal !== faseRequerida) {
+      return `Esta acción no corresponde a la fase actual (${estado.faseGlobal})`;
+    }
   }
 
   switch (accion.tipo) {
@@ -116,5 +142,21 @@ function despachar(estado: GameState, accion: Accion, rng: Rng): string | null {
       return votarCategoria(estado, accion.jugadorId, accion.slot, accion.candidatoId);
     case 'votarDesempateFinal':
       return votarDesempateFinal(estado, accion.jugadorId, accion.candidatoId);
+    case 'proponerIntercambio':
+      return proponerIntercambio(
+        estado,
+        accion.jugadorId,
+        accion.paraId,
+        accion.ofreceDinero,
+        accion.ofreceEntradas,
+        accion.pideDinero,
+        accion.pideEntradas,
+      );
+    case 'aceptarIntercambio':
+      return aceptarIntercambio(estado, accion.jugadorId, accion.propuestaId);
+    case 'rechazarIntercambio':
+      return rechazarIntercambio(estado, accion.jugadorId, accion.propuestaId);
+    case 'cancelarIntercambio':
+      return cancelarIntercambio(estado, accion.jugadorId, accion.propuestaId);
   }
 }

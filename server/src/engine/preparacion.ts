@@ -71,6 +71,8 @@ export function crearEstadoInicial(
     mazoPrensa: crearMazoInicial(rng),
     palcoDelClub: 0,
     eventos: [],
+    intercambios: [],
+    siguienteIdIntercambio: 0,
   };
 }
 

@@ -497,8 +497,63 @@ limpios.
       incluida una categoría real con 2 candidatos votada por ambos
       jugadores y resuelta sin errores — sin ninguna acción rechazada en
       todo el log de la Room.
-- [ ] Fase 7 — Selección real de club
-- [ ] Fase 8 — Intercambio entre jugadores
+- [x] Fase 7 — Selección real de club. Nueva `faseGlobal: 'seleccionClub'`
+      **primero** en la secuencia (antes de `'preparacion'` — reglamento
+      sección 1 reordenado para coincidir, confirmado con el usuario).
+      Reusa `ordenAsientos`/`turnoActualIndex` existentes, sin sub-estado
+      nuevo — "club ya tomado" se detecta escaneando
+      `jugadores[].clubTokenId`. Turno-gateado, rechaza clubes repetidos,
+      auto-transiciona a `'preparacion'` cuando todos eligieron.
+      `clubesDisponibles: Club[]` (207 clubes) viaja completo por
+      `estadoRedJson` — sin problema de privacidad a diferencia del
+      catálogo de 4200 jugadores, que sigue server-only. Fichas en el
+      tablero muestran el escudo real (`datos/imagenes/logos-club/
+      {id}-clara.png`, servido local — se evitó a propósito la URL de CDN
+      del dataset para no romper el principio de "todo servido desde
+      disco"), con la paleta de color vieja como anillo de borde para
+      desambiguar rápido. 190 tests server (este sandbox, sin `/datos`),
+      35 client, typecheck/lint/build limpios en los 5 paquetes.
+      **Confirmado visualmente por el usuario** con 2 instancias de
+      Electron: selector de club antes de los sobres, rechazo de club
+      repetido, fichas con escudo real.
+- [x] Fase 8 — Intercambio entre jugadores. Cierra el hueco #4 de la
+      sección 8: "libre en cualquier momento, dinero y/o jugadores" — el
+      reglamento no especifica más que eso, así que dos decisiones de
+      diseño se confirmaron con el usuario antes de implementar (no las
+      reabrir sin volver a confirmar): **fases habilitadas** = todas menos
+      `'armado'` (ahí las cartas quedan referenciadas por
+      `armado.asignaciones`, mover una dejaría una referencia colgante) y
+      `'finalizado'` (ya bloqueado globalmente); **presupuesto negativo** =
+      se bloquea siempre para ambos lados, igual que `comprarSobre` — un
+      intercambio nunca puede quebrar a nadie. Motor:
+      `server/src/engine/intercambio.ts` (nuevo) —
+      `proponerIntercambio`/`aceptarIntercambio`/`rechazarIntercambio`/
+      `cancelarIntercambio`, ninguna usa `esTurnoDe` (funcionan sin
+      importar el turno). `aceptarIntercambio` re-valida ownership de
+      cartas y presupuesto contra el estado ACTUAL (no el de cuando se
+      propuso, que pudo cambiar mientras la propuesta esperaba respuesta)
+      antes de mover nada — atómico, sin estados intermedios. `reducer.ts`
+      no pudo usar el mecanismo existente `FASE_REQUERIDA` (exige una
+      única fase fija por acción) para "cualquiera menos armado": se
+      agregó un chequeo especial (`ACCIONES_INTERCAMBIO`) antes de ese
+      lookup. `GameState.intercambios: PropuestaIntercambio[]` viaja
+      completo por `estadoRedJson` sin redacción (a diferencia de
+      `armado`) — el reglamento no pide secreto para intercambios, y las
+      plantillas ajenas ya viajan sin redactar en `'tablero'`. Extraída
+      `coincideConEntrada` (antes privada en `renegociacion.ts`) a
+      `miClub.ts` para reusarla desde `intercambio.ts`. Cliente: tab
+      "Intercambios" nuevo en `HudLateral` (`client/src/components/
+      intercambio/PanelIntercambio.tsx`) — selector de destinatario,
+      selección de cartas propias/ajenas a ofrecer/pedir, montos de
+      dinero, listas de propuestas recibidas (Aceptar/Rechazar) y
+      enviadas (Cancelar), badge con la cantidad de pendientes. Verificado:
+      214/214 tests server (incluye integración real con 2 clientes
+      Colyseus proponiendo/aceptando sin ser el turno de ninguno), 37/37
+      client, 4/4 desktop, typecheck/lint/build limpios en los 5 paquetes.
+      **Confirmado visualmente por el usuario** con 2 instancias reales de
+      Electron (host + invitado, partida de 4 rondas): propuesta,
+      aceptación, rechazo y cancelación de intercambio funcionando sin
+      errores.
 - [ ] Fase 9 — Configuración de host
 - [ ] Fase 10 — Build final `.exe` portátil
 - [ ] Fase 11 — Testing multijugador y balance

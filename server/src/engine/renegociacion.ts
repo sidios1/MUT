@@ -1,15 +1,6 @@
-import type { EntradaMiClub, GameState, ReferenciaEntrada } from '@mut/shared';
+import type { GameState } from '@mut/shared';
 import { aplicarPagoObligatorio, buscarJugador } from './bankruptcy.js';
-
-function coincideConEntrada(entrada: EntradaMiClub, referencia: ReferenciaEntrada): boolean {
-  if (entrada.tipo === 'jugador' && referencia.tipo === 'jugador') {
-    return entrada.jugador.id === referencia.jugadorId;
-  }
-  if (entrada.tipo === 'tecnico' && referencia.tipo === 'tecnico') {
-    return entrada.tecnico.id === referencia.tecnicoId;
-  }
-  return false;
-}
+import { coincideConEntrada } from './miClub.js';
 
 /**
  * Sección 3: durante la ventana de renegociación forzada, cualquiera parado

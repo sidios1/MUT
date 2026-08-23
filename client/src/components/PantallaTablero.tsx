@@ -277,7 +277,13 @@ export function PantallaTablero({ room, miJugadorId }: Props) {
       </div>
 
       {estado.faseGlobal === 'tablero' && miJugadorId && (
-        <HudLateral estado={estado} mensajeEstado={null} error={error} miJugadorId={miJugadorId} />
+        <HudLateral
+          estado={estado}
+          mensajeEstado={null}
+          error={error}
+          miJugadorId={miJugadorId}
+          enviarAccion={enviarAccion}
+        />
       )}
     </div>
   );

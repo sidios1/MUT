@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { Accion } from '@mut/shared';
 import type { EstadoRed } from '../../colyseus/estadoRed.js';
 import { TurnoBanner } from './TurnoBanner.js';
 import { ListaJugadores } from './ListaJugadores.js';
@@ -6,6 +7,7 @@ import { LogEventos } from './LogEventos.js';
 import { PanelEstado } from './PanelEstado.js';
 import { Dados } from './Dados.js';
 import { MiClub } from '../sobres/MiClub.js';
+import { PanelIntercambio } from '../intercambio/PanelIntercambio.js';
 
 interface PropsSuperior {
   estado: EstadoRed;
@@ -36,7 +38,7 @@ export function HudSuperior({ estado, miJugadorId, onTirarDados, ultimaTirada }:
   );
 }
 
-type TabSidebar = 'log' | 'plantillas';
+type TabSidebar = 'log' | 'plantillas' | 'intercambios';
 
 /**
  * .hud-sidebar (300px, box-sizing:border-box) menos su padding/borde
@@ -54,6 +56,7 @@ interface PropsLateral {
   mensajeEstado: string | null;
   error: string | null;
   miJugadorId: string | null;
+  enviarAccion: (accion: Accion) => void;
 }
 
 /**
@@ -62,9 +65,16 @@ interface PropsLateral {
  * Club": ahora cualquier plantilla (propia o rival) se ve sin tapar el
  * tablero, compartiendo el mismo panel de 300px con el log vía tabs.
  */
-export function HudLateral({ estado, mensajeEstado, error, miJugadorId }: PropsLateral) {
+export function HudLateral({
+  estado,
+  mensajeEstado,
+  error,
+  miJugadorId,
+  enviarAccion,
+}: PropsLateral) {
   const [tab, setTab] = useState<TabSidebar>('log');
   const [jugadorSeleccionadoId, setJugadorSeleccionadoId] = useState<string | null>(miJugadorId);
+  const propuestasRecibidas = estado.intercambios.filter((p) => p.paraId === miJugadorId).length;
 
   const nombrePorJugador = Object.fromEntries(estado.jugadores.map((j) => [j.id, j.nombre]));
   const jugadorSeleccionado =
@@ -95,9 +105,27 @@ export function HudLateral({ estado, mensajeEstado, error, miJugadorId }: PropsL
         >
           Plantillas
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'intercambios'}
+          className={`hud-sidebar-tab${tab === 'intercambios' ? ' activa' : ''}`}
+          onClick={() => setTab('intercambios')}
+        >
+          Intercambios
+          {propuestasRecibidas > 0 && (
+            <span className="hud-sidebar-tab-badge">{propuestasRecibidas}</span>
+          )}
+        </button>
       </div>
 
       {tab === 'log' && <LogEventos eventos={estado.eventos} nombrePorJugador={nombrePorJugador} />}
+
+      {tab === 'intercambios' && miJugadorId && (
+        <div className="hud-plantilla-scroll">
+          <PanelIntercambio estado={estado} miJugadorId={miJugadorId} enviarAccion={enviarAccion} />
+        </div>
+      )}
 
       {tab === 'plantillas' && (
         <div className="hud-plantillas">

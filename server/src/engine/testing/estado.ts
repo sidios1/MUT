@@ -58,6 +58,8 @@ export function crearEstadoDePrueba(overrides: Partial<GameState> = {}): GameSta
     mazoPrensa: { mazo: Array.from({ length: 16 }, (_, i) => i + 1), descarte: [] },
     palcoDelClub: 0,
     eventos: [],
+    intercambios: [],
+    siguienteIdIntercambio: 0,
     ...overrides,
   };
 }

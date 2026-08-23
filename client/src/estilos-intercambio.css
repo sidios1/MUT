@@ -1,0 +1,135 @@
+/*
+ * Sección 3 / sección 8 gap #4 — intercambio libre entre jugadores. Vive
+ * como tab de `.hud-sidebar` (`estilos-hud.css`), así que reusa esa misma
+ * paleta oscura y `.hud-boton`/`.hud-boton-secundario`/`.pista`, sin panel
+ * propio a pantalla completa.
+ */
+
+.hud-sidebar-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  margin-left: 0.3rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: #d4af37;
+  color: #101418;
+  font-weight: 800;
+  font-size: 0.65rem;
+}
+
+.intercambio-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.intercambio-seccion {
+  border: 1px solid #2a3442;
+  border-radius: 8px;
+  padding: 0.6rem 0.7rem;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.intercambio-seccion h4 {
+  margin: 0 0 0.5rem;
+  font-family: system-ui, sans-serif;
+  font-size: 0.8rem;
+  color: #d7dee6;
+}
+
+.intercambio-dinero label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: system-ui, sans-serif;
+  font-size: 0.8rem;
+  color: #d7dee6;
+  margin-bottom: 0.5rem;
+}
+
+.intercambio-dinero input {
+  width: 90px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid #3a4656;
+  border-radius: 6px;
+  color: #e8ecf1;
+  padding: 0.25rem 0.5rem;
+  font: inherit;
+}
+
+.intercambio-cartas-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.3rem 0 0.6rem;
+}
+
+.intercambio-miniatura {
+  position: relative;
+  flex: 0 0 56px;
+  width: 56px;
+  height: 79px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: linear-gradient(160deg, #132824, #0b0f14 84%);
+  border: 1px solid #1e4a47;
+  padding: 0;
+  cursor: pointer;
+}
+
+.intercambio-miniatura--seleccionada {
+  border-color: #2f8a57;
+  box-shadow: 0 0 0 2px rgba(47, 138, 87, 0.8) inset;
+}
+
+.intercambio-miniatura-marco {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.intercambio-miniatura-foto {
+  position: absolute;
+  left: 18%;
+  top: 12%;
+  width: 64%;
+  height: 52%;
+  object-fit: contain;
+  object-position: bottom center;
+}
+
+.intercambio-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.intercambio-propuesta {
+  border: 1px solid #2a3442;
+  border-radius: 8px;
+  padding: 0.5rem 0.6rem;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.intercambio-propuesta-detalle {
+  font-family: system-ui, sans-serif;
+  font-size: 0.8rem;
+  color: #d7dee6;
+}
+
+.intercambio-propuesta-detalle p {
+  margin: 0 0 0.3rem;
+}
+
+.intercambio-propuesta-acciones {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.3rem;
+}

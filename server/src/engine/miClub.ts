@@ -1,5 +1,16 @@
-import type { JugadorEnPartida } from '@mut/shared';
+import type { EntradaMiClub, JugadorEnPartida, ReferenciaEntrada } from '@mut/shared';
 import { indiceUniforme, type Rng } from './rng.js';
+
+/** Compara una entrada real de `miClub` contra una referencia liviana por id. */
+export function coincideConEntrada(entrada: EntradaMiClub, referencia: ReferenciaEntrada): boolean {
+  if (entrada.tipo === 'jugador' && referencia.tipo === 'jugador') {
+    return entrada.jugador.id === referencia.jugadorId;
+  }
+  if (entrada.tipo === 'tecnico' && referencia.tipo === 'tecnico') {
+    return entrada.tecnico.id === referencia.tecnicoId;
+  }
+  return false;
+}
 
 /**
  * Quita un jugador (tipo 'jugador', nunca técnico) aleatorio de Mi Club —

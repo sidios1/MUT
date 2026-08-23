@@ -374,6 +374,107 @@ describe('MutRoom — integración end-to-end', () => {
     await room2.leave(true);
   });
 
+  it('intercambio: se propone y acepta entre 2 clientes reales, sin importar el turno', async () => {
+    const catalogo = construirCatalogo();
+    const cliente1 = new Client(`ws://localhost:${PUERTO}`);
+    const cliente2 = new Client(`ws://localhost:${PUERTO}`);
+
+    const room1 = await cliente1.joinOrCreate<MutRoomState>(
+      MUT_ROOM_NAME,
+      {
+        nombre: 'Ana',
+        catalogo,
+        configuracion: { totalRondas: 5 },
+        cantidadJugadores: 2,
+        seed: 7,
+      },
+      MutRoomState,
+    );
+    const room2 = await cliente2.joinOrCreate<MutRoomState>(
+      MUT_ROOM_NAME,
+      { nombre: 'Beto' },
+      MutRoomState,
+    );
+    const salas: Record<'j1' | 'j2', ColyseusRoom<MutRoomState>> = { j1: room1, j2: room2 };
+    const sonda1 = crearSondaEstado(room1);
+
+    await new Promise<void>((resolve) => {
+      const chequear = () => {
+        if (sonda1.actual()?.faseGlobal) resolve();
+      };
+      room1.onStateChange(chequear);
+      chequear();
+    });
+
+    for (const [jugadorId, club] of [
+      ['j1', catalogo.clubes[0]!],
+      ['j2', catalogo.clubes[1]!],
+    ] as const) {
+      const resultado = await enviarAccion(salas[jugadorId], sonda1, {
+        tipo: 'elegirClub',
+        jugadorId,
+        clubId: club.id,
+      });
+      if (!resultado.ok) {
+        throw new Error(`Selección de club rechazada para ${jugadorId}: ${resultado.error}`);
+      }
+    }
+    for (const jugadorId of ['j1', 'j2'] as const) {
+      for (let i = 0; i < 6; i++) {
+        const resultado = await enviarAccion(salas[jugadorId], sonda1, {
+          tipo: 'abrirSobreInicial',
+          jugadorId,
+        });
+        if (!resultado.ok) {
+          throw new Error(`Sobre inicial rechazado para ${jugadorId}: ${resultado.error}`);
+        }
+      }
+    }
+    expect(sonda1.actual()?.faseGlobal).toBe('tablero');
+
+    // El turno global es de j1 (índice 0) — j2 propone igual, sin ser su turno.
+    expect(sonda1.actual()?.ordenAsientos[sonda1.actual()!.turnoActualIndex]).toBe('j1');
+
+    const propuesta = await enviarAccion(room2, sonda1, {
+      tipo: 'proponerIntercambio',
+      jugadorId: 'j2',
+      paraId: 'j1',
+      ofreceDinero: 50,
+      ofreceEntradas: [],
+      pideDinero: 0,
+      pideEntradas: [],
+    });
+    if (!propuesta.ok) {
+      throw new Error(`Propuesta de intercambio rechazada: ${propuesta.error}`);
+    }
+    expect(sonda1.actual()?.intercambios).toHaveLength(1);
+    const propuestaId = sonda1.actual()!.intercambios[0]!.id;
+
+    const j2AntesDeAceptar = sonda1.actual()!.jugadores.find((j) => j.id === 'j2')!.presupuesto;
+    const j1AntesDeAceptar = sonda1.actual()!.jugadores.find((j) => j.id === 'j1')!.presupuesto;
+
+    const aceptacion = await enviarAccion(room1, sonda1, {
+      tipo: 'aceptarIntercambio',
+      jugadorId: 'j1',
+      propuestaId,
+    });
+    if (!aceptacion.ok) {
+      throw new Error(`Aceptación de intercambio rechazada: ${aceptacion.error}`);
+    }
+
+    const estadoFinal = sonda1.actual()!;
+    expect(estadoFinal.intercambios).toHaveLength(0);
+    expect(estadoFinal.jugadores.find((j) => j.id === 'j2')!.presupuesto).toBe(
+      j2AntesDeAceptar - 50,
+    );
+    expect(estadoFinal.jugadores.find((j) => j.id === 'j1')!.presupuesto).toBe(
+      j1AntesDeAceptar + 50,
+    );
+
+    await room1.leave(true);
+    await room2.leave(true);
+  });
+
   it('lobby: un jugador que se desconecta antes de arrancar la partida sale de la lista transmitida', async () => {
     const catalogo = construirCatalogo();
     const cliente1 = new Client(`ws://localhost:${PUERTO}`);

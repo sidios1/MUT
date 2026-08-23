@@ -85,4 +85,39 @@ describe('formatoEvento', () => {
     const texto = formatoEvento({ tipo: 'resultadoFinal', ganadorId: 'j2' }, ctx);
     expect(texto).toContain('Beto');
   });
+
+  it('intercambio: incluye dinero y cantidad de cartas de ambos lados', () => {
+    const texto = formatoEvento(
+      {
+        tipo: 'intercambio',
+        deId: 'j1',
+        paraId: 'j2',
+        dineroDeId: 100,
+        dineroParaId: 0,
+        entradasDeId: 0,
+        entradasParaId: 2,
+      },
+      ctx,
+    );
+    expect(texto).toContain('Ana');
+    expect(texto).toContain('Beto');
+    expect(texto).toContain('$100M');
+    expect(texto).toContain('2 carta(s)');
+  });
+
+  it('intercambio: "nada" cuando un lado no entrega dinero ni cartas', () => {
+    const texto = formatoEvento(
+      {
+        tipo: 'intercambio',
+        deId: 'j1',
+        paraId: 'j2',
+        dineroDeId: 0,
+        dineroParaId: 0,
+        entradasDeId: 1,
+        entradasParaId: 0,
+      },
+      ctx,
+    );
+    expect(texto).toContain('a cambio de nada');
+  });
 });

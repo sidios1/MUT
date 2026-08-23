@@ -156,6 +156,25 @@ export interface VentanaRenegociacion {
 }
 
 /**
+ * Intercambio libre entre jugadores (sección 3: "libre en cualquier
+ * momento, dinero y/o jugadores"). `ofreceDinero`/`ofreceEntradas` van de
+ * `deId` hacia `paraId`; `pideDinero`/`pideEntradas` van de `paraId` hacia
+ * `deId` — ambos montos siempre `>= 0`. Vive en `GameState.intercambios`
+ * como un array (no un singleton como `armado`/`votacion`) porque puede
+ * haber varias propuestas pendientes en simultáneo, entre cualquier par de
+ * jugadores, sin depender de `faseGlobal === 'tablero'` ni del turno.
+ */
+export interface PropuestaIntercambio {
+  id: string;
+  deId: string;
+  paraId: string;
+  ofreceDinero: number;
+  ofreceEntradas: ReferenciaEntrada[];
+  pideDinero: number;
+  pideEntradas: ReferenciaEntrada[];
+}
+
+/**
  * Sección 7 — fase de armado: 5 minutos (configurables,
  * `ConfiguracionPartida.minutosArmado`) para que cada jugador arme su
  * formación desde su propio `miClub`. `asignaciones` es por jugadorId →
@@ -289,7 +308,16 @@ export type EventoLog =
   | { tipo: 'entroADescendido'; jugadorId: string; motivo: MotivoDescendido }
   | { tipo: 'quiebra'; jugadorId: string }
   | { tipo: 'categoriaResuelta'; slot: SlotArmado; ganadorId: string }
-  | { tipo: 'resultadoFinal'; ganadorId: string };
+  | { tipo: 'resultadoFinal'; ganadorId: string }
+  | {
+      tipo: 'intercambio';
+      deId: string;
+      paraId: string;
+      dineroDeId: number;
+      dineroParaId: number;
+      entradasDeId: number;
+      entradasParaId: number;
+    };
 
 /**
  * Catálogo estático de datos (equivalente a `/datos/*.json` cargado por
@@ -341,6 +369,9 @@ export interface GameState {
   mazoPrensa: EstadoMazoPrensa;
   palcoDelClub: number;
   eventos: EventoLog[];
+  intercambios: PropuestaIntercambio[];
+  /** Contador monotónico para ids de `PropuestaIntercambio` — nunca se reusa, ni al vaciarse el array. */
+  siguienteIdIntercambio: number;
 }
 
 export interface ResultadoAccion {
@@ -371,4 +402,16 @@ export type Accion =
     }
   | { tipo: 'marcarListoArmado'; jugadorId: string }
   | { tipo: 'votarCategoria'; jugadorId: string; slot: SlotArmado; candidatoId: string }
-  | { tipo: 'votarDesempateFinal'; jugadorId: string; candidatoId: string };
+  | { tipo: 'votarDesempateFinal'; jugadorId: string; candidatoId: string }
+  | {
+      tipo: 'proponerIntercambio';
+      jugadorId: string;
+      paraId: string;
+      ofreceDinero: number;
+      ofreceEntradas: ReferenciaEntrada[];
+      pideDinero: number;
+      pideEntradas: ReferenciaEntrada[];
+    }
+  | { tipo: 'aceptarIntercambio'; jugadorId: string; propuestaId: string }
+  | { tipo: 'rechazarIntercambio'; jugadorId: string; propuestaId: string }
+  | { tipo: 'cancelarIntercambio'; jugadorId: string; propuestaId: string };

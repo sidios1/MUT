@@ -7,6 +7,7 @@ import '../estilos-tablero.css';
 import '../estilos-animaciones.css';
 import '../estilos-sobres.css';
 import '../estilos-armado.css';
+import '../estilos-intercambio.css';
 
 interface Props {
   room: Room<EstadoSalaMut>;
