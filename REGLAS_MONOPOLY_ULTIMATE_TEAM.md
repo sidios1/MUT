@@ -228,5 +228,3 @@ cualquier sesión nueva debería tener presente antes de asumir que están resue
 - **"Turno turbo" o reloj de turno:** mencionado como concepto pendiente, sin definir qué es.
 - **Intercambio (sección 3):** las reglas lo permiten libremente, pero no hay interfaz para
   negociarlo.
-- **Cantidad de rondas (sección 6):** el host debe poder configurarla, pero no hay control
-  expuesto para hacerlo todavía.

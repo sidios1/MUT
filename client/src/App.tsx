@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { Room } from 'colyseus.js';
 import { conectarComoHost, conectarComoInvitado, type EstadoSalaMut } from './colyseus/conectar.js';
 import type { EstadoRed } from './colyseus/estadoRed.js';
-import { TOTAL_RONDAS_PLACEHOLDER } from './config/constantes.js';
+import { ConfiguracionHost } from './pantallas/ConfiguracionHost.js';
 import { Inicio } from './pantallas/Inicio.js';
 import { Lobby } from './pantallas/Lobby.js';
 import { Tablero } from './pantallas/Tablero.js';
@@ -19,6 +19,7 @@ function mensajeDeError(err: unknown): string {
 }
 
 export function App() {
+  const [pantalla, setPantalla] = useState<'inicio' | 'configuracionHost'>('inicio');
   const [conexion, setConexion] = useState<EstadoConexion | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [conectando, setConectando] = useState(false);
@@ -45,7 +46,13 @@ export function App() {
   }, [conexion]);
 
   const hostear = useCallback(
-    async (opts: { nombre: string; cantidadJugadores: number; puerto: number }) => {
+    async (opts: {
+      nombre: string;
+      cantidadJugadores: number;
+      puerto: number;
+      totalRondas: number;
+      minutosArmado: number;
+    }) => {
       setError(null);
       setConectando(true);
       const resultado = await window.mut.iniciarServidorEmbebido(opts.puerto);
@@ -64,7 +71,7 @@ export function App() {
           puerto: opts.puerto,
           nombre: opts.nombre,
           cantidadJugadores: opts.cantidadJugadores,
-          configuracion: { totalRondas: TOTAL_RONDAS_PLACEHOLDER },
+          configuracion: { totalRondas: opts.totalRondas, minutosArmado: opts.minutosArmado },
           catalogo,
         });
         setConexion({ room, esHost: true, direccionesLocales, puerto: opts.puerto });
@@ -105,5 +112,23 @@ export function App() {
     );
   }
 
-  return <Inicio error={error} conectando={conectando} onHostear={hostear} onUnirse={unirse} />;
+  if (pantalla === 'configuracionHost') {
+    return (
+      <ConfiguracionHost
+        error={error}
+        conectando={conectando}
+        onHostear={hostear}
+        onVolver={() => setPantalla('inicio')}
+      />
+    );
+  }
+
+  return (
+    <Inicio
+      error={error}
+      conectando={conectando}
+      onElegirHostear={() => setPantalla('configuracionHost')}
+      onUnirse={unirse}
+    />
+  );
 }

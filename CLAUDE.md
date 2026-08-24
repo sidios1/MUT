@@ -172,8 +172,6 @@ huecos conocidos entre el reglamento y el motor:
    el reglamento, sin definición — no implementar hasta que se defina.
 4. **Intercambio libre entre jugadores:** permitido por las reglas en
    cualquier momento, pero no hay interfaz para negociarlo.
-5. **Cantidad de rondas configurable por el host:** el reglamento lo exige,
-   no hay control expuesto todavía.
 
 ## Reglas de negocio no negociables (errores comunes a evitar)
 
@@ -554,7 +552,49 @@ limpios.
       Electron (host + invitado, partida de 4 rondas): propuesta,
       aceptación, rechazo y cancelación de intercambio funcionando sin
       errores.
-- [ ] Fase 9 — Configuración de host
+- [x] Fase 9 — Configuración de host. Cierra el hueco #5 de la sección 8:
+      "cantidad de rondas configurable por el host, no hay control expuesto
+      todavía". El motor no necesitó ningún cambio — `server/src/engine/
+      turnos.ts:254` ya leía `estado.configuracion.totalRondas`
+      dinámicamente (nunca hubo una constante hardcodeada ahí) y
+      `server/src/engine/armado.ts:28` ya leía
+      `estado.configuracion.minutosArmado ?? MINUTOS_ARMADO_POR_DEFECTO`;
+      el hueco real era 100% de cliente: `App.tsx` mandaba
+      `configuracion: { totalRondas: TOTAL_RONDAS_PLACEHOLDER }`
+      (constante fija = 30) y nunca mandaba `minutosArmado`, sin ningún
+      control de UI para ninguno de los dos. `cantidadJugadores` (2-6) y
+      `puerto` (default 2567) ya eran inputs reales, pero vivían como
+      formulario inline dentro de `Inicio.tsx` (rama local `modo ===
+      'hostear'`), no como pantalla propia. Se extrajo a
+      `client/src/pantallas/ConfiguracionHost.tsx` (nueva, sigue la
+      convención de una pantalla = un archivo ya usada por `Lobby`/
+      `Tablero`/`PantallaArmado`/etc.) con los 5 campos: `nombre`,
+      `cantidadJugadores`, `puerto`, `totalRondas` (nuevo, default 30,
+      `min={1}`) y `minutosArmado` (nuevo, default 5, `min={1}`) — los
+      mínimos son solo piso de UI (evitar 0 rondas o un timer de 0
+      minutos), el reglamento no define cotas numéricas para ninguno de
+      los dos. `App.tsx` gana un estado de ruteo mínimo (`pantalla:
+      'inicio' | 'configuracionHost'`) para intercalarla entre `Inicio` y
+      `Lobby`; `Inicio.tsx` pierde la rama `hostear` y expone
+      `onElegirHostear` en su lugar. `client/src/config/constantes.ts`:
+      `TOTAL_RONDAS_PLACEHOLDER` renombrada a `TOTAL_RONDAS_POR_DEFECTO`
+      (deja de ser placeholder, es default real editable) y nueva
+      `MINUTOS_ARMADO_POR_DEFECTO = 5` (duplicado a mano del valor del
+      motor, mismo criterio que `SOBRES_INICIALES_POR_JUGADOR_CLIENTE`).
+      `client/src/colyseus/conectar.ts` sin cambios — `configuracion:
+      ConfiguracionPartida` ya aceptaba ambos campos. Sin tests nuevos de
+      componente: `@mut/client` no tiene infraestructura de testing de
+      componentes React (vitest en `environment: 'node'`, sin jsdom/RTL)
+      y ninguna otra pantalla la tiene tampoco — no se introdujo ese
+      precedente para un formulario de 5 campos. Verificado: 14/14 shared,
+      214/214 server (sin tocar los ~17 fixtures existentes con
+      `totalRondas: N` en 9 archivos de test), 37/37 client, 4/4 desktop,
+      typecheck/lint/build limpios en los 5 paquetes. **Confirmado
+      visualmente por el usuario** con 2 instancias reales de Electron:
+      host configuró valores no-default (jugadores=3, puerto=2568,
+      rondas=4, armado=1), la pantalla de configuración apareció entre
+      "Hostear partida" y el Lobby, y el invitado se conectó correctamente
+      al puerto custom.
 - [ ] Fase 10 — Build final `.exe` portátil
 - [ ] Fase 11 — Testing multijugador y balance
 
