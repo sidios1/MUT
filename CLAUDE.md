@@ -595,7 +595,104 @@ limpios.
       rondas=4, armado=1), la pantalla de configuración apareció entre
       "Hostear partida" y el Lobby, y el invitado se conectó correctamente
       al puerto custom.
-- [ ] Fase 10 — Build final `.exe` portátil
+- [x] Fase 10 — Build final `.exe` portátil. `desktop/electron-builder.yml`
+      (nuevo): target `portable` para Windows, `asar: true`,
+      `extraResources` para `../client/dist` → `resources/client` y
+      `../datos` → `resources/datos`, ícono `build/icon.ico`,
+      `publish: null`. `desktop/build/icon.ico` generado con un script
+      one-off (`desktop/scripts/generar-icono-placeholder.mjs`) que escribe
+      a mano los bytes de un `.ico` clásico (BMP/DIB, 256×256 sólido —
+      Windows/electron-builder exige mínimo 256×256, un intento inicial a
+      32×32 falló el build) sin depender de red ni herramientas externas.
+      `desktop/src/main/rutas-empaquetado.ts` (nuevo):
+      `resolverRutaDatos(empaquetado)`/`resolverRutaCliente()` — no importa
+      `electron` (recibe el flag por parámetro), mismo patrón de
+      testabilidad ya establecido para `catalogo.ts`/`servidor-embebido.ts`.
+      `catalogo.ts` migró su `resolveDatosDir` privado a este helper
+      compartido (`cargarCatalogoDesdeDisco(empaquetado = false)`, default
+      preserva el test existente sin cambios).
+      `desktop/src/main/servidor-estatico.ts` (nuevo): server HTTP con
+      `node:http` puro (sin dependencia nueva), solo `127.0.0.1`, **puerto
+      autoasignado por el OS** (nunca fijo — dos `.exe` conviven en la
+      misma PC), sirve `client/dist` en `/` (con fallback SPA a
+      `index.html`) y `/datos` en `/datos/*`. Existe porque
+      `rutasImagenes.ts` arma URLs absolutas (`/datos/imagenes/...`) que
+      `loadFile`/`file://` no resuelve igual que el dev server de Vite —
+      la rama `app.isPackaged` de `crearVentanaPrincipal` (antes un
+      placeholder `TODO(Fase 10)`) ahora arranca este server y hace
+      `loadURL` a su URL real. Verificado end-to-end con curl real contra
+      el `.exe` empaquetado: `GET /`, `GET /datos/<json>` y
+      `GET /datos/imagenes/logos-club/<archivo>.png` devuelven 200 con
+      contenido correcto.
+      `app.requestSingleInstanceLock()` agregado (gap real, no pedido
+      explícitamente): generaliza a producción el mismo criterio que
+      `MUT_USERDATA_SUFFIX` en dev — si el lock ya lo tiene otra instancia,
+      esta se aísla con su propio `userData` (sufijo `-<pid>`) en vez de
+      competir por el perfil de Chromium. Catch explícito agregado al
+      `app.whenReady().then(...)` (antes sin manejo de error): sin él, una
+      excepción ahí queda como unhandled rejection silencioso — el proceso
+      sigue vivo pero sin ventana ni servidor, indistinguible desde afuera
+      de un arranque exitoso; ahora loggea y sale con código 1. Un
+      `console.log` con la URL real cargada (solo en producción) quedó
+      como diagnóstico permanente, útil para soporte.
+      **`node_modules` real para electron-builder vía `pnpm deploy`:**
+      electron-builder no resuelve de forma confiable el `node_modules`
+      symlinkeado de pnpm (estructura `.pnpm` + virtual store). Solución:
+      `desktop/package.json` gana `predist` (`pnpm run build:main && pnpm
+      --filter . deploy ./dist/deploy-app --prod --legacy && pnpm
+      install`) — `pnpm deploy` (con `--legacy`, la única variante que
+      funcionó: el modo no-legacy exige `inject-workspace-packages=true`
+      en el workspace, que no está configurado y no vale la pena activar
+      solo por esto) produce un `node_modules` autocontenido en
+      `dist/deploy-app`, que `electron-builder.yml` remapea vía `files`
+      (`from: dist/deploy-app/node_modules` → `to: node_modules`).
+      **Gap real encontrado y corregido:** `pnpm --filter . deploy ...
+      --prod --legacy` dejaba el estado de instalación del *workspace
+      raíz* marcado como "solo producción" — el siguiente `pnpm run
+      <lo-que-sea>` en cualquier paquete disparaba el chequeo automático de
+      pnpm de sincronización de deps (`runDepsStatusCheck`) y borraba
+      **todas** las devDependencies del monorepo (`electron`,
+      `electron-builder`, `eslint`, `vitest`, etc.) sin avisar más que un
+      resumen de paquetes removidos. Por eso `predist` termina con `&&
+      pnpm install` (plano, sin `--prod`) — puramente aditivo, nunca
+      dispara el prompt interactivo de confirmación de borrado que sí
+      rompía bajo un shell sin TTY. Cualquier fase futura que toque el
+      pipeline de build debe mantener ese `pnpm install` final o va a
+      volver a corromper las devDependencies del workspace en la primera
+      ejecución posterior de cualquier script.
+      Verificado que electron-builder unpackea automáticamente el único
+      binario nativo real de la cadena de dependencias
+      (`@msgpackr-extract`, prebuilt, no requiere build) a
+      `app.asar.unpacked` sin necesidad de configurar `asarUnpack` a mano
+      — `bufferutil`/`utf-8-validate` (opcionales de `ws`) y
+      `msgpackr-extract` (bloqueado explícitamente por
+      `allowBuilds: false` en `pnpm-workspace.yaml`) confirmados ausentes
+      del paquete final. `package.json` raíz gana `build:exe` (client
+      build → `desktop dist`).
+      `README.md` nuevo en la raíz (no existía) con comando de build y
+      nota de Windows Defender Firewall. `eslint.config.js` raíz: agregado
+      `**/release/**` a los `ignores` globales (el output de
+      electron-builder no estaba cubierto) y un patrón
+      `**/scripts/**/*.{js,ts,mjs,cjs}` a la lista de archivos sin
+      linting type-aware (mismo criterio que `*.config.*`, con `globals`
+      mínimos de Node agregados a mano para ese bucket, ya que no hay
+      dependencia `globals` en el repo).
+      **Verificación: 100% automatizada, por decisión explícita del
+      usuario — a diferencia de fases 3-9, esta fase NO tiene confirmación
+      visual humana del flujo de UI completo** (click en "Hostear
+      partida" → Lobby → invitado uniéndose). Lo verificado: 269/269 tests
+      (14 shared, 37 client, 214 server, 4 desktop), typecheck/lint
+      limpios en los 5 paquetes, build end-to-end reproducible desde cero
+      dos veces seguidas, inspección de `resources/` (client + datos
+      completos, `node_modules/@colyseus/**` con contenido real), y —más
+      allá de solo "el proceso no crashea"— **dos instancias reales del
+      `.exe` corriendo simultáneamente en la misma PC, cada una sirviendo
+      su propio servidor HTTP local en un puerto distinto autoasignado,
+      con `curl` confirmando 200 en `/`, en un JSON de `/datos` y en una
+      imagen real de `/datos/imagenes/`**, sin colisión de puertos ni
+      crashes. Sesión futura: si se quiere cerrar el gap de verificación
+      visual (click real en la UI empaquetada), no asumir que ya está
+      cubierto por esta fase.
 - [ ] Fase 11 — Testing multijugador y balance
 
 ## Decisiones técnicas que surgieron durante la implementación

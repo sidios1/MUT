@@ -11,3 +11,10 @@ export function obtenerDireccionesIPv4Locales(): string[] {
   }
   return direcciones;
 }
+
+// TODO(post-Fase-10, opcional): para jugar contra invitados fuera de la LAN
+// sin abrir puertos manualmente en el router, acá es donde iría la opción de
+// exponer el puerto de Colyseus vía un túnel (ngrok / Playit.gg) — el host
+// pegaría la URL pública que devuelve el túnel en vez de (o junto a) estas
+// IPs locales. No implementado: agrega una dependencia externa y un service
+// de terceros, fuera de alcance de la Fase 10 (build local portátil).

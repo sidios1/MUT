@@ -11,7 +11,9 @@
     "typecheck": "tsc --noEmit",
     "build:main": "node esbuild.config.mjs",
     "start": "electron .",
-    "dev": "pnpm run build:main && pnpm run start"
+    "dev": "pnpm run build:main && pnpm run start",
+    "predist": "pnpm run build:main && pnpm --filter . deploy ./dist/deploy-app --prod --legacy && pnpm install",
+    "dist": "electron-builder --win portable"
   },
   "dependencies": {
     "@colyseus/core": "0.16.24",
@@ -22,6 +24,7 @@
   },
   "devDependencies": {
     "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
     "esbuild": "^0.24.0"
   }
 }

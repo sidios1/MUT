@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { cargarCatalogoDesdeDisco } from './catalogo.js';
 import { obtenerDireccionesIPv4Locales } from './red.js';
 import { detenerServidorEmbebido, iniciarServidorEmbebido } from './servidor-embebido.js';
+import { detenerServidorEstatico, iniciarServidorEstatico } from './servidor-estatico.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const CLIENT_DEV_URL = process.env.MUT_CLIENT_DEV_URL ?? 'http://127.0.0.1:5173';
@@ -12,6 +13,16 @@ const CLIENT_DEV_URL = process.env.MUT_CLIENT_DEV_URL ?? 'http://127.0.0.1:5173'
 // se pisen el userData/lock de Electron (cada instancia con su propio sufijo).
 if (process.env.MUT_USERDATA_SUFFIX) {
   app.setPath('userData', `${app.getPath('userData')}-${process.env.MUT_USERDATA_SUFFIX}`);
+}
+
+// Generaliza a producción el mismo criterio que MUT_USERDATA_SUFFIX en dev:
+// esta app soporta host + invitado corriendo simultáneamente en la misma PC
+// (LAN/testing local). Si otra instancia ya tiene el userData por defecto
+// tomado, en vez de salir (patrón típico de single-instance-lock), esta
+// instancia se aísla con su propio userData (sufijo por pid) y sigue
+// arrancando normal — nunca se bloquea a sí misma.
+if (!app.requestSingleInstanceLock()) {
+  app.setPath('userData', `${app.getPath('userData')}-${process.pid}`);
 }
 
 /**
@@ -26,7 +37,7 @@ if (process.env.MUT_USERDATA_SUFFIX) {
 const ANCHO_VENTANA_MEDIDO = 1690;
 const ALTO_VENTANA_MEDIDO = 1120;
 
-function crearVentanaPrincipal(): BrowserWindow {
+function crearVentanaPrincipal(urlInicial: string): BrowserWindow {
   // Red de seguridad: en pantallas donde el work area (área utilizable,
   // sin la barra de tareas) es más chico que lo medido —p.ej. un monitor
   // 1080p típico da ~1032px de alto, menos que los 1101px que ya pide solo
@@ -52,13 +63,7 @@ function crearVentanaPrincipal(): BrowserWindow {
       sandbox: true,
     },
   });
-  if (app.isPackaged) {
-    // TODO(Fase 10): la ruta real depende del layout de empaquetado del
-    // .exe portable, todavía no definido — placeholder estructural.
-    void ventana.loadFile(join(__dirname, '../../../client/dist/index.html'));
-  } else {
-    void ventana.loadURL(CLIENT_DEV_URL);
-  }
+  void ventana.loadURL(urlInicial);
   return ventana;
 }
 
@@ -68,23 +73,42 @@ function registrarIpc(): void {
     iniciarServidorEmbebido(puerto),
   );
   ipcMain.handle('mut:servidor:detener', () => detenerServidorEmbebido());
-  ipcMain.handle('mut:catalogo:cargar', () => cargarCatalogoDesdeDisco());
+  ipcMain.handle('mut:catalogo:cargar', () => cargarCatalogoDesdeDisco(app.isPackaged));
 }
 
 let ventanaPrincipal: BrowserWindow | null = null;
 
-void app.whenReady().then(() => {
-  registrarIpc();
-  ventanaPrincipal = crearVentanaPrincipal();
-  ventanaPrincipal.on('closed', () => {
-    ventanaPrincipal = null;
-    // Requisito: parar el servidor embebido al cerrar la ventana del host.
-    // No-op si esta instancia nunca llegó a iniciarlo (era invitada).
-    void detenerServidorEmbebido();
+void app
+  .whenReady()
+  .then(async () => {
+    registrarIpc();
+    // En producción, client/dist y /datos viajan como extraResources — no hay
+    // dev server de Vite. El servidor estático local los sirve por HTTP para
+    // que rutasImagenes.ts (URLs absolutas /datos/imagenes/...) resuelva
+    // igual que en dev, sin file:// ni cambios de código en el cliente.
+    const urlInicial = app.isPackaged ? (await iniciarServidorEstatico()).url : CLIENT_DEV_URL;
+    console.log(`Cargando UI desde ${urlInicial} (empaquetado: ${app.isPackaged})`);
+    ventanaPrincipal = crearVentanaPrincipal(urlInicial);
+    ventanaPrincipal.on('closed', () => {
+      ventanaPrincipal = null;
+      // Requisito: parar el servidor embebido al cerrar la ventana del host.
+      // No-op si esta instancia nunca llegó a iniciarlo (era invitada).
+      void detenerServidorEmbebido();
+    });
+  })
+  .catch((err: unknown) => {
+    // Sin este catch, un error acá (p.ej. el servidor estático no puede
+    // bindear) queda como unhandled rejection silencioso: el proceso sigue
+    // vivo pero sin ventana ni servidor, indistinguible desde afuera de un
+    // arranque exitoso. Loggear y salir da una señal clara.
+    console.error('Error fatal arrancando la app:', err);
+    app.exit(1);
   });
-});
 
-app.on('before-quit', () => void detenerServidorEmbebido());
+app.on('before-quit', () => {
+  void detenerServidorEmbebido();
+  void detenerServidorEstatico();
+});
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();

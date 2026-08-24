@@ -13,7 +13,8 @@
     "format:fix": "prettier --write .",
     "test": "pnpm -r run test",
     "typecheck": "pnpm -r run typecheck",
-    "validate:data": "pnpm --filter @mut/shared run validate"
+    "validate:data": "pnpm --filter @mut/shared run validate",
+    "build:exe": "pnpm --filter @mut/client run build && pnpm --filter @mut/desktop run dist"
   },
   "devDependencies": {
     "@eslint/js": "^9.15.0",

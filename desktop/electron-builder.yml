@@ -1,0 +1,24 @@
+appId: com.mut.desktop
+productName: Monopoly Ultimate Team
+directories:
+  output: release
+  buildResources: build
+asar: true
+files:
+  - dist/main/**/*
+  - dist/preload/**/*
+  - package.json
+  - from: dist/deploy-app/node_modules
+    to: node_modules
+extraResources:
+  - from: ../client/dist
+    to: client
+  - from: ../datos
+    to: datos
+win:
+  target: portable
+  icon: build/icon.ico
+  requestedExecutionLevel: asInvoker
+portable:
+  artifactName: MonopolyUltimateTeam-Portable.exe
+publish: null
